@@ -159,7 +159,7 @@
 			"category": "Tools",
 			"module": "qrcode",
 			"status": "ready",
-			"description": "QR code from text/URL",
+			"description": "QR code for text, URL, Wi‑Fi, contact, email, SMS or phone",
 			"configSchema": [
 				{
 					"key": "text",

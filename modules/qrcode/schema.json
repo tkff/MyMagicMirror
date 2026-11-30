@@ -1,0 +1,156 @@
+{
+	"fields": [
+		{
+			"key": "type",
+			"label": "QR type",
+			"type": "select",
+			"options": [
+				{ "value": "text", "label": "Text" },
+				{ "value": "url", "label": "URL" },
+				{ "value": "wifi", "label": "Wi‑Fi network" },
+				{ "value": "contact", "label": "Contact (vCard)" },
+				{ "value": "email", "label": "Email" },
+				{ "value": "sms", "label": "SMS" },
+				{ "value": "phone", "label": "Phone call" }
+			],
+			"default": "url"
+		},
+		{
+			"key": "text",
+			"label": "Text",
+			"type": "text",
+			"default": "",
+			"showIf": { "type": ["text"] }
+		},
+		{
+			"key": "url",
+			"label": "URL",
+			"type": "string",
+			"default": "https://magicmirror.builders",
+			"showIf": { "type": ["url"] }
+		},
+		{
+			"key": "ssid",
+			"label": "Network name (SSID)",
+			"type": "string",
+			"default": "",
+			"showIf": { "type": ["wifi"] }
+		},
+		{
+			"key": "security",
+			"label": "Security",
+			"type": "select",
+			"options": [
+				{ "value": "WPA", "label": "WPA/WPA2/WPA3" },
+				{ "value": "WEP", "label": "WEP" },
+				{ "value": "nopass", "label": "None (open network)" }
+			],
+			"default": "WPA",
+			"showIf": { "type": ["wifi"] }
+		},
+		{
+			"key": "password",
+			"label": "Wi‑Fi password",
+			"type": "password",
+			"default": "",
+			"showIf": { "type": ["wifi"], "security": ["WPA", "WEP"] }
+		},
+		{
+			"key": "hidden",
+			"label": "Hidden network",
+			"type": "boolean",
+			"default": false,
+			"showIf": { "type": ["wifi"] }
+		},
+		{
+			"key": "name",
+			"label": "Name",
+			"type": "string",
+			"default": "",
+			"showIf": { "type": ["contact"] }
+		},
+		{
+			"key": "organization",
+			"label": "Organization",
+			"type": "string",
+			"default": "",
+			"showIf": { "type": ["contact"] }
+		},
+		{
+			"key": "phone",
+			"label": "Phone number",
+			"type": "string",
+			"default": "",
+			"showIf": { "type": ["contact", "sms", "phone"] }
+		},
+		{
+			"key": "email",
+			"label": "Email address",
+			"type": "string",
+			"default": "",
+			"showIf": { "type": ["contact", "email"] }
+		},
+		{
+			"key": "subject",
+			"label": "Subject",
+			"type": "string",
+			"default": "",
+			"showIf": { "type": ["email"] }
+		},
+		{
+			"key": "message",
+			"label": "Message",
+			"type": "text",
+			"default": "",
+			"showIf": { "type": ["email", "sms"] }
+		},
+		{
+			"key": "label",
+			"label": "Label",
+			"type": "string",
+			"default": ""
+		},
+		{
+			"key": "width",
+			"label": "Size (px)",
+			"type": "number",
+			"default": 180,
+			"min": 64,
+			"max": 1024,
+			"step": 1
+		},
+		{
+			"key": "colorDark",
+			"label": "Dark color",
+			"type": "color",
+			"default": "#000000"
+		},
+		{
+			"key": "colorLight",
+			"label": "Light color",
+			"type": "color",
+			"default": "#ffffff"
+		},
+		{
+			"key": "errorCorrectionLevel",
+			"label": "Error correction",
+			"type": "select",
+			"options": [
+				{ "value": "L", "label": "L (low)" },
+				{ "value": "M", "label": "M (medium)" },
+				{ "value": "Q", "label": "Q (quartile)" },
+				{ "value": "H", "label": "H (high)" }
+			],
+			"default": "M"
+		},
+		{
+			"key": "margin",
+			"label": "Margin",
+			"type": "number",
+			"default": 1,
+			"min": 0,
+			"max": 8,
+			"step": 1
+		}
+	]
+}
