@@ -1,0 +1,100 @@
+"""Regression tests for viewer recovery, without a display or WebKit installed."""
+import enum
+import runpy
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
+
+VIEWER = runpy.run_path(str(Path(__file__).with_name("mm-viewer.py")))
+URL = "http://127.0.0.1:8080/"
+
+
+class LoadEvent(enum.IntEnum):
+	STARTED = 0
+	FINISHED = 3
+
+
+class View:
+	def __init__(self):
+		self.handlers = {}
+		self.settings = Mock()
+		self.load_uri = Mock()
+
+	def get_settings(self):
+		return self.settings
+
+	def connect(self, name, handler):
+		self.handlers[name] = handler
+
+	def changed(self, event):
+		self.handlers["load-changed"](self, event)
+
+	def fail(self):
+		self.handlers["load-failed"](self, LoadEvent.STARTED, URL, "connection refused")
+
+
+class ViewerRetryTest(unittest.TestCase):
+	def start_viewer(self, backend):
+		view = View()
+		glib = Mock(SOURCE_REMOVE=False)
+		glib.timeout_add_seconds.return_value = 42
+		webkit = SimpleNamespace(WebView=lambda: view, LoadEvent=LoadEvent)
+		gtk = Mock()
+
+		class Application:
+			def __init__(self, **_kwargs):
+				pass
+
+			def run(self, _args):
+				self.do_activate()
+				return 0
+
+		gtk.Application = Application
+		run_viewer = VIEWER[f"run_{backend}"]
+		with patch.dict(run_viewer.__globals__, {"_inhibit_idle": Mock()}), patch("signal.signal"):
+			self.assertEqual(run_viewer(gtk, webkit, glib, URL), 0)
+		view.load_uri.assert_called_once_with(URL)
+		return view, glib
+
+	def test_failed_finish_keeps_retry_and_next_failure_rearms(self):
+		for backend in ("gtk3", "gtk4"):
+			with self.subTest(backend=backend):
+				view, glib = self.start_viewer(backend)
+				view.changed(LoadEvent.STARTED)
+				view.fail()
+				view.changed(LoadEvent.FINISHED)
+				glib.source_remove.assert_not_called()
+				glib.timeout_add_seconds.assert_called_once()
+				retry = glib.timeout_add_seconds.call_args.args[1]
+				self.assertFalse(retry())
+				self.assertEqual(view.load_uri.call_count, 2)
+				view.changed(LoadEvent.STARTED)
+				view.fail()
+				view.changed(LoadEvent.FINISHED)
+				self.assertEqual(glib.timeout_add_seconds.call_count, 2)
+				glib.source_remove.assert_not_called()
+
+	def test_successful_navigation_cancels_pending_retry(self):
+		for backend in ("gtk3", "gtk4"):
+			with self.subTest(backend=backend):
+				view, glib = self.start_viewer(backend)
+				view.changed(LoadEvent.STARTED)
+				view.fail()
+				view.changed(LoadEvent.FINISHED)
+				glib.source_remove.assert_not_called()
+				view.changed(LoadEvent.STARTED)
+				view.changed(LoadEvent.FINISHED)
+				glib.source_remove.assert_called_once_with(42)
+
+	def test_success_without_failure_does_not_schedule_retry(self):
+		for backend in ("gtk3", "gtk4"):
+			with self.subTest(backend=backend):
+				view, glib = self.start_viewer(backend)
+				view.changed(LoadEvent.STARTED)
+				view.changed(LoadEvent.FINISHED)
+				glib.timeout_add_seconds.assert_not_called()
+
+
+if __name__ == "__main__":
+	unittest.main()

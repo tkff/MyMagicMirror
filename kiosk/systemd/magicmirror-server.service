@@ -1,0 +1,23 @@
+[Unit]
+Description=MagicMirror² HTTP server (serveronly)
+Documentation=https://docs.magicmirror.builders/
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/MyMagicMirror
+# Prefer system Node; do not rely on interactive shell PATH (Cursor agent node).
+Environment=NODE_ENV=production
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/node ./serveronly
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=15
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=magicmirror-server
+MemoryMax=768M
+
+[Install]
+WantedBy=default.target
