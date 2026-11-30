@@ -24,11 +24,11 @@ const HEX_COLOR = /^#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 function resolveModuleFile (moduleName) {
 	const root = path.join(global.root_path, "modules");
 	const candidates = [
-		path.join(root, "default", moduleName, `${moduleName}.js`),
-		path.join(root, moduleName, `${moduleName}.js`)
+		path.join(root, moduleName, `${moduleName}.js`),
+		path.join(root, "default", moduleName, `${moduleName}.js`)
 	];
 	if (moduleName === "Wallpaper") {
-		candidates.unshift(path.join(root, "default", "Wallpaper", "Wallpaper.js"));
+		candidates.unshift(path.join(root, "Wallpaper", "Wallpaper.js"));
 	}
 	for (const candidate of candidates) {
 		if (fs.existsSync(candidate)) return candidate;
@@ -43,10 +43,10 @@ function resolveModuleFile (moduleName) {
 function resolveSchemaFile (moduleName) {
 	const root = path.join(global.root_path, "modules");
 	const candidates = [
-		path.join(root, "default", moduleName, "schema.json"),
 		path.join(root, moduleName, "schema.json"),
-		path.join(root, "default", moduleName, "adminSchema.json"),
-		path.join(root, moduleName, "adminSchema.json")
+		path.join(root, moduleName, "adminSchema.json"),
+		path.join(root, "default", moduleName, "schema.json"),
+		path.join(root, "default", moduleName, "adminSchema.json")
 	];
 	for (const candidate of candidates) {
 		if (fs.existsSync(candidate)) return candidate;
