@@ -6,12 +6,16 @@ Module.register("Wallpaper", {
 	 * Default module config
 	 */
 	defaults: {
-		source: "bing",
+		// Relative to this module directory (modules/Wallpaper/Wallpapers).
+		// Also accepts absolute local: paths and http(s) image URLs.
+		source: "local:Wallpapers",
 		updateInterval: 60 * 60 * 1000,
 		slideInterval: 5 * 60 * 1000,
 		maximumEntries: 10,
-		filter: "grayscale(0.5) brightness(0.5)",
-		orientation: "auto",
+		// Dim enough for mirror overlays on a portrait panel.
+		filter: "grayscale(0.35) brightness(0.45)",
+		// Use "vertical" for portrait mirrors; "auto" follows the viewport.
+		orientation: "vertical",
 		caption: false,
 		crossfade: true,
 		maxWidth: Number.MAX_SAFE_INTEGER,

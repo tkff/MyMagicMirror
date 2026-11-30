@@ -103,11 +103,7 @@
 					"key": "mode",
 					"label": "Mode",
 					"type": "select",
-					"options": [
-						"auto",
-						"countdown",
-						"countup"
-					],
+					"options": ["auto", "countdown", "countup"],
 					"default": "auto"
 				}
 			]
@@ -124,11 +120,7 @@
 					"key": "type",
 					"label": "Type",
 					"type": "select",
-					"options": [
-						"rectangle",
-						"oval",
-						"line"
-					],
+					"options": ["rectangle", "oval", "line"],
 					"default": "rectangle"
 				},
 				{
@@ -195,11 +187,7 @@
 					"key": "action",
 					"label": "Action",
 					"type": "select",
-					"options": [
-						"screen",
-						"url",
-						"notification"
-					],
+					"options": ["screen", "url", "notification"],
 					"default": "screen"
 				},
 				{
@@ -493,10 +481,7 @@
 					"key": "symbols",
 					"label": "Symbols (JSON)",
 					"type": "json",
-					"default": [
-						"AAPL",
-						"MSFT"
-					]
+					"default": ["AAPL", "MSFT"]
 				}
 			]
 		},
@@ -518,10 +503,7 @@
 					"key": "symbols",
 					"label": "Symbols (JSON)",
 					"type": "json",
-					"default": [
-						"USD",
-						"GBP"
-					]
+					"default": ["USD", "GBP"]
 				}
 			]
 		},
@@ -537,10 +519,7 @@
 					"key": "ids",
 					"label": "Coin ids (JSON)",
 					"type": "json",
-					"default": [
-						"bitcoin",
-						"ethereum"
-					]
+					"default": ["bitcoin", "ethereum"]
 				},
 				{
 					"key": "vsCurrency",
@@ -649,11 +628,21 @@
 			"category": "Photos & Backgrounds",
 			"module": "Wallpaper",
 			"status": "ready",
-			"description": "Background slideshow",
+			"description": "Background slideshow (modules/Wallpaper). source: local:Wallpapers, local:/abs/path, or http(s) URL",
 			"configSchema": [
 				{
 					"key": "source",
 					"label": "Source",
+					"type": "string"
+				},
+				{
+					"key": "orientation",
+					"label": "Orientation",
+					"type": "string"
+				},
+				{
+					"key": "size",
+					"label": "CSS size",
 					"type": "string"
 				}
 			]

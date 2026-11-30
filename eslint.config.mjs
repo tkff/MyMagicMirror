@@ -8,7 +8,7 @@ import packageJson from "eslint-plugin-package-json";
 import stylistic from "@stylistic/eslint-plugin";
 
 export default defineConfig([
-	globalIgnores(["config/**", "modules/**/*", "!modules/default/**", "js/positions.js"]),
+	globalIgnores(["config/**", "modules/**/*", "!modules/default/**", "!modules/Wallpaper/**", "js/positions.js"]),
 	{
 		files: ["**/*.js"],
 		languageOptions: {

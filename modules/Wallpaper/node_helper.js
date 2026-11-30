@@ -83,7 +83,7 @@ module.exports = NodeHelper.create({
 	/**
 	 * Called when the node helper starts
 	 */
-	start() {
+	start () {
 		this.cache = {};
 		this.handlers = {};
 		this.firetv = null;
@@ -99,21 +99,21 @@ module.exports = NodeHelper.create({
 	 * Cleans up resources
 	 * @returns {void}
 	 */
-	stop() {
+	stop () {
 		// Clear cache
 		this.cache = {};
 		this.handlers = {};
-		
+
 		// Clear Flickr cache if it exists
 		if (this.flickrDataCache) {
 			this.flickrDataCache.flushAll();
 			this.flickrDataCache = null;
 		}
-		
+
 		// Reset Flickr instances
 		this.flickr = null;
 		this.flickrFeeds = null;
-		
+
 		Log.log(`Stopping node helper for: ${this.name}`);
 	},
 
@@ -123,7 +123,7 @@ module.exports = NodeHelper.create({
 	 * @param {*} payload - The payload sent from the front-end
 	 * @returns {void}
 	 */
-	socketNotificationReceived(notification, payload) {
+	socketNotificationReceived (notification, payload) {
 		if (notification === "FETCH_WALLPAPERS") {
 			this.fetchWallpapers(payload);
 		}
@@ -134,7 +134,7 @@ module.exports = NodeHelper.create({
 	 * @param {object} config - The configuration object
 	 * @returns {void}
 	 */
-	fetchWallpapers(config) {
+	fetchWallpapers (config) {
 		config.source = pick(config.source);
 		const cacheEntry = this.getCacheEntry(config);
 		if (
@@ -243,13 +243,58 @@ module.exports = NodeHelper.create({
 	},
 
 	/**
-	 * Reads local images from a directory and caches the result
-	 * @param {object} config - The configuration object
+	 * Resolve a local: source path safely.
+	 * Relative paths are confined under this module directory (blocks .. escapes).
+	 * Absolute paths are allowed for admin-configured folders and normalized.
+	 * @param {string} rawSourcePath Path after the "local:" prefix.
+	 * @returns {string|null} Absolute directory path, or null if rejected.
+	 */
+	resolveLocalSourcePath (rawSourcePath) {
+		const trimmed = String(rawSourcePath || "").trim();
+		if (!trimmed || trimmed.includes("\0")) {
+			Log.error("MMM-Wallpaper: invalid local source path.");
+			return null;
+		}
+
+		if (path.isAbsolute(trimmed)) {
+			return path.normalize(trimmed);
+		}
+
+		const moduleRoot = path.resolve(this.path);
+		const resolved = path.resolve(moduleRoot, trimmed);
+		const relative = path.relative(moduleRoot, resolved);
+		if (relative.startsWith("..") || path.isAbsolute(relative)) {
+			Log.error(`MMM-Wallpaper: local path escapes module directory: ${trimmed}`);
+			return null;
+		}
+		return resolved;
+	},
+
+	/**
+	 * True when candidate stays under rootDir (after normalize).
+	 * @param {string} rootDir Allowed root directory.
+	 * @param {string} candidate Path to check.
+	 * @returns {boolean} Whether candidate is inside rootDir.
+	 */
+	isPathInside (rootDir, candidate) {
+		const root = path.resolve(rootDir);
+		const target = path.resolve(candidate);
+		const relative = path.relative(root, target);
+		return relative === "" || (!relative.startsWith("..") && !path.isAbsolute(relative));
+	},
+
+	/**
+	 * Reads local images from a directory and caches the result.
+	 * @param {object} config - The configuration object.
 	 * @returns {void}
 	 */
-	readdir(config) {
+	readdir (config) {
 		const result = this.getCacheEntry(config);
-		const sourcePath = config.source.substring(6).trim();
+		const sourcePath = this.resolveLocalSourcePath(config.source.substring(6));
+		if (!sourcePath) {
+			this.cacheResult(config, []);
+			return;
+		}
 		const urlPath = `/${this.name}/images/${result.key}/`;
 		const fileMatcher = /\.(?:a?png|avif|gif|p?jpe?g|jfif|pjp|svg|webp|bmp)$/;
 
@@ -267,21 +312,34 @@ module.exports = NodeHelper.create({
 		 */
 		const getFiles = async (dir, prefix) => {
 			try {
+				if (!this.isPathInside(sourcePath, dir)) {
+					Log.error(`MMM-Wallpaper: refusing to read outside source dir: ${dir}`);
+					return [];
+				}
 				await fs.promises.access(dir);
 				const dirents = await fs.promises.readdir(dir, { withFileTypes: true });
-				let result = [];
+				const files = [];
+				const nestedDirs = [];
 				for (const dirent of dirents) {
-					const entpath = path.resolve(dir, dirent.name);
+					// Use basename only — never trust a crafted dirent.name with separators.
+					const safeName = path.basename(dirent.name);
+					const entpath = path.resolve(dir, safeName);
+					if (!this.isPathInside(sourcePath, entpath)) {
+						continue;
+					}
 					if (dirent.isDirectory() && config.recurseLocalDirectories) {
-						result = result.concat(await getFiles(entpath, `${prefix}${dirent.name}/`));
-					} else if (dirent.isFile() && dirent.name.toLowerCase().match(fileMatcher) !== null) {
-						result.push({
-							url: `${urlPath}${prefix.substring(1)}${dirent.name}`,
+						nestedDirs.push({ entpath, prefix: `${prefix}${safeName}/` });
+					} else if (dirent.isFile() && safeName.toLowerCase().match(fileMatcher) !== null) {
+						files.push({
+							url: `${urlPath}${prefix.substring(1)}${safeName}`,
 							caption: entpath
 						});
 					}
 				}
-				return result;
+				const nested = await Promise.all(
+					nestedDirs.map((entry) => getFiles(entry.entpath, entry.prefix))
+				);
+				return files.concat(...nested);
 			} catch (err) {
 				Log.error(`Directory not found: ${dir}`, err);
 				return [];
@@ -308,7 +366,7 @@ module.exports = NodeHelper.create({
 	 * @param {object} params - Request parameters
 	 * @returns {void}
 	 */
-	request(config, params) {
+	request (config, params) {
 		if (!fetch) {
 			Log.error("MMM-Wallpaper: fetch is not available. Cannot make network request.");
 			return;
@@ -366,7 +424,7 @@ module.exports = NodeHelper.create({
 	 * @param {Array} images - Array of image objects
 	 * @returns {void}
 	 */
-	cacheResult(config, images) {
+	cacheResult (config, images) {
 		const cache = this.getCacheEntry(config);
 		cache.expires = Date.now() + config.updateInterval * 0.9;
 		cache.images = images;
@@ -378,7 +436,7 @@ module.exports = NodeHelper.create({
 	 * @param {object} config - The configuration object
 	 * @returns {void}
 	 */
-	sendResult(config) {
+	sendResult (config) {
 		const result = this.getCacheEntry(config);
 		this.sendSocketNotification("WALLPAPERS", {
 			source: config.source,
@@ -394,7 +452,7 @@ module.exports = NodeHelper.create({
 	 * @param {object} config - The configuration object
 	 * @returns {void}
 	 */
-	processResponse(response, body, config) {
+	processResponse (response, body, config) {
 		const source = config.source.toLowerCase();
 		let images = [];
 
@@ -437,7 +495,7 @@ module.exports = NodeHelper.create({
 	 * @param {object} data - The Pexels API response data
 	 * @returns {Array} - Array of image objects
 	 */
-	processPexelsData(config, data) {
+	processPexelsData (config, data) {
 		const orientation = (config.orientation === "vertical") ? "portrait" : "landscape";
 		const images = [];
 		for (const image of data.photos) {
@@ -455,7 +513,7 @@ module.exports = NodeHelper.create({
 	 * @param {object} data - The Bing API response data
 	 * @returns {Array} - Array of image objects
 	 */
-	processBingData(config, data) {
+	processBingData (config, data) {
 		const width = (config.orientation === "vertical") ? 1080 : 1920;
 		const height = (config.orientation === "vertical") ? 1920 : 1080;
 		const suffix = `_${width}x${height}.jpg`;
@@ -475,14 +533,14 @@ module.exports = NodeHelper.create({
 	 * @param {object} data - The Reddit API response data
 	 * @returns {Array} - Array of image objects
 	 */
-	processRedditData(config, data) {
+	processRedditData (config, data) {
 		const images = [];
 		for (const post of data.data.children) {
 			if (post.kind === "t3"
-				&& !post.data.pinned
-				&& !post.data.stickied
-				&& post.data.post_hint === "image"
-				&& (config.nsfw || !post.data.over_18)) {
+			  && !post.data.pinned
+			  && !post.data.stickied
+			  && post.data.post_hint === "image"
+			  && (config.nsfw || !post.data.over_18)) {
 				const variants = post.data.preview.images[0].resolutions.slice(0);
 
 				variants.push(post.data.preview.images[0].source);
@@ -515,7 +573,7 @@ module.exports = NodeHelper.create({
 	 * @param {object} config - The configuration object
 	 * @returns {Array} - Array of image objects
 	 */
-	processiCloudData(response, body, config) {
+	processiCloudData (response, body, config) {
 		const album = config.source.substring(7).trim();
 		let images = [];
 
@@ -593,7 +651,7 @@ module.exports = NodeHelper.create({
 	 * @param {string} body - The response body
 	 * @returns {Array} - Array of image objects
 	 */
-	processLightroomData(config, body) {
+	processLightroomData (config, body) {
 		let data = body.match(/data-srcset="[^"]+/g);
 
 		if (config.shuffle) {
@@ -644,7 +702,7 @@ module.exports = NodeHelper.create({
 	 * @param {object} config - The configuration object
 	 * @returns {Array} - Array of image objects
 	 */
-	processSynologyMomentsData(response, body, config) {
+	processSynologyMomentsData (response, body, config) {
 		const url = new URL(config.source.substring(17).trim());
 		const last_slash = url.pathname.lastIndexOf("/");
 		const api_path = `${url.pathname.substring(0, last_slash)}/webapi/entry.cgi`;
@@ -731,7 +789,7 @@ module.exports = NodeHelper.create({
 	 * @param {object} data - The Met Museum API response data
 	 * @returns {Array} - Array of image objects
 	 */
-	processMetMuseumData(config, data) {
+	processMetMuseumData (config, data) {
 		let images = [];
 
 		if (data.objectIDs === null) {
@@ -748,29 +806,29 @@ module.exports = NodeHelper.create({
 		for (const id of objectIDs) {
 			const url = `https://collectionapi.metmuseum.org/public/collection/v1/objects/${id}`;
 
-		fetch(url)
-			.then((response) => {
-				if (!response.ok) {
-					throw new Error(`HTTP error! status: ${response.status}`);
-				}
-				return response.json();
-			})
-			.then((obj) => {
-				if (obj && obj.isPublicDomain && obj.primaryImageSmall) {
-					images.push({
-						url: obj.primaryImageSmall,
-						caption: `${obj.title || "Untitled"} - ${obj.artistDisplayName || "Unknown"}`
-					});
-				}
-			})
-			.catch((err) => {
-				Log.error("MMM-Wallpaper: Error fetching Met Museum object:", err);
-			})
-			.finally(() => {
-				if (--pendingRequests === 0) {
-					this.cacheResult(config, images);
-				}
-			});
+			fetch(url)
+				.then((response) => {
+					if (!response.ok) {
+						throw new Error(`HTTP error! status: ${response.status}`);
+					}
+					return response.json();
+				})
+				.then((obj) => {
+					if (obj && obj.isPublicDomain && obj.primaryImageSmall) {
+						images.push({
+							url: obj.primaryImageSmall,
+							caption: `${obj.title || "Untitled"} - ${obj.artistDisplayName || "Unknown"}`
+						});
+					}
+				})
+				.catch((err) => {
+					Log.error("MMM-Wallpaper: Error fetching Met Museum object:", err);
+				})
+				.finally(() => {
+					if (--pendingRequests === 0) {
+						this.cacheResult(config, images);
+					}
+				});
 		}
 
 		return [];
@@ -782,7 +840,7 @@ module.exports = NodeHelper.create({
 	 * @param {object} data - The NASA API response data
 	 * @returns {Array} - Array of image objects
 	 */
-	processNasaData(config, data) {
+	processNasaData (config, data) {
 		if (!data.collection.items) {
 			return [];
 		}
@@ -807,7 +865,7 @@ module.exports = NodeHelper.create({
 	 * @param {Array} data - The APOD API response data
 	 * @returns {Array} - Array of image objects
 	 */
-	processApodData(config, data) {
+	processApodData (config, data) {
 		const images = [];
 		const key = (config.source === "apod") ? "url" : "hdurl";
 
@@ -828,7 +886,7 @@ module.exports = NodeHelper.create({
 	 * @param {object} config - The configuration object
 	 * @returns {void}
 	 */
-	fetchFlickrApi(config) {
+	fetchFlickrApi (config) {
 		const self = this;
 		const sources = config.source.substring(11).split(";");
 
@@ -909,10 +967,10 @@ module.exports = NodeHelper.create({
 	 * @param {Function} resolve - The resolve callback
 	 * @returns {void}
 	 */
-	fetchOneFlickrSource(config, source, resolve) {
+	fetchOneFlickrSource (config, source, resolve) {
 		const self = this;
 		const args = source.split("/").filter((s) => s.length > 0);
-		
+
 		// Check if flickrFeeds is available
 		if (!self.flickrFeeds) {
 			Log.error("MMM-Wallpaper: Flickr feeds API is not available. Please check your flickr-sdk installation.");
@@ -1001,7 +1059,7 @@ module.exports = NodeHelper.create({
 	 * @param {Function} resolve - The resolve callback
 	 * @returns {void}
 	 */
-	fetchFlickrApiPhotos(config, sourceType, resultType, args, resolve) {
+	fetchFlickrApiPhotos (config, sourceType, resultType, args, resolve) {
 		const self = this;
 		let source = self.flickr;
 
@@ -1028,7 +1086,7 @@ module.exports = NodeHelper.create({
 	 * @param {Function} resolve - The resolve callback
 	 * @returns {void}
 	 */
-	processFlickrFeedPhotos(config, items, resolve) {
+	processFlickrFeedPhotos (config, items, resolve) {
 		const self = this;
 		resolve(items.map((i) => {
 			return {
@@ -1046,7 +1104,7 @@ module.exports = NodeHelper.create({
 	 * @param {Function} resolve - The resolve callback
 	 * @returns {void}
 	 */
-	processFlickrPhotos(config, photos, resolve) {
+	processFlickrPhotos (config, photos, resolve) {
 		const self = this;
 		const images = [];
 
@@ -1114,7 +1172,7 @@ module.exports = NodeHelper.create({
 	 * @param {object} config - The configuration object
 	 * @returns {object} - The cache entry object
 	 */
-	getCacheEntry(config) {
+	getCacheEntry (config) {
 		const key = crypto.createHash("sha1").update(`${config.source}::${config.orientation}`).digest("hex");
 
 		if (!(key in this.cache)) {

@@ -14,8 +14,10 @@
 					"slot": "fullscreen_below",
 					"header": "",
 					"config": {
-						"source": "local:/home/ucmedia/MyMagicMirror/modules/default/Wallpaper/Wallpapers",
-						"slideInterval": 300000
+						"source": "local:Wallpapers",
+						"slideInterval": 300000,
+						"orientation": "vertical",
+						"size": "cover"
 					},
 					"schedule": null
 				},
@@ -192,7 +194,7 @@
 					"plugin": "text",
 					"slot": "lower_third",
 					"config": {
-						"text": "**Focus mode** — Office screen",
+						"text": "**Focus mode** \u2014 Office screen",
 						"align": "center",
 						"size": "large"
 					},

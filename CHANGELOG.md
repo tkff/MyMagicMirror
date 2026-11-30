@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ❤️ **Donate:** Enjoying MagicMirror²? [Please consider a donation!](https://magicmirror.builders/#donate) With your help we can continue to improve the MagicMirror².
 
+## [Unreleased]
+
+### Changed
+
+- Move background `Wallpaper` module to `modules/Wallpaper/` (out of `modules/default/`) with portrait-friendly defaults and relative `local:Wallpapers` support
+- Document module layout rule: new/custom modules under `modules/<Name>/` only; add `npm run modules:check`
+
 ## [2.33.0] - 2025-10-01
 
 Thanks to: @Crazylegstoo, @dathbe, @m-idler, @plebcity, @khassel, @KristjanESPERANTO, @rejas and @sdetweil!
