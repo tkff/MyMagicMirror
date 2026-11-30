@@ -318,7 +318,8 @@ module.exports = NodeHelper.create({
 				}
 				await fs.promises.access(dir);
 				const dirents = await fs.promises.readdir(dir, { withFileTypes: true });
-				let files = [];
+				const files = [];
+				const nestedDirs = [];
 				for (const dirent of dirents) {
 					// Use basename only — never trust a crafted dirent.name with separators.
 					const safeName = path.basename(dirent.name);
@@ -327,7 +328,7 @@ module.exports = NodeHelper.create({
 						continue;
 					}
 					if (dirent.isDirectory() && config.recurseLocalDirectories) {
-						files = files.concat(await getFiles(entpath, `${prefix}${safeName}/`));
+						nestedDirs.push({ entpath, prefix: `${prefix}${safeName}/` });
 					} else if (dirent.isFile() && safeName.toLowerCase().match(fileMatcher) !== null) {
 						files.push({
 							url: `${urlPath}${prefix.substring(1)}${safeName}`,
@@ -335,7 +336,10 @@ module.exports = NodeHelper.create({
 						});
 					}
 				}
-				return files;
+				const nested = await Promise.all(
+					nestedDirs.map((entry) => getFiles(entry.entpath, entry.prefix))
+				);
+				return files.concat(...nested);
 			} catch (err) {
 				Log.error(`Directory not found: ${dir}`, err);
 				return [];

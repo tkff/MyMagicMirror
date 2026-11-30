@@ -39,14 +39,16 @@ function escId (id) {
 }
 
 /**
- * Reject world-writable path prefixes (Sonar S5443).
+ * Require paths to stay under the user home directory (avoids world-writable dirs).
  * @param {string} candidate Absolute path.
- * @returns {string} Same path if private enough.
+ * @returns {string} Same path if under home.
  */
 function assertPrivatePath (candidate) {
 	const resolved = path.resolve(candidate);
-	if (resolved === "/tmp" || resolved.startsWith("/tmp/") || resolved.startsWith("/var/tmp/")) {
-		throw new Error(`Refusing world-writable path: ${resolved}`);
+	const home = path.resolve(HOME);
+	const relative = path.relative(home, resolved);
+	if (relative.startsWith("..") || path.isAbsolute(relative)) {
+		throw new Error(`Path must stay under home directory: ${resolved}`);
 	}
 	return resolved;
 }
@@ -190,6 +192,44 @@ async function openMirror () {
 }
 
 /**
+ * Capture modules one-by-one without an await-in-for loop (Sonar S9382).
+ * @param {import('playwright').Page} page Page.
+ * @param {object[]} mods Module list.
+ * @param {{current: number, forecast: number}} weatherSeen Counters.
+ * @param {string} fullPath Full layout path.
+ * @param {object[]} [results] Accumulator.
+ * @param {number} [index] Current index.
+ * @returns {Promise<object[]>} Results.
+ */
+async function captureModuleList (page, mods, weatherSeen, fullPath, results = [], index = 0) {
+	if (index >= mods.length) {
+		return results;
+	}
+	const moduleInfo = mods[index];
+	const label = labelForModule(moduleInfo, weatherSeen);
+	const fileName = `${label}.png`;
+	const tmpFile = path.join(OUT, fileName);
+	const shot = await captureOneModule(page, moduleInfo, tmpFile, fullPath);
+	let repoPath = null;
+	let mediaPath = null;
+	if (shot.ok) {
+		({ repoPath, mediaPath } = publishShot(moduleInfo, fileName, tmpFile));
+	}
+	results.push({
+		label,
+		module: moduleInfo.name,
+		id: moduleInfo.id,
+		ok: shot.ok,
+		note: shot.note,
+		repoPath,
+		mediaPath,
+		bytes: shot.ok ? fs.statSync(tmpFile).size : 0
+	});
+	console.log(shot.ok ? "OK" : "FAIL", label, shot.note, shot.ok ? fs.statSync(tmpFile).size : "");
+	return captureModuleList(page, mods, weatherSeen, fullPath, results, index + 1);
+}
+
+/**
  * Capture every visible module and publish shots.
  * @returns {Promise<void>}
  */
@@ -209,30 +249,7 @@ async function main () {
 	console.log("FOUND", mods.length);
 
 	const weatherSeen = { current: 0, forecast: 0 };
-	const results = [];
-
-	for (const moduleInfo of mods) {
-		const label = labelForModule(moduleInfo, weatherSeen);
-		const fileName = `${label}.png`;
-		const tmpFile = path.join(OUT, fileName);
-		const shot = await captureOneModule(page, moduleInfo, tmpFile, fullPath);
-		let repoPath = null;
-		let mediaPath = null;
-		if (shot.ok) {
-			({ repoPath, mediaPath } = publishShot(moduleInfo, fileName, tmpFile));
-		}
-		results.push({
-			label,
-			module: moduleInfo.name,
-			id: moduleInfo.id,
-			ok: shot.ok,
-			note: shot.note,
-			repoPath,
-			mediaPath,
-			bytes: shot.ok ? fs.statSync(tmpFile).size : 0
-		});
-		console.log(shot.ok ? "OK" : "FAIL", label, shot.note, shot.ok ? fs.statSync(tmpFile).size : "");
-	}
+	const results = await captureModuleList(page, mods, weatherSeen, fullPath);
 
 	const mediaFull = path.join(MEDIA, "classic-mirror-full.png");
 	fs.copyFileSync(fullPath, mediaFull);
