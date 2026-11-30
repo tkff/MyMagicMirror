@@ -29,6 +29,59 @@
 	}
 
 	/**
+	 * @param {object|null|undefined} showIf
+	 * @param {(key: string) => unknown} getValue
+	 * @returns {boolean}
+	 */
+	function matchesShowIf (showIf, getValue) {
+		if (!showIf || typeof showIf !== "object" || Array.isArray(showIf)) return true;
+		return Object.entries(showIf).every(([key, allowed]) => {
+			const list = Array.isArray(allowed) ? allowed : [allowed];
+			const val = getValue(key);
+			return list.map(String).includes(String(val ?? ""));
+		});
+	}
+
+	/**
+	 * @param {HTMLElement} fieldEl
+	 * @returns {HTMLElement|null}
+	 */
+	function fieldScope (fieldEl) {
+		return fieldEl.parentElement;
+	}
+
+	/**
+	 * @param {HTMLElement} scope
+	 * @param {string} key
+	 * @returns {unknown}
+	 */
+	function readScopeValue (scope, key) {
+		if (!scope) return undefined;
+		const el = [...scope.children].find((child) => child.classList?.contains("cfg-field") && child.dataset.cfgKey === key);
+		return el ? readField(el) : undefined;
+	}
+
+	/**
+	 * Show/hide fields that declare showIf against sibling values in the same scope.
+	 * @param {HTMLElement} container
+	 */
+	function applyShowIf (container) {
+		const fields = container.querySelectorAll(".cfg-field[data-cfg-show-if]");
+		for (const fieldEl of fields) {
+			let showIf;
+			try {
+				showIf = JSON.parse(fieldEl.dataset.cfgShowIf || "null");
+			} catch {
+				showIf = null;
+			}
+			const scope = fieldScope(fieldEl);
+			const visible = matchesShowIf(showIf, (key) => readScopeValue(scope, key));
+			fieldEl.hidden = !visible;
+			fieldEl.classList.toggle("is-hidden", !visible);
+		}
+	}
+
+	/**
 	 * @param {object} field
 	 * @param {unknown} value
 	 * @param {string} path
@@ -40,6 +93,9 @@
 		wrap.dataset.cfgPath = path;
 		wrap.dataset.cfgType = field.type || "string";
 		if (field.key) wrap.dataset.cfgKey = field.key;
+		if (field.showIf && typeof field.showIf === "object") {
+			wrap.dataset.cfgShowIf = JSON.stringify(field.showIf);
+		}
 
 		const id = `cfg-${path.replaceAll(/[^a-zA-Z0-9_-]/g, "_")}`;
 		const labelText = field.label || labelOf(field.key || path);
@@ -207,7 +263,8 @@
 			const out = {};
 			for (const child of wrap.querySelectorAll(":scope > .cfg-object-fields > .cfg-field")) {
 				const key = child.dataset.cfgKey;
-				if (key) out[key] = readField(child);
+				if (!key || child.hidden) continue;
+				out[key] = readField(child);
 			}
 			return out;
 		}
@@ -258,6 +315,13 @@
 				key
 			));
 		}
+
+		applyShowIf(container);
+		if (!container.dataset.cfgShowIfBound) {
+			container.dataset.cfgShowIfBound = "1";
+			container.addEventListener("change", () => applyShowIf(container));
+			container.addEventListener("input", () => applyShowIf(container));
+		}
 	}
 
 	/**
@@ -268,11 +332,11 @@
 		const out = {};
 		for (const child of container.querySelectorAll(":scope > .cfg-field")) {
 			const key = child.dataset.cfgKey;
-			if (!key) continue;
+			if (!key || child.hidden) continue;
 			out[key] = readField(child);
 		}
 		return out;
 	}
 
-	global.ConfigForm = { buildConfigForm, readConfigForm, renderField, readField };
+	global.ConfigForm = { buildConfigForm, readConfigForm, renderField, readField, applyShowIf, matchesShowIf };
 }(window));

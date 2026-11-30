@@ -499,6 +499,11 @@ button.danger {
   gap: 0.15rem;
 }
 
+.cfg-field[hidden],
+.cfg-field.is-hidden {
+  display: none;
+}
+
 .cfg-check {
   display: flex;
   align-items: center;

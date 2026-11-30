@@ -223,6 +223,16 @@ function normalizeField (field) {
 	out.key = String(out.key);
 	out.label = String(out.label || labelFromKey(out.key)).replace(/\s*\(JSON\)\s*$/i, "");
 
+	if (out.showIf && typeof out.showIf === "object" && !Array.isArray(out.showIf)) {
+		const cleaned = {};
+		for (const [depKey, allowed] of Object.entries(out.showIf)) {
+			cleaned[depKey] = Array.isArray(allowed) ? allowed.map(String) : [String(allowed)];
+		}
+		out.showIf = cleaned;
+	} else {
+		delete out.showIf;
+	}
+
 	if (out.type === "json") {
 		const sample = out.default;
 		if (Array.isArray(sample)) {
