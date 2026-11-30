@@ -204,7 +204,13 @@ function loadCatalog () {
 	if (extras.length) {
 		catalog.plugins = plugins.concat(extras);
 	}
-	return catalog;
+	try {
+		const { enrichCatalog } = require("./admin-schema");
+		return enrichCatalog(catalog);
+	} catch (err) {
+		Log.warn("Layout: admin schema enrich skipped:", err.message);
+		return catalog;
+	}
 }
 
 /**

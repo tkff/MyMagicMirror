@@ -167,9 +167,9 @@
               <label for="block-header">Header</label>
               <input id="block-header" type="text" />
             </div>
-            <div class="field">
-              <label for="block-config">Config (JSON)</label>
-              <textarea id="block-config"></textarea>
+            <div class="block-config-wrap">
+              <h3 class="cfg-section-title">Options</h3>
+              <div id="block-config-form" class="config-form"></div>
             </div>
             <details class="fold">
               <summary>Block schedule</summary>
@@ -200,6 +200,7 @@
       </section>
     </main>
 
+    <script src="/admin/js/config-form.js"></script>
     <script src="/admin/js/app.js"></script>
   </body>
 </html>

@@ -46,7 +46,7 @@ const el = {
 	loopItems: document.getElementById("loop-items"),
 	blockEditor: document.getElementById("block-editor"),
 	blockHeader: document.getElementById("block-header"),
-	blockConfig: document.getElementById("block-config"),
+	blockConfigForm: document.getElementById("block-config-form"),
 	blockSchedEnabled: document.getElementById("block-sched-enabled"),
 	blockSchedDays: document.getElementById("block-sched-days"),
 	blockSchedStart: document.getElementById("block-sched-start"),
@@ -686,7 +686,9 @@ function renderBlockEditor () {
 	}
 	el.blockEditor.hidden = false;
 	el.blockHeader.value = block.header || "";
-	el.blockConfig.value = JSON.stringify(block.config || {}, null, 2);
+	const mod = moduleById(block.plugin);
+	const fields = mod?.adminSchema || mod?.configSchema || [];
+	window.ConfigForm.buildConfigForm(el.blockConfigForm, fields, block.config || {});
 	fillScheduleFields(block.schedule, el.blockSchedEnabled, el.blockSchedDays, el.blockSchedStart, el.blockSchedEnd, null);
 }
 
@@ -699,7 +701,7 @@ function renderLoops () {
 	if (!loops.length) {
 		el.loopSelect.innerHTML = "<option value=\"\">No loops</option>";
 		el.loopEnabled.checked = false;
-		el.loopItems.textContent = "Add loops in layout JSON later, or use sample.";
+		el.loopItems.textContent = "No screen loops yet. Add one in layout data when needed.";
 		return;
 	}
 	const selected = loops.find((l) => l.id === el.loopSelect.value) || loops[0];
@@ -853,21 +855,17 @@ document.getElementById("btn-save-block").addEventListener("click", () => {
 	const screen = currentScreen();
 	const block = (screen?.blocks || []).find((b) => b.id === state.selectedBlockId);
 	if (!block) return;
-	try {
-		block.header = el.blockHeader.value;
-		block.config = JSON.parse(el.blockConfig.value || "{}");
-		block.schedule = scheduleFromFields(
-			el.blockSchedEnabled,
-			el.blockSchedDays,
-			el.blockSchedStart,
-			el.blockSchedEnd,
-			null
-		);
-		renderSlots();
-		setStatus("Block updated", "ok");
-	} catch (err) {
-		setStatus(`Config JSON: ${err.message}`, "err");
-	}
+	block.header = el.blockHeader.value;
+	block.config = window.ConfigForm.readConfigForm(el.blockConfigForm);
+	block.schedule = scheduleFromFields(
+		el.blockSchedEnabled,
+		el.blockSchedDays,
+		el.blockSchedStart,
+		el.blockSchedEnd,
+		null
+	);
+	renderSlots();
+	setStatus("Block updated", "ok");
 });
 
 document.getElementById("btn-delete-block").addEventListener("click", () => {
