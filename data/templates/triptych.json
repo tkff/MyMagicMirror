@@ -1,0 +1,16 @@
+{
+	"id": "triptych",
+	"name": "Triptych",
+	"description": "Three-column layout: left info, center focus, right widgets",
+	"orientations": ["portrait", "landscape"],
+	"slots": [
+		{ "id": "fullscreen_below", "label": "Background", "mmPosition": "fullscreen_below" },
+		{ "id": "top_left", "label": "Left Column", "mmPosition": "top_left" },
+		{ "id": "top_center", "label": "Center Column", "mmPosition": "top_center" },
+		{ "id": "top_right", "label": "Right Column", "mmPosition": "top_right" },
+		{ "id": "bottom_left", "label": "Left Footer", "mmPosition": "bottom_left" },
+		{ "id": "bottom_center", "label": "Center Footer", "mmPosition": "bottom_center" },
+		{ "id": "bottom_right", "label": "Right Footer", "mmPosition": "bottom_right" },
+		{ "id": "fullscreen_above", "label": "Overlay", "mmPosition": "fullscreen_above" }
+	]
+}

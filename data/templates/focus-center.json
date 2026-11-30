@@ -1,0 +1,15 @@
+{
+	"id": "focus-center",
+	"name": "Focus Center",
+	"description": "Large center stage for clock or message; light corner accents",
+	"orientations": ["portrait", "landscape"],
+	"slots": [
+		{ "id": "fullscreen_below", "label": "Background", "mmPosition": "fullscreen_below" },
+		{ "id": "top_left", "label": "Top Left", "mmPosition": "top_left" },
+		{ "id": "top_right", "label": "Top Right", "mmPosition": "top_right" },
+		{ "id": "middle_center", "label": "Center Stage", "mmPosition": "middle_center" },
+		{ "id": "bottom_left", "label": "Bottom Left", "mmPosition": "bottom_left" },
+		{ "id": "bottom_right", "label": "Bottom Right", "mmPosition": "bottom_right" },
+		{ "id": "fullscreen_above", "label": "Overlay", "mmPosition": "fullscreen_above" }
+	]
+}

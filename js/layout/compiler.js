@@ -25,13 +25,25 @@ function resolveActiveScreen (layout, now = new Date()) {
 }
 
 /**
+ * Map screen orientation to Wallpaper module orientation values.
+ * @param {string} [orientation]
+ * @returns {"vertical"|"horizontal"|null}
+ */
+function wallpaperOrientationFromScreen (orientation) {
+	if (orientation === "portrait") return "vertical";
+	if (orientation === "landscape") return "horizontal";
+	return null;
+}
+
+/**
  * Map a layout block to a MagicMirror module config entry.
  * @param {object} block
  * @param {object} plugin
  * @param {object|null} template
+ * @param {object|null} [screen]
  * @returns {object|null}
  */
-function blockToModule (block, plugin, template) {
+function blockToModule (block, plugin, template, screen = null) {
 	if (!plugin) {
 		Log.warn(`Layout: unknown plugin "${block.plugin}" — skipping block ${block.id}`);
 		return null;
@@ -59,6 +71,12 @@ function blockToModule (block, plugin, template) {
 		entry.position = slot?.mmPosition || block.slot;
 	}
 
+	// Keep Wallpaper in sync with the screen's landscape/portrait choice
+	const wallpaperOrient = wallpaperOrientationFromScreen(screen?.orientation);
+	if (wallpaperOrient && (plugin.id === "wallpaper" || plugin.module === "Wallpaper")) {
+		entry.config.orientation = wallpaperOrient;
+	}
+
 	return entry;
 }
 
@@ -67,7 +85,7 @@ function blockToModule (block, plugin, template) {
  * @param {object} [layout]
  * @param {object} [options]
  * @param {Date} [options.now]
- * @param {boolean} [options.applySchedules=true]
+ * @param {boolean} [options.applySchedules]
  * @returns {{ modules: object[], screen: object|null, layout: object }}
  */
 function compileLayout (layout, options = {}) {
@@ -90,7 +108,7 @@ function compileLayout (layout, options = {}) {
 			continue;
 		}
 		const plugin = pluginsById[block.plugin];
-		const entry = blockToModule(block, plugin, template);
+		const entry = blockToModule(block, plugin, template, screen);
 		if (entry) modules.push(entry);
 	}
 
@@ -111,5 +129,6 @@ module.exports = {
 	compileLayout,
 	resolveActiveScreen,
 	blockToModule,
-	getEnabledLoop
+	getEnabledLoop,
+	wallpaperOrientationFromScreen
 };

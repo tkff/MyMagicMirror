@@ -1,134 +1,175 @@
 <!doctype html>
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<title>MyMagicMirror Admin</title>
-		<link rel="stylesheet" href="/admin/css/admin.css" />
-	</head>
-	<body>
-		<header class="app-header">
-			<h1>MyMagicMirror Admin</h1>
-			<div class="actions">
-				<button type="button" id="btn-save">Save</button>
-				<button type="button" class="primary" id="btn-apply">Save &amp; Apply</button>
-			</div>
-		</header>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MyMagicMirror Admin</title>
+    <link rel="stylesheet" href="/admin/css/admin.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <h1>MyMagicMirror Admin</h1>
+      <div class="header-tools">
+        <div class="theme-picker" id="theme-picker" role="group" aria-label="Admin theme">
+          <button type="button" class="theme-chip" data-theme-choice="dark" aria-pressed="true" title="Dark theme">
+            <span class="theme-chip-preview theme-chip-preview-dark" aria-hidden="true">
+              <span class="tcp-bar"></span>
+              <span class="tcp-cols"> <span></span><span></span><span></span> </span>
+            </span>
+            <span class="theme-chip-label">Dark</span>
+          </button>
+          <button type="button" class="theme-chip" data-theme-choice="light" aria-pressed="false" title="Light theme">
+            <span class="theme-chip-preview theme-chip-preview-light" aria-hidden="true">
+              <span class="tcp-bar"></span>
+              <span class="tcp-cols"> <span></span><span></span><span></span> </span>
+            </span>
+            <span class="theme-chip-label">Light</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" id="btn-save">Save</button>
+          <button type="button" class="primary" id="btn-apply">Save &amp; Apply</button>
+        </div>
+      </div>
+    </header>
 
-		<main>
-			<section class="panel" id="screens-panel">
-				<h2>Screens</h2>
-				<div class="screen-list" id="screen-list"></div>
-				<div class="row-actions">
-					<button type="button" id="btn-add-screen">Add screen</button>
-					<button type="button" id="btn-activate-screen">Set active</button>
-				</div>
+    <main>
+      <section class="panel" id="screens-panel">
+        <h2>Screens</h2>
+        <div class="screen-list" id="screen-list"></div>
+        <div class="row-actions">
+          <button type="button" id="btn-add-screen">Add screen</button>
+          <button type="button" id="btn-activate-screen">Set active</button>
+        </div>
 
-				<div class="loops-box">
-					<h2>Screen loop</h2>
-					<p class="hint">Rotate multiple screens on one display. Foundations only — enable one loop.</p>
-					<div class="field">
-						<label for="loop-select">Loop</label>
-						<select id="loop-select"></select>
-					</div>
-					<div class="field">
-						<label><input type="checkbox" id="loop-enabled" /> Enabled</label>
-					</div>
-					<div id="loop-items" class="hint"></div>
-				</div>
-			</section>
+        <div class="loops-box">
+          <h2>Screen loop</h2>
+          <p class="hint">Rotate multiple screens on one display. Foundations only — enable one loop.</p>
+          <div class="field">
+            <label for="loop-select">Loop</label>
+            <select id="loop-select"></select>
+          </div>
+          <div class="field">
+            <label><input type="checkbox" id="loop-enabled" /> Enabled</label>
+          </div>
+          <div id="loop-items" class="hint"></div>
+        </div>
+      </section>
 
-			<section class="panel" id="layout-panel">
-				<h2>Layout</h2>
-				<div class="layout-toolbar">
-					<div class="field">
-						<label for="screen-name">Screen name</label>
-						<input id="screen-name" type="text" />
-					</div>
-					<div class="field">
-						<label for="template-select">Template</label>
-						<select id="template-select"></select>
-					</div>
-				</div>
+      <section class="panel" id="layout-panel">
+        <h2>Layout</h2>
+        <div class="layout-toolbar">
+          <div class="field">
+            <label for="screen-name">Screen name</label>
+            <input id="screen-name" type="text" />
+          </div>
+          <div class="field">
+            <label for="orientation-select">Screen orientation</label>
+            <div class="orient-toggle" id="orient-toggle" role="group" aria-label="Screen orientation">
+              <button type="button" class="orient-btn" data-orient="portrait" aria-pressed="true">
+                <span class="orient-icon orient-icon-portrait" aria-hidden="true"></span>
+                Portrait
+              </button>
+              <button type="button" class="orient-btn" data-orient="landscape" aria-pressed="false">
+                <span class="orient-icon orient-icon-landscape" aria-hidden="true"></span>
+                Landscape
+              </button>
+            </div>
+            <select id="orientation-select" hidden>
+              <option value="portrait">Portrait</option>
+              <option value="landscape">Landscape</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="template-select">Template</label>
+            <select id="template-select"></select>
+          </div>
+        </div>
 
-				<div class="schedule-box">
-					<h2>Screen schedule</h2>
-					<p class="hint">Optional visibility window (weekdays + start/end). Leave disabled for always on.</p>
-					<div class="field">
-						<label><input type="checkbox" id="screen-sched-enabled" /> Enable schedule</label>
-					</div>
-					<div class="field">
-						<label for="screen-sched-tz">Timezone</label>
-						<input id="screen-sched-tz" type="text" placeholder="Europe/Helsinki" />
-					</div>
-					<div class="field">
-						<label for="screen-sched-days">Days (0=Sun … 6=Sat, comma-separated)</label>
-						<input id="screen-sched-days" type="text" placeholder="1,2,3,4,5" />
-					</div>
-					<div class="field">
-						<label for="screen-sched-start">Start</label>
-						<input id="screen-sched-start" type="time" value="08:00" />
-					</div>
-					<div class="field">
-						<label for="screen-sched-end">End</label>
-						<input id="screen-sched-end" type="time" value="18:00" />
-					</div>
-				</div>
+        <div class="template-gallery-box">
+          <h2>Template look</h2>
+          <p class="hint">Visual preview of region slots for the selected orientation. Click a card to use that template.</p>
+          <div class="template-gallery" id="template-gallery"></div>
+        </div>
 
-				<div class="slot-grid" id="slot-grid"></div>
-				<p class="status-bar" id="status"></p>
-			</section>
+        <div class="schedule-box">
+          <h2>Screen schedule</h2>
+          <p class="hint">Optional visibility window (weekdays + start/end). Leave disabled for always on.</p>
+          <div class="field">
+            <label><input type="checkbox" id="screen-sched-enabled" /> Enable schedule</label>
+          </div>
+          <div class="field">
+            <label for="screen-sched-tz">Timezone</label>
+            <input id="screen-sched-tz" type="text" placeholder="Europe/Helsinki" />
+          </div>
+          <div class="field">
+            <label for="screen-sched-days">Days (0=Sun … 6=Sat, comma-separated)</label>
+            <input id="screen-sched-days" type="text" placeholder="1,2,3,4,5" />
+          </div>
+          <div class="field">
+            <label for="screen-sched-start">Start</label>
+            <input id="screen-sched-start" type="time" value="08:00" />
+          </div>
+          <div class="field">
+            <label for="screen-sched-end">End</label>
+            <input id="screen-sched-end" type="time" value="18:00" />
+          </div>
+        </div>
 
-			<section class="panel" id="side-panel">
-				<h2>Plugins</h2>
-				<div class="field">
-					<label for="add-slot">Add selected plugin to slot</label>
-					<select id="add-slot"></select>
-				</div>
-				<button type="button" id="btn-add-plugin" class="primary" style="width: 100%; margin-bottom: 0.75rem">Add to slot</button>
-				<div class="plugin-list" id="plugin-list"></div>
+        <div class="slot-grid" id="slot-grid"></div>
+        <p class="status-bar" id="status"></p>
+      </section>
 
-				<div class="schedule-box">
-					<h2>Media library</h2>
-					<p class="hint">Upload images, then set a photourl / media-library block <code>mediaId</code>.</p>
-					<input type="file" id="media-file" accept="image/*" />
-					<button type="button" id="btn-media-upload" style="margin-top: 0.5rem; width: 100%">Upload</button>
-					<div id="media-list" class="plugin-list" style="max-height: 180px; margin-top: 0.75rem"></div>
-				</div>
+      <section class="panel" id="side-panel">
+        <h2>Plugins</h2>
+        <div class="field">
+          <label for="add-slot">Add selected plugin to slot</label>
+          <select id="add-slot"></select>
+        </div>
+        <button type="button" id="btn-add-plugin" class="primary" style="width: 100%; margin-bottom: 0.75rem">Add to slot</button>
+        <div class="plugin-list" id="plugin-list"></div>
 
-				<div class="schedule-box" id="block-editor" hidden>
-					<h2>Selected block</h2>
-					<div class="field">
-						<label for="block-header">Header</label>
-						<input id="block-header" type="text" />
-					</div>
-					<div class="field">
-						<label for="block-config">Config (JSON)</label>
-						<textarea id="block-config"></textarea>
-					</div>
-					<div class="field">
-						<label><input type="checkbox" id="block-sched-enabled" /> Block schedule</label>
-					</div>
-					<div class="field">
-						<label for="block-sched-days">Days</label>
-						<input id="block-sched-days" type="text" placeholder="0,1,2,3,4,5,6" />
-					</div>
-					<div class="field">
-						<label for="block-sched-start">Start</label>
-						<input id="block-sched-start" type="time" value="06:00" />
-					</div>
-					<div class="field">
-						<label for="block-sched-end">End</label>
-						<input id="block-sched-end" type="time" value="23:00" />
-					</div>
-					<div class="row-actions">
-						<button type="button" id="btn-save-block">Update block</button>
-						<button type="button" class="danger" id="btn-delete-block">Remove</button>
-					</div>
-				</div>
-			</section>
-		</main>
+        <div class="schedule-box">
+          <h2>Media library</h2>
+          <p class="hint">Upload images, then set a photourl / media-library block <code>mediaId</code>.</p>
+          <input type="file" id="media-file" accept="image/*" />
+          <button type="button" id="btn-media-upload" style="margin-top: 0.5rem; width: 100%">Upload</button>
+          <div id="media-list" class="plugin-list" style="max-height: 180px; margin-top: 0.75rem"></div>
+        </div>
 
-		<script src="/admin/js/app.js"></script>
-	</body>
+        <div class="schedule-box" id="block-editor" hidden>
+          <h2>Selected block</h2>
+          <div class="field">
+            <label for="block-header">Header</label>
+            <input id="block-header" type="text" />
+          </div>
+          <div class="field">
+            <label for="block-config">Config (JSON)</label>
+            <textarea id="block-config"></textarea>
+          </div>
+          <div class="field">
+            <label><input type="checkbox" id="block-sched-enabled" /> Block schedule</label>
+          </div>
+          <div class="field">
+            <label for="block-sched-days">Days</label>
+            <input id="block-sched-days" type="text" placeholder="0,1,2,3,4,5,6" />
+          </div>
+          <div class="field">
+            <label for="block-sched-start">Start</label>
+            <input id="block-sched-start" type="time" value="06:00" />
+          </div>
+          <div class="field">
+            <label for="block-sched-end">End</label>
+            <input id="block-sched-end" type="time" value="23:00" />
+          </div>
+          <div class="row-actions">
+            <button type="button" id="btn-save-block">Update block</button>
+            <button type="button" class="danger" id="btn-delete-block">Remove</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="/admin/js/app.js"></script>
+  </body>
 </html>

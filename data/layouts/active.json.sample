@@ -123,7 +123,8 @@
 					},
 					"schedule": null
 				}
-			]
+			],
+			"orientation": "portrait"
 		},
 		{
 			"id": "office",
@@ -238,7 +239,8 @@
 					},
 					"schedule": null
 				}
-			]
+			],
+			"orientation": "portrait"
 		}
 	],
 	"loops": [

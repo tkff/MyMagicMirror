@@ -1,0 +1,15 @@
+{
+	"id": "newsroom",
+	"name": "Newsroom",
+	"description": "Top headline bar, side columns, bottom news ticker",
+	"orientations": ["portrait", "landscape"],
+	"slots": [
+		{ "id": "fullscreen_below", "label": "Background", "mmPosition": "fullscreen_below" },
+		{ "id": "top_bar", "label": "Headline Bar", "mmPosition": "top_bar" },
+		{ "id": "top_left", "label": "Left Column", "mmPosition": "top_left" },
+		{ "id": "top_right", "label": "Right Column", "mmPosition": "top_right" },
+		{ "id": "upper_third", "label": "Feature Band", "mmPosition": "upper_third" },
+		{ "id": "bottom_bar", "label": "Ticker", "mmPosition": "bottom_bar" },
+		{ "id": "fullscreen_above", "label": "Overlay", "mmPosition": "fullscreen_above" }
+	]
+}

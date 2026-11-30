@@ -1,5 +1,20 @@
 /* MyMagicMirror Admin — template layout + multi-screen + schedule foundations */
 
+const THEME_KEY = "mym-admin-theme";
+const REGION_ORDER = [
+	"top_bar",
+	"top_left",
+	"top_center",
+	"top_right",
+	"upper_third",
+	"middle_center",
+	"lower_third",
+	"bottom_left",
+	"bottom_center",
+	"bottom_right",
+	"bottom_bar"
+];
+
 const state = {
 	layout: null,
 	templates: [],
@@ -12,6 +27,10 @@ const state = {
 const el = {
 	screenList: document.getElementById("screen-list"),
 	templateSelect: document.getElementById("template-select"),
+	templateGallery: document.getElementById("template-gallery"),
+	orientationSelect: document.getElementById("orientation-select"),
+	orientToggle: document.getElementById("orient-toggle"),
+	themePicker: document.getElementById("theme-picker"),
 	screenName: document.getElementById("screen-name"),
 	slotGrid: document.getElementById("slot-grid"),
 	pluginList: document.getElementById("plugin-list"),
@@ -34,15 +53,29 @@ const el = {
 	screenSchedEnd: document.getElementById("screen-sched-end")
 };
 
+/**
+ *
+ * @param prefix
+ */
 function uid (prefix) {
 	return `${prefix}-${Math.random().toString(36).slice(2, 9)}`;
 }
 
+/**
+ *
+ * @param msg
+ * @param kind
+ */
 function setStatus (msg, kind = "") {
 	el.status.textContent = msg || "";
 	el.status.className = `status-bar ${kind}`.trim();
 }
 
+/**
+ *
+ * @param path
+ * @param options
+ */
 async function api (path, options = {}) {
 	const res = await fetch(path, {
 		headers: { "Content-Type": "application/json", ...(options.headers || {}) },
@@ -53,20 +86,83 @@ async function api (path, options = {}) {
 	return data;
 }
 
+/**
+ *
+ */
 function currentScreen () {
 	return (state.layout.screens || []).find((s) => s.id === state.selectedScreenId) || null;
 }
 
+/**
+ *
+ */
 function currentTemplate () {
 	const screen = currentScreen();
 	if (!screen) return null;
 	return state.templates.find((t) => t.id === screen.templateId) || state.templates[0] || null;
 }
 
+/**
+ *
+ */
+function currentOrientation () {
+	const screen = currentScreen();
+	return screen?.orientation === "landscape" ? "landscape" : "portrait";
+}
+
+/**
+ *
+ * @param id
+ */
 function pluginById (id) {
 	return state.plugins.find((p) => p.id === id) || null;
 }
 
+/**
+ *
+ * @param theme
+ */
+function applyAdminTheme (theme) {
+	const next = theme === "light" ? "light" : "dark";
+	document.documentElement.setAttribute("data-theme", next);
+	try {
+		localStorage.setItem(THEME_KEY, next);
+	} catch {
+
+		/* ignore */
+	}
+	if (!el.themePicker) return;
+	for (const btn of el.themePicker.querySelectorAll("[data-theme-choice]")) {
+		btn.setAttribute("aria-pressed", btn.dataset.themeChoice === next ? "true" : "false");
+	}
+}
+
+/**
+ *
+ */
+function initThemePicker () {
+	let saved = "dark";
+	try {
+		saved = localStorage.getItem(THEME_KEY) || "dark";
+	} catch {
+		saved = "dark";
+	}
+	applyAdminTheme(saved);
+	el.themePicker?.addEventListener("click", (ev) => {
+		const btn = ev.target.closest("[data-theme-choice]");
+		if (!btn) return;
+		applyAdminTheme(btn.dataset.themeChoice);
+	});
+}
+
+/**
+ *
+ * @param enabledEl
+ * @param daysEl
+ * @param startEl
+ * @param endEl
+ * @param tzEl
+ */
 function scheduleFromFields (enabledEl, daysEl, startEl, endEl, tzEl) {
 	if (!enabledEl.checked) return null;
 	const days = String(daysEl.value || "")
@@ -86,6 +182,15 @@ function scheduleFromFields (enabledEl, daysEl, startEl, endEl, tzEl) {
 	};
 }
 
+/**
+ *
+ * @param schedule
+ * @param enabledEl
+ * @param daysEl
+ * @param startEl
+ * @param endEl
+ * @param tzEl
+ */
 function fillScheduleFields (schedule, enabledEl, daysEl, startEl, endEl, tzEl) {
 	const rule = schedule?.rules?.[0];
 	enabledEl.checked = !!(schedule && schedule.enabled);
@@ -95,11 +200,58 @@ function fillScheduleFields (schedule, enabledEl, daysEl, startEl, endEl, tzEl) 
 	if (tzEl) tzEl.value = schedule?.timezone || "";
 }
 
+/**
+ *
+ * @param screen
+ */
+function syncWallpaperBlocksToOrientation (screen) {
+	if (!screen) return;
+	const wallOrient = screen.orientation === "landscape" ? "horizontal" : "vertical";
+	for (const block of screen.blocks || []) {
+		if (block.plugin !== "wallpaper") continue;
+		block.config = block.config && typeof block.config === "object" ? { ...block.config } : {};
+		block.config.orientation = wallOrient;
+	}
+}
+
+/**
+ *
+ * @param orientation
+ */
+function setScreenOrientation (orientation) {
+	const screen = currentScreen();
+	if (!screen) return;
+	const next = orientation === "landscape" ? "landscape" : "portrait";
+	screen.orientation = next;
+	syncWallpaperBlocksToOrientation(screen);
+	if (el.orientationSelect) el.orientationSelect.value = next;
+	syncOrientToggle();
+	renderTemplateGallery();
+	renderScreens();
+}
+
+/**
+ *
+ */
+function syncOrientToggle () {
+	const orient = currentOrientation();
+	if (el.orientationSelect) el.orientationSelect.value = orient;
+	if (!el.orientToggle) return;
+	for (const btn of el.orientToggle.querySelectorAll("[data-orient]")) {
+		btn.setAttribute("aria-pressed", btn.dataset.orient === orient ? "true" : "false");
+	}
+}
+
+/**
+ *
+ */
 function syncScreenFieldsFromState () {
 	const screen = currentScreen();
 	if (!screen) return;
+	if (!screen.orientation) screen.orientation = "portrait";
 	el.screenName.value = screen.name || "";
 	el.templateSelect.value = screen.templateId || "";
+	syncOrientToggle();
 	fillScheduleFields(
 		screen.schedule,
 		el.screenSchedEnabled,
@@ -110,11 +262,16 @@ function syncScreenFieldsFromState () {
 	);
 }
 
+/**
+ *
+ */
 function commitScreenFields () {
 	const screen = currentScreen();
 	if (!screen) return;
 	screen.name = el.screenName.value.trim() || screen.id;
 	screen.templateId = el.templateSelect.value;
+	screen.orientation = el.orientationSelect?.value === "landscape" ? "landscape" : "portrait";
+	syncWallpaperBlocksToOrientation(screen);
 	screen.schedule = scheduleFromFields(
 		el.screenSchedEnabled,
 		el.screenSchedDays,
@@ -124,17 +281,21 @@ function commitScreenFields () {
 	);
 }
 
+/**
+ *
+ */
 function renderScreens () {
 	el.screenList.innerHTML = "";
 	for (const screen of state.layout.screens || []) {
 		const item = document.createElement("div");
 		item.className = `screen-item${screen.id === state.selectedScreenId ? " active" : ""}`;
+		const orient = screen.orientation === "landscape" ? "landscape" : "portrait";
 		item.innerHTML = `
 			<div>
 				<div>${escapeHtml(screen.name || screen.id)}</div>
-				<div class="meta">${escapeHtml(screen.templateId || "")} · ${(screen.blocks || []).length} blocks</div>
+				<div class="meta">${escapeHtml(screen.templateId || "")} · ${orient} · ${(screen.blocks || []).length} blocks</div>
 			</div>
-			<div>${screen.id === state.layout.activeScreenId ? '<span class="badge on">active</span>' : '<span class="badge">idle</span>'}</div>
+			<div>${screen.id === state.layout.activeScreenId ? "<span class=\"badge on\">active</span>" : "<span class=\"badge\">idle</span>"}</div>
 		`;
 		item.addEventListener("click", () => {
 			commitScreenFields();
@@ -146,12 +307,86 @@ function renderScreens () {
 	}
 }
 
+/**
+ *
+ */
 function renderTemplates () {
 	el.templateSelect.innerHTML = state.templates
 		.map((t) => `<option value="${escapeAttr(t.id)}">${escapeHtml(t.name)}</option>`)
 		.join("");
 }
 
+/**
+ *
+ * @param template
+ * @param orientation
+ */
+function buildTemplatePreviewHtml (template, orientation) {
+	const used = new Set((template.slots || []).map((s) => s.mmPosition || s.id));
+	const cells = REGION_ORDER.map((pos) => {
+		const on = used.has(pos) ? " on" : "";
+		return `<span class="tpl-cell${on}" data-pos="${escapeAttr(pos)}"></span>`;
+	}).join("");
+	const bgOn = used.has("fullscreen_below") ? " on" : "";
+	const overlayOn = used.has("fullscreen_above") ? " on" : "";
+	return `
+		<div class="tpl-frame orient-${escapeAttr(orientation)}" aria-hidden="true">
+			<span class="tpl-cell bg-slot${bgOn}"></span>
+			<div class="tpl-grid">${cells}</div>
+			<span class="tpl-cell overlay-slot${overlayOn}"></span>
+		</div>
+	`;
+}
+
+/**
+ *
+ * @param template
+ * @param orientation
+ */
+function templateSupportsOrientation (template, orientation) {
+	const list = template.orientations;
+	if (!Array.isArray(list) || list.length === 0) return true;
+	return list.includes(orientation);
+}
+
+/**
+ *
+ */
+function renderTemplateGallery () {
+	if (!el.templateGallery) return;
+	const screen = currentScreen();
+	const orientation = currentOrientation();
+	const selectedId = screen?.templateId || "";
+	el.templateGallery.innerHTML = "";
+
+	const sorted = [...state.templates].sort((a, b) => String(a.name).localeCompare(String(b.name)));
+	for (const template of sorted) {
+		const card = document.createElement("button");
+		card.type = "button";
+		card.className = `template-card${template.id === selectedId ? " selected" : ""}`;
+		const unsupported = !templateSupportsOrientation(template, orientation);
+		if (unsupported) card.style.opacity = "0.55";
+		card.innerHTML = `
+			${buildTemplatePreviewHtml(template, orientation)}
+			<div class="tpl-name">${escapeHtml(template.name)}</div>
+			<div class="tpl-desc">${escapeHtml(template.description || "")}</div>
+		`;
+		card.addEventListener("click", () => {
+			if (!screen) return;
+			screen.templateId = template.id;
+			el.templateSelect.value = template.id;
+			renderTemplateGallery();
+			renderSlots();
+			renderScreens();
+			setStatus(`Template → ${template.name}`, "ok");
+		});
+		el.templateGallery.appendChild(card);
+	}
+}
+
+/**
+ *
+ */
 function renderPlugins () {
 	el.pluginList.innerHTML = "";
 	const groups = {};
@@ -171,7 +406,7 @@ function renderPlugins () {
 			const planned = plugin.status === "planned";
 			item.className = `plugin-item${planned ? " disabled" : ""}${state.selectedPluginId === plugin.id ? " active" : ""}`;
 			item.innerHTML = `
-				<div class="name">${escapeHtml(plugin.name)} ${planned ? '<span class="badge planned">planned</span>' : ""}</div>
+				<div class="name">${escapeHtml(plugin.name)} ${planned ? "<span class=\"badge planned\">planned</span>" : ""}</div>
 				<div class="cat">${escapeHtml(plugin.description || plugin.module)}</div>
 			`;
 			if (!planned) {
@@ -185,6 +420,9 @@ function renderPlugins () {
 	}
 }
 
+/**
+ *
+ */
 function renderSlots () {
 	const screen = currentScreen();
 	const template = currentTemplate();
@@ -192,7 +430,7 @@ function renderSlots () {
 	el.addSlot.innerHTML = "";
 
 	if (!screen || !template) {
-		el.slotGrid.innerHTML = '<p class="empty">No screen / template</p>';
+		el.slotGrid.innerHTML = "<p class=\"empty\">No screen / template</p>";
 		return;
 	}
 
@@ -235,6 +473,10 @@ function renderSlots () {
 	}
 }
 
+/**
+ *
+ * @param block
+ */
 function renderBlockChip (block) {
 	const plugin = pluginById(block.plugin);
 	const chip = document.createElement("div");
@@ -253,6 +495,9 @@ function renderBlockChip (block) {
 	return chip;
 }
 
+/**
+ *
+ */
 function renderBlockEditor () {
 	const screen = currentScreen();
 	const block = (screen?.blocks || []).find((b) => b.id === state.selectedBlockId);
@@ -266,11 +511,14 @@ function renderBlockEditor () {
 	fillScheduleFields(block.schedule, el.blockSchedEnabled, el.blockSchedDays, el.blockSchedStart, el.blockSchedEnd, null);
 }
 
+/**
+ *
+ */
 function renderLoops () {
 	const loops = state.layout.loops || [];
 	el.loopSelect.innerHTML = loops.map((l) => `<option value="${escapeAttr(l.id)}">${escapeHtml(l.name || l.id)}</option>`).join("");
 	if (!loops.length) {
-		el.loopSelect.innerHTML = '<option value="">No loops</option>';
+		el.loopSelect.innerHTML = "<option value=\"\">No loops</option>";
 		el.loopEnabled.checked = false;
 		el.loopItems.textContent = "Add loops in layout JSON later, or use sample.";
 		return;
@@ -283,28 +531,43 @@ function renderLoops () {
 		.join(" → ");
 }
 
+/**
+ *
+ */
 function renderAll () {
 	renderScreens();
 	renderTemplates();
 	syncScreenFieldsFromState();
+	renderTemplateGallery();
 	renderSlots();
 	renderPlugins();
 	renderBlockEditor();
 	renderLoops();
 }
 
+/**
+ *
+ * @param str
+ */
 function escapeHtml (str) {
 	return String(str ?? "")
 		.replaceAll("&", "&amp;")
 		.replaceAll("<", "&lt;")
 		.replaceAll(">", "&gt;")
-		.replaceAll('"', "&quot;");
+		.replaceAll("\"", "&quot;");
 }
 
+/**
+ *
+ * @param str
+ */
 function escapeAttr (str) {
 	return escapeHtml(str).replaceAll("'", "&#39;");
 }
 
+/**
+ *
+ */
 async function loadAll () {
 	setStatus("Loading…");
 	const [layoutDoc, templates, catalog] = await Promise.all([
@@ -316,10 +579,19 @@ async function loadAll () {
 	state.templates = templates;
 	state.plugins = catalog.plugins || [];
 	state.selectedScreenId = layoutDoc.activeScreenId || layoutDoc.screens?.[0]?.id || null;
+	for (const screen of state.layout.screens || []) {
+		if (screen.orientation !== "landscape" && screen.orientation !== "portrait") {
+			screen.orientation = "portrait";
+		}
+	}
 	renderAll();
 	setStatus("Ready", "ok");
 }
 
+/**
+ *
+ * @param apply
+ */
 async function saveLayout (apply) {
 	commitScreenFields();
 	setStatus(apply ? "Applying…" : "Saving…");
@@ -349,6 +621,7 @@ document.getElementById("btn-add-screen").addEventListener("click", () => {
 		id,
 		name: `Screen ${state.layout.screens.length + 1}`,
 		templateId: state.templates[0]?.id || "classic-mirror",
+		orientation: currentOrientation(),
 		schedule: null,
 		blocks: [{ id: uid("alert"), plugin: "alert", slot: null, config: {}, schedule: null }]
 	});
@@ -375,7 +648,18 @@ document.getElementById("btn-activate-screen").addEventListener("click", async (
 el.templateSelect.addEventListener("change", () => {
 	const screen = currentScreen();
 	if (screen) screen.templateId = el.templateSelect.value;
+	renderTemplateGallery();
 	renderSlots();
+});
+
+el.orientToggle?.addEventListener("click", (ev) => {
+	const btn = ev.target.closest("[data-orient]");
+	if (!btn) return;
+	setScreenOrientation(btn.dataset.orient);
+});
+
+el.orientationSelect?.addEventListener("change", () => {
+	setScreenOrientation(el.orientationSelect.value);
 });
 
 document.getElementById("btn-add-plugin").addEventListener("click", () => {
@@ -390,6 +674,9 @@ document.getElementById("btn-add-plugin").addEventListener("click", () => {
 	const config = {};
 	for (const field of plugin.configSchema || []) {
 		if (field.default !== undefined) config[field.key] = field.default;
+	}
+	if (plugin.id === "wallpaper") {
+		config.orientation = screen.orientation === "landscape" ? "horizontal" : "vertical";
 	}
 
 	const block = {
@@ -451,6 +738,9 @@ el.loopEnabled.addEventListener("change", () => {
 	renderLoops();
 });
 
+/**
+ *
+ */
 async function renderMedia () {
 	const list = document.getElementById("media-list");
 	if (!list) return;
@@ -476,7 +766,7 @@ async function renderMedia () {
 			list.appendChild(row);
 		}
 		if (!(data.items || []).length) {
-			list.innerHTML = '<div class="empty">No uploads yet</div>';
+			list.innerHTML = "<div class=\"empty\">No uploads yet</div>";
 		}
 	} catch (err) {
 		list.innerHTML = `<div class="empty">${escapeHtml(err.message)}</div>`;
@@ -511,6 +801,7 @@ document.getElementById("btn-media-upload")?.addEventListener("click", async () 
 	reader.readAsDataURL(file);
 });
 
+initThemePicker();
 loadAll()
 	.then(() => renderMedia())
 	.catch((err) => setStatus(err.message, "err"));
