@@ -2,6 +2,7 @@
 
 const THEME_KEY = "mym-admin-theme";
 const REGION_ORDER = [
+	"fullscreen_below",
 	"top_bar",
 	"top_left",
 	"top_center",
@@ -12,15 +13,19 @@ const REGION_ORDER = [
 	"bottom_left",
 	"bottom_center",
 	"bottom_right",
-	"bottom_bar"
+	"bottom_bar",
+	"fullscreen_above"
 ];
+
+const DND_MODULE = "application/x-mym-module";
+const DND_BLOCK = "application/x-mym-block";
 
 const state = {
 	layout: null,
 	templates: [],
-	plugins: [],
+	modules: [],
 	selectedScreenId: null,
-	selectedPluginId: null,
+	selectedModuleId: null,
 	selectedBlockId: null
 };
 
@@ -33,7 +38,7 @@ const el = {
 	themePicker: document.getElementById("theme-picker"),
 	screenName: document.getElementById("screen-name"),
 	slotGrid: document.getElementById("slot-grid"),
-	pluginList: document.getElementById("plugin-list"),
+	moduleList: document.getElementById("module-list"),
 	addSlot: document.getElementById("add-slot"),
 	status: document.getElementById("status"),
 	loopSelect: document.getElementById("loop-select"),
@@ -114,8 +119,117 @@ function currentOrientation () {
  *
  * @param id
  */
-function pluginById (id) {
-	return state.plugins.find((p) => p.id === id) || null;
+function moduleById (id) {
+	return state.modules.find((p) => p.id === id) || null;
+}
+
+/**
+ * Map MagicMirror position id to CSS grid-area token.
+ * @param {string} mmPosition
+ * @returns {string}
+ */
+function areaToken (mmPosition) {
+	return String(mmPosition || "").replaceAll("_", "-");
+}
+
+/**
+ * Sort template slots into mirror region order (top→bottom, left→right).
+ * @param {object[]} slots
+ * @returns {object[]}
+ */
+function slotsInLayoutOrder (slots) {
+	return [...(slots || [])].sort((a, b) => {
+		const pa = a.mmPosition || a.id;
+		const pb = b.mmPosition || b.id;
+		const ia = REGION_ORDER.indexOf(pa);
+		const ib = REGION_ORDER.indexOf(pb);
+		const sa = ia === -1 ? 999 : ia;
+		const sb = ib === -1 ? 999 : ib;
+		if (sa !== sb) return sa - sb;
+		return String(a.label || a.id).localeCompare(String(b.label || b.id));
+	});
+}
+
+/**
+ * Create a block from a catalog module into a slot (or system).
+ * @param {string} moduleId
+ * @param {string|null} slotId
+ */
+function addModuleToSlot (moduleId, slotId) {
+	const screen = currentScreen();
+	const mod = moduleById(moduleId);
+	if (!screen || !mod || mod.status === "planned") return;
+
+	const config = {};
+	for (const field of mod.configSchema || []) {
+		if (field.default !== undefined) config[field.key] = field.default;
+	}
+	if (mod.id === "wallpaper") {
+		config.orientation = screen.orientation === "landscape" ? "horizontal" : "vertical";
+	}
+
+	const block = {
+		id: uid(mod.id),
+		plugin: mod.id,
+		slot: slotId || null,
+		header: "",
+		config,
+		schedule: null
+	};
+	screen.blocks = screen.blocks || [];
+	screen.blocks.push(block);
+	state.selectedModuleId = mod.id;
+	state.selectedBlockId = block.id;
+	renderSlots();
+	renderModules();
+	renderBlockEditor();
+	setStatus(`Added ${mod.name}${slotId ? ` → ${slotId}` : " (system)"}`, "ok");
+}
+
+/**
+ * Move an existing block to another slot (or system).
+ * @param {string} blockId
+ * @param {string|null} slotId
+ */
+function moveBlockToSlot (blockId, slotId) {
+	const screen = currentScreen();
+	const block = (screen?.blocks || []).find((b) => b.id === blockId);
+	if (!block) return;
+	block.slot = slotId || null;
+	state.selectedBlockId = block.id;
+	renderSlots();
+	renderBlockEditor();
+	setStatus(`Moved block → ${slotId || "system"}`, "ok");
+}
+
+/**
+ * Wire HTML5 drag/drop onto a slot drop target.
+ * @param {HTMLElement} card
+ * @param {string|null} slotId
+ */
+function bindSlotDropTarget (card, slotId) {
+	card.addEventListener("dragover", (ev) => {
+		const types = [...ev.dataTransfer.types];
+		if (!types.some((t) => t === DND_MODULE || t === DND_BLOCK)) return;
+		ev.preventDefault();
+		ev.dataTransfer.dropEffect = types.includes(DND_BLOCK) ? "move" : "copy";
+		card.classList.add("drop-target");
+	});
+	card.addEventListener("dragleave", (ev) => {
+		if (ev.relatedTarget && card.contains(ev.relatedTarget)) return;
+		card.classList.remove("drop-target");
+	});
+	card.addEventListener("drop", (ev) => {
+		ev.preventDefault();
+		card.classList.remove("drop-target");
+		const blockId = ev.dataTransfer.getData(DND_BLOCK);
+		if (blockId) {
+			moveBlockToSlot(blockId, slotId);
+			return;
+		}
+		const moduleId = ev.dataTransfer.getData(DND_MODULE);
+		if (moduleId) addModuleToSlot(moduleId, slotId);
+	});
 }
 
 /**
@@ -387,37 +501,75 @@ function renderTemplateGallery () {
 /**
  *
  */
-function renderPlugins () {
-	el.pluginList.innerHTML = "";
+function renderModules () {
+	el.moduleList.innerHTML = "";
 	const groups = {};
-	for (const plugin of state.plugins) {
-		groups[plugin.category] = groups[plugin.category] || [];
-		groups[plugin.category].push(plugin);
+	for (const mod of state.modules) {
+		groups[mod.category] = groups[mod.category] || [];
+		groups[mod.category].push(mod);
 	}
 	for (const [category, list] of Object.entries(groups)) {
 		const header = document.createElement("div");
 		header.className = "hint";
 		header.style.margin = "0.4rem 0 0.2rem";
 		header.textContent = category;
-		el.pluginList.appendChild(header);
+		el.moduleList.appendChild(header);
 
-		for (const plugin of list) {
+		for (const mod of list) {
 			const item = document.createElement("div");
-			const planned = plugin.status === "planned";
-			item.className = `plugin-item${planned ? " disabled" : ""}${state.selectedPluginId === plugin.id ? " active" : ""}`;
+			const planned = mod.status === "planned";
+			item.className = `module-item${planned ? " disabled" : ""}${state.selectedModuleId === mod.id ? " active" : ""}`;
 			item.innerHTML = `
-				<div class="name">${escapeHtml(plugin.name)} ${planned ? "<span class=\"badge planned\">planned</span>" : ""}</div>
-				<div class="cat">${escapeHtml(plugin.description || plugin.module)}</div>
+				<div class="name">${escapeHtml(mod.name)} ${planned ? "<span class=\"badge planned\">planned</span>" : ""}</div>
+				<div class="cat">${escapeHtml(mod.description || mod.module)}</div>
 			`;
 			if (!planned) {
+				item.draggable = true;
+				item.title = "Drag onto a layout slot";
+				item.addEventListener("dragstart", (ev) => {
+					ev.dataTransfer.setData(DND_MODULE, mod.id);
+					ev.dataTransfer.effectAllowed = "copy";
+					state.selectedModuleId = mod.id;
+				});
 				item.addEventListener("click", () => {
-					state.selectedPluginId = plugin.id;
-					renderPlugins();
+					state.selectedModuleId = mod.id;
+					renderModules();
 				});
 			}
-			el.pluginList.appendChild(item);
+			el.moduleList.appendChild(item);
 		}
 	}
+}
+
+/**
+ * Build one slot card for the spatial board.
+ * @param {object} options
+ * @param {string} options.area
+ * @param {string} options.label
+ * @param {string|null} options.slotId
+ * @param {object[]} options.blocks
+ * @param {boolean} [options.absent]
+ * @returns {HTMLElement}
+ */
+function createSlotCard ({ area, label, slotId, blocks, absent = false }) {
+	const card = document.createElement("div");
+	card.className = `slot-card${absent ? " slot-absent" : ""}`;
+	card.dataset.area = area;
+	if (absent) return card;
+
+	card.dataset.slotId = slotId === null ? "" : slotId;
+	card.innerHTML = `<h3>${escapeHtml(label)}</h3>`;
+	if (!blocks.length) {
+		const empty = document.createElement("div");
+		empty.className = "empty";
+		empty.textContent = "Drop a module here";
+		card.appendChild(empty);
+	}
+	for (const block of blocks) {
+		card.appendChild(renderBlockChip(block));
+	}
+	bindSlotDropTarget(card, slotId);
+	return card;
 }
 
 /**
@@ -429,6 +581,9 @@ function renderSlots () {
 	el.slotGrid.innerHTML = "";
 	el.addSlot.innerHTML = "";
 
+	const orientation = currentOrientation();
+	el.slotGrid.className = `slot-board orient-${orientation}`;
+
 	if (!screen || !template) {
 		el.slotGrid.innerHTML = "<p class=\"empty\">No screen / template</p>";
 		return;
@@ -439,38 +594,51 @@ function renderSlots () {
 	unslotted.textContent = "(no slot / system)";
 	el.addSlot.appendChild(unslotted);
 
-	for (const slot of template.slots || []) {
+	const orderedSlots = slotsInLayoutOrder(template.slots);
+	const byPosition = new Map();
+	for (const slot of orderedSlots) {
+		const pos = slot.mmPosition || slot.id;
+		byPosition.set(pos, slot);
 		const opt = document.createElement("option");
 		opt.value = slot.id;
 		opt.textContent = slot.label;
 		el.addSlot.appendChild(opt);
+	}
 
-		const card = document.createElement("div");
-		card.className = "slot-card";
-		card.innerHTML = `<h3>${escapeHtml(slot.label)}</h3>`;
-
+	for (const pos of REGION_ORDER) {
+		const slot = byPosition.get(pos);
+		if (!slot) {
+			el.slotGrid.appendChild(
+				createSlotCard({
+					area: areaToken(pos),
+					label: pos,
+					slotId: null,
+					blocks: [],
+					absent: true
+				})
+			);
+			continue;
+		}
 		const blocks = (screen.blocks || []).filter((b) => b.slot === slot.id);
-		if (blocks.length === 0) {
-			const empty = document.createElement("div");
-			empty.className = "empty";
-			empty.textContent = "Empty — pick a plugin and Add to slot";
-			card.appendChild(empty);
-		}
-
-		for (const block of blocks) {
-			card.appendChild(renderBlockChip(block));
-		}
-		el.slotGrid.appendChild(card);
+		el.slotGrid.appendChild(
+			createSlotCard({
+				area: areaToken(pos),
+				label: slot.label,
+				slotId: slot.id,
+				blocks
+			})
+		);
 	}
 
 	const systemBlocks = (screen.blocks || []).filter((b) => !b.slot);
-	if (systemBlocks.length) {
-		const card = document.createElement("div");
-		card.className = "slot-card";
-		card.innerHTML = "<h3>System / no slot</h3>";
-		for (const block of systemBlocks) card.appendChild(renderBlockChip(block));
-		el.slotGrid.appendChild(card);
-	}
+	el.slotGrid.appendChild(
+		createSlotCard({
+			area: "system",
+			label: "System / no slot",
+			slotId: null,
+			blocks: systemBlocks
+		})
+	);
 }
 
 /**
@@ -478,14 +646,22 @@ function renderSlots () {
  * @param block
  */
 function renderBlockChip (block) {
-	const plugin = pluginById(block.plugin);
+	const mod = moduleById(block.plugin);
 	const chip = document.createElement("div");
 	chip.className = `block-chip${state.selectedBlockId === block.id ? " selected" : ""}`;
+	chip.draggable = true;
+	chip.title = "Drag to another slot";
 	const sched = block.schedule?.enabled ? " · scheduled" : "";
 	chip.innerHTML = `
-		<div class="title">${escapeHtml(plugin?.name || block.plugin)}</div>
+		<div class="title">${escapeHtml(mod?.name || block.plugin)}</div>
 		<div class="sub">${escapeHtml(block.header || block.id)}${sched}</div>
 	`;
+	chip.addEventListener("dragstart", (ev) => {
+		ev.stopPropagation();
+		ev.dataTransfer.setData(DND_BLOCK, block.id);
+		ev.dataTransfer.effectAllowed = "move";
+		state.selectedBlockId = block.id;
+	});
 	chip.addEventListener("click", (e) => {
 		e.stopPropagation();
 		state.selectedBlockId = block.id;
@@ -540,7 +716,7 @@ function renderAll () {
 	syncScreenFieldsFromState();
 	renderTemplateGallery();
 	renderSlots();
-	renderPlugins();
+	renderModules();
 	renderBlockEditor();
 	renderLoops();
 }
@@ -577,7 +753,7 @@ async function loadAll () {
 	]);
 	state.layout = layoutDoc;
 	state.templates = templates;
-	state.plugins = catalog.plugins || [];
+	state.modules = catalog.plugins || [];
 	state.selectedScreenId = layoutDoc.activeScreenId || layoutDoc.screens?.[0]?.id || null;
 	for (const screen of state.layout.screens || []) {
 		if (screen.orientation !== "landscape" && screen.orientation !== "portrait") {
@@ -662,37 +838,12 @@ el.orientationSelect?.addEventListener("change", () => {
 	setScreenOrientation(el.orientationSelect.value);
 });
 
-document.getElementById("btn-add-plugin").addEventListener("click", () => {
-	const screen = currentScreen();
-	if (!screen || !state.selectedPluginId) {
-		setStatus("Select a plugin first", "err");
+document.getElementById("btn-add-module").addEventListener("click", () => {
+	if (!state.selectedModuleId) {
+		setStatus("Select a module first", "err");
 		return;
 	}
-	const plugin = pluginById(state.selectedPluginId);
-	if (!plugin || plugin.status === "planned") return;
-
-	const config = {};
-	for (const field of plugin.configSchema || []) {
-		if (field.default !== undefined) config[field.key] = field.default;
-	}
-	if (plugin.id === "wallpaper") {
-		config.orientation = screen.orientation === "landscape" ? "horizontal" : "vertical";
-	}
-
-	const block = {
-		id: uid(plugin.id),
-		plugin: plugin.id,
-		slot: el.addSlot.value || null,
-		header: "",
-		config,
-		schedule: null
-	};
-	screen.blocks = screen.blocks || [];
-	screen.blocks.push(block);
-	state.selectedBlockId = block.id;
-	renderSlots();
-	renderBlockEditor();
-	setStatus(`Added ${plugin.name}`, "ok");
+	addModuleToSlot(state.selectedModuleId, el.addSlot.value || null);
 });
 
 document.getElementById("btn-save-block").addEventListener("click", () => {
@@ -749,7 +900,7 @@ async function renderMedia () {
 		list.innerHTML = "";
 		for (const item of data.items || []) {
 			const row = document.createElement("div");
-			row.className = "plugin-item";
+			row.className = "module-item";
 			row.innerHTML = `
 				<div class="name">${escapeHtml(item.id)}</div>
 				<div class="cat"><a href="${escapeAttr(item.url)}" target="_blank" rel="noopener">open</a> · ${item.size} bytes</div>
