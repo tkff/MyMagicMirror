@@ -243,17 +243,58 @@ module.exports = NodeHelper.create({
 	},
 
 	/**
-	 * Reads local images from a directory and caches the result
-	 * @param {object} config - The configuration object
+	 * Resolve a local: source path safely.
+	 * Relative paths are confined under this module directory (blocks .. escapes).
+	 * Absolute paths are allowed for admin-configured folders and normalized.
+	 * @param {string} rawSourcePath Path after the "local:" prefix.
+	 * @returns {string|null} Absolute directory path, or null if rejected.
+	 */
+	resolveLocalSourcePath (rawSourcePath) {
+		const trimmed = String(rawSourcePath || "").trim();
+		if (!trimmed || trimmed.includes("\0")) {
+			Log.error("MMM-Wallpaper: invalid local source path.");
+			return null;
+		}
+
+		if (path.isAbsolute(trimmed)) {
+			return path.normalize(trimmed);
+		}
+
+		const moduleRoot = path.resolve(this.path);
+		const resolved = path.resolve(moduleRoot, trimmed);
+		const relative = path.relative(moduleRoot, resolved);
+		if (relative.startsWith("..") || path.isAbsolute(relative)) {
+			Log.error(`MMM-Wallpaper: local path escapes module directory: ${trimmed}`);
+			return null;
+		}
+		return resolved;
+	},
+
+	/**
+	 * True when candidate stays under rootDir (after normalize).
+	 * @param {string} rootDir Allowed root directory.
+	 * @param {string} candidate Path to check.
+	 * @returns {boolean} Whether candidate is inside rootDir.
+	 */
+	isPathInside (rootDir, candidate) {
+		const root = path.resolve(rootDir);
+		const target = path.resolve(candidate);
+		const relative = path.relative(root, target);
+		return relative === "" || (!relative.startsWith("..") && !path.isAbsolute(relative));
+	},
+
+	/**
+	 * Reads local images from a directory and caches the result.
+	 * @param {object} config - The configuration object.
 	 * @returns {void}
 	 */
 	readdir (config) {
 		const result = this.getCacheEntry(config);
-		const rawSourcePath = config.source.substring(6).trim();
-		// Absolute paths stay as-is; relative paths resolve under this module (modules/Wallpaper).
-		const sourcePath = path.isAbsolute(rawSourcePath)
-			? rawSourcePath
-			: path.resolve(this.path, rawSourcePath);
+		const sourcePath = this.resolveLocalSourcePath(config.source.substring(6));
+		if (!sourcePath) {
+			this.cacheResult(config, []);
+			return;
+		}
 		const urlPath = `/${this.name}/images/${result.key}/`;
 		const fileMatcher = /\.(?:a?png|avif|gif|p?jpe?g|jfif|pjp|svg|webp|bmp)$/;
 
@@ -271,21 +312,30 @@ module.exports = NodeHelper.create({
 		 */
 		const getFiles = async (dir, prefix) => {
 			try {
+				if (!this.isPathInside(sourcePath, dir)) {
+					Log.error(`MMM-Wallpaper: refusing to read outside source dir: ${dir}`);
+					return [];
+				}
 				await fs.promises.access(dir);
 				const dirents = await fs.promises.readdir(dir, { withFileTypes: true });
-				let result = [];
+				let files = [];
 				for (const dirent of dirents) {
-					const entpath = path.resolve(dir, dirent.name);
+					// Use basename only — never trust a crafted dirent.name with separators.
+					const safeName = path.basename(dirent.name);
+					const entpath = path.resolve(dir, safeName);
+					if (!this.isPathInside(sourcePath, entpath)) {
+						continue;
+					}
 					if (dirent.isDirectory() && config.recurseLocalDirectories) {
-						result = result.concat(await getFiles(entpath, `${prefix}${dirent.name}/`));
-					} else if (dirent.isFile() && dirent.name.toLowerCase().match(fileMatcher) !== null) {
-						result.push({
-							url: `${urlPath}${prefix.substring(1)}${dirent.name}`,
+						files = files.concat(await getFiles(entpath, `${prefix}${safeName}/`));
+					} else if (dirent.isFile() && safeName.toLowerCase().match(fileMatcher) !== null) {
+						files.push({
+							url: `${urlPath}${prefix.substring(1)}${safeName}`,
 							caption: entpath
 						});
 					}
 				}
-				return result;
+				return files;
 			} catch (err) {
 				Log.error(`Directory not found: ${dir}`, err);
 				return [];

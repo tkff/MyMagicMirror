@@ -6,46 +6,73 @@
 /* eslint-disable no-console */
 "use strict";
 
-const fs = require("fs");
-const path = require("path");
-const vm = require("vm");
+const { spawnSync } = require("node:child_process");
+const fs = require("node:fs");
+const path = require("node:path");
 
 const root = path.resolve(__dirname, "..");
 const defaultModules = require(path.join(root, "modules/default/defaultmodules.js"));
+
+/**
+ * Compare strings with localeCompare for deterministic sorting.
+ * @param {string} a First value.
+ * @param {string} b Second value.
+ * @returns {number} Compare result.
+ */
+function compareStrings (a, b) {
+	return a.localeCompare(b);
+}
+
+/**
+ * Collect module names from config.js.
+ * @param {Set<string>} names Destination set.
+ * @returns {void}
+ */
+function addModulesFromConfig (names) {
+	const configPath = path.join(root, "config/config.js");
+	if (!fs.existsSync(configPath)) {
+		return;
+	}
+	const config = require(configPath);
+	for (const entry of config.modules || []) {
+		if (entry?.module && !entry.disabled) {
+			names.add(entry.module);
+		}
+	}
+}
+
+/**
+ * Collect module names from the active layout via plugin catalog ids.
+ * @param {Set<string>} names Destination set.
+ * @returns {void}
+ */
+function addModulesFromLayout (names) {
+	const layoutPath = path.join(root, "data/layouts/active.json");
+	if (!fs.existsSync(layoutPath)) {
+		return;
+	}
+	const layout = JSON.parse(fs.readFileSync(layoutPath, "utf8"));
+	const catalog = JSON.parse(fs.readFileSync(path.join(root, "modules/plugin-catalog.json"), "utf8"));
+	const byId = new Map((catalog.plugins || []).map((p) => [p.id, p.module]));
+	for (const screen of layout.screens || []) {
+		for (const block of screen.blocks || []) {
+			const moduleName = byId.get(block.plugin) || block.plugin;
+			if (moduleName) {
+				names.add(moduleName);
+			}
+		}
+	}
+}
 
 /**
  * Collect module names from config.js and the active layout catalog mapping.
  * @returns {string[]} Sorted unique module names.
  */
 function loadConfigModules () {
-	const configPath = path.join(root, "config/config.js");
-	const layoutPath = path.join(root, "data/layouts/active.json");
 	const names = new Set();
-
-	if (fs.existsSync(configPath)) {
-		const config = require(configPath);
-		for (const entry of config.modules || []) {
-			if (entry && entry.module && !entry.disabled) {
-				names.add(entry.module);
-			}
-		}
-	}
-
-	if (fs.existsSync(layoutPath)) {
-		const layout = JSON.parse(fs.readFileSync(layoutPath, "utf8"));
-		const catalog = JSON.parse(fs.readFileSync(path.join(root, "modules/plugin-catalog.json"), "utf8"));
-		const byId = new Map((catalog.plugins || []).map((p) => [p.id, p.module]));
-		for (const screen of layout.screens || []) {
-			for (const block of screen.blocks || []) {
-				const moduleName = byId.get(block.plugin) || block.plugin;
-				if (moduleName) {
-					names.add(moduleName);
-				}
-			}
-		}
-	}
-
-	return [...names].sort();
+	addModulesFromConfig(names);
+	addModulesFromLayout(names);
+	return [...names].sort(compareStrings);
 }
 
 /**
@@ -62,36 +89,48 @@ function resolveModuleFolder (moduleName) {
 }
 
 /**
+ * List directory names under a path.
+ * @param {string} dir Absolute directory.
+ * @returns {string[]} Sorted directory names.
+ */
+function listSubdirs (dir) {
+	return fs.readdirSync(dir, { withFileTypes: true })
+		.filter((d) => d.isDirectory())
+		.map((d) => d.name)
+		.sort(compareStrings);
+}
+
+/**
  * List top-level and default module directories; report name collisions.
  * @returns {{top: string[], def: string[], collisions: string[]}} Inventory summary.
  */
 function inventoryDisk () {
-	const top = fs.readdirSync(path.join(root, "modules"), { withFileTypes: true })
-		.filter((d) => d.isDirectory() && d.name !== "default")
-		.map((d) => d.name)
-		.sort();
-	const def = fs.readdirSync(path.join(root, "modules/default"), { withFileTypes: true })
-		.filter((d) => d.isDirectory())
-		.map((d) => d.name)
-		.sort();
+	const top = listSubdirs(path.join(root, "modules")).filter((name) => name !== "default");
+	const def = listSubdirs(path.join(root, "modules/default"));
 	const defLower = new Set(def.map((x) => x.toLowerCase()));
 	const collisions = top.filter((n) => defLower.has(n.toLowerCase()));
 	return { top, def, collisions };
 }
 
 /**
- * Syntax-check a node_helper.js without executing MagicMirror globals.
+ * Syntax-check a node_helper.js via `node --check` (no in-process eval).
  * @param {string} helperPath Absolute path to node_helper.js.
  * @returns {{ok: boolean, error?: string}} Result.
  */
 function tryRequireHelper (helperPath) {
-	try {
-		const code = fs.readFileSync(helperPath, "utf8");
-		new vm.Script(code, { filename: helperPath });
-		return { ok: true };
-	} catch (err) {
-		return { ok: false, error: err.message };
+	const resolved = path.resolve(helperPath);
+	if (!resolved.startsWith(root + path.sep) || path.basename(resolved) !== "node_helper.js") {
+		return { ok: false, error: "helper path rejected" };
 	}
+	const result = spawnSync(process.execPath, ["--check", resolved], {
+		encoding: "utf8",
+		timeout: 15000
+	});
+	if (result.status === 0) {
+		return { ok: true };
+	}
+	const error = (result.stderr || result.stdout || result.error?.message || "syntax check failed").trim();
+	return { ok: false, error };
 }
 
 /**
@@ -116,18 +155,12 @@ function checkPackageDeps (moduleFolder) {
 	return { ok: missing.length === 0, missing };
 }
 
-const configured = loadConfigModules();
-const disk = inventoryDisk();
-const results = [];
-
-console.log("=== Disk inventory ===");
-console.log(`modules/ (non-default): ${disk.top.join(", ") || "(none)"}`);
-console.log(`modules/default/: ${disk.def.length} dirs`);
-console.log(`Name collisions (top ↔ default): ${disk.collisions.join(", ") || "(none)"}`);
-console.log("");
-console.log("=== Configured modules ===");
-
-for (const name of configured) {
+/**
+ * Check one configured module.
+ * @param {string} name Module name.
+ * @returns {{name: string, folder: string, viaDefault: boolean, ok: boolean, notes: string[]}} Row.
+ */
+function checkConfiguredModule (name) {
 	const folder = resolveModuleFolder(name);
 	const base = name.split("/").pop();
 	const mainJs = path.join(folder, `${base}.js`);
@@ -161,9 +194,23 @@ for (const name of configured) {
 		row.notes.push(`missing deps: ${deps.missing.join(", ")}`);
 	}
 
-	results.push(row);
+	return row;
+}
+
+const configured = loadConfigModules();
+const disk = inventoryDisk();
+const results = configured.map(checkConfiguredModule);
+
+console.log("=== Disk inventory ===");
+console.log(`modules/ (non-default): ${disk.top.join(", ") || "(none)"}`);
+console.log(`modules/default/: ${disk.def.length} dirs`);
+console.log(`Name collisions (top ↔ default): ${disk.collisions.join(", ") || "(none)"}`);
+console.log("");
+console.log("=== Configured modules ===");
+
+for (const row of results) {
 	const mark = row.ok ? "OK" : "FAIL";
-	console.log(`[${mark}] ${name} → ${path.relative(root, folder)}${viaDefault ? " (defaultmodules)" : ""} — ${row.notes.join("; ")}`);
+	console.log(`[${mark}] ${row.name} → ${path.relative(root, row.folder)}${row.viaDefault ? " (defaultmodules)" : ""} — ${row.notes.join("; ")}`);
 }
 
 const failed = results.filter((r) => !r.ok);
