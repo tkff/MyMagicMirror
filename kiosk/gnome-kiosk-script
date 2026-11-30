@@ -1,0 +1,47 @@
+#!/bin/sh
+# GNOME Kiosk application script for MagicMirror.
+# Installed to ~/.local/bin/gnome-kiosk-script by kiosk/install-wayland-kiosk.sh
+# (or copy manually). The packaged /usr/bin/gnome-kiosk-script copies this into
+# $XDG_RUNTIME_DIR and re-execs it; when the viewer exits, we loop so the
+# mirror recovers from crashes.
+
+set -eu
+
+REPO="${MM_REPO:-$HOME/MyMagicMirror}"
+VIEWER="$REPO/kiosk/mm-viewer.py"
+URL="${MM_VIEWER_URL:-http://127.0.0.1:8080/}"
+LOG_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/magicmirror"
+mkdir -p "$LOG_DIR"
+LOG_FILE="$LOG_DIR/mm-viewer.log"
+
+# Wait briefly for the local server (systemd user unit or still-running PM2).
+i=0
+while [ "$i" -lt 60 ]; do
+	if command -v nc >/dev/null 2>&1; then
+		nc -z 127.0.0.1 8080 && break
+	elif command -v curl >/dev/null 2>&1; then
+		curl -sf -o /dev/null "$URL" && break
+	else
+		break
+	fi
+	i=$((i + 1))
+	sleep 1
+done
+
+echo "$(date -Iseconds) starting mm-viewer url=$URL wayland=${WAYLAND_DISPLAY:-} display=${DISPLAY:-}" >>"$LOG_FILE"
+
+# Prefer native Wayland when the kiosk compositor provides it.
+if [ -n "${WAYLAND_DISPLAY:-}" ]; then
+	export GDK_BACKEND="${GDK_BACKEND:-wayland}"
+fi
+
+# Run viewer in foreground; on exit, brief pause then re-exec this script.
+if [ -x "$VIEWER" ] || [ -f "$VIEWER" ]; then
+	python3 "$VIEWER" "$URL" >>"$LOG_FILE" 2>&1 || true
+else
+	echo "$(date -Iseconds) ERROR: viewer missing at $VIEWER" >>"$LOG_FILE"
+	sleep 5
+fi
+
+sleep 1
+exec "$0" "$@"
