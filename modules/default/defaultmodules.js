@@ -46,9 +46,7 @@ const defaultModules = [
 	"weather",
 	"weatheralerts",
 	"weeklycal",
-	"widget",
-	"wallpaper",
-	"Wallpaper"
+	"widget"
 ];
 
 /*************** DO NOT EDIT THE LINE BELOW ***************/

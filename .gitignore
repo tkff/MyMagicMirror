@@ -55,11 +55,14 @@ Temporary Items
 .directory
 .Trash-*
 
-# Ignore all modules except the default modules.
+# Track built-in plugins under modules/default/ and first-party modules
+# under modules/<Name>/ (e.g. Wallpaper). All other third-party clones stay ignored.
 /modules/**
 !/modules/default
 !/modules/default/**
-!/modules/README.md**
+!/modules/Wallpaper
+!/modules/Wallpaper/**
+!/modules/README.md
 !/modules/plugin-catalog.json
 
 # Ignore changes to the custom css files but keep the sample and main.
