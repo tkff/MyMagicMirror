@@ -196,8 +196,10 @@ function buildJobs (modules) {
 	const jobs = [];
 	for (const mod of modules) {
 		if (mod.name === "weather") {
-			jobs.push({ ...mod, label: "weather-current", variant: "current" });
-			jobs.push({ ...mod, label: "weather-forecast", variant: "forecast" });
+			jobs.push(
+				{ ...mod, label: "weather-current", variant: "current" },
+				{ ...mod, label: "weather-forecast", variant: "forecast" }
+			);
 			continue;
 		}
 		jobs.push({ ...mod, label: mod.name });
@@ -222,7 +224,7 @@ function writeCaptureConfig (job) {
 		address: "127.0.0.1",
 		port: CAPTURE_PORT,
 		basePath: "/",
-		ipWhitelist: ["127.0.0.1", "::ffff:127.0.0.1", "::1"],
+		ipWhitelist: ["127.0.0.1", "::1"],
 		useHttps: false,
 		language: "en",
 		locale: "en-US",
@@ -315,7 +317,7 @@ async function startServer () {
  * @returns {Promise<void>}
  */
 async function stopServer (child) {
-	if (child && child.exitCode === null) {
+	if (child?.exitCode === null) {
 		child.kill("SIGTERM");
 		await waitFor(() => child.exitCode !== null, 10000, 200);
 		if (child.exitCode === null) {
