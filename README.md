@@ -1,53 +1,134 @@
-# ![MagicMirror²: The open source modular smart mirror platform.](.github/header.png)
+# MyMagicMirror
 
-<p style="text-align: center">
-  <a href="https://choosealicense.com/licenses/mit">
-  <img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License">
- </a>
- <img src="https://img.shields.io/github/actions/workflow/status/magicmirrororg/magicmirror/automated-tests.yaml" alt="GitHub Actions">
- <img src="https://img.shields.io/github/check-runs/magicmirrororg/magicmirror/master" alt="Build Status">
- <a href="https://github.com/MagicMirrorOrg/MagicMirror">
-  <img src="https://img.shields.io/github/stars/magicmirrororg/magicmirror?style=social" alt="GitHub Stars">
- </a>
-</p>
+A self-hosted smart display platform for wall screens and magic mirrors.
 
-**MagicMirror²** is an open source modular smart mirror platform. With a growing list of installable modules, the **MagicMirror²** allows you to convert your hallway or bathroom mirror into your personal assistant. **MagicMirror²** is built by the creator of [the original MagicMirror](https://michaelteeuw.nl/tagged/magicmirror) with the incredible help of a [growing community of contributors](https://github.com/MagicMirrorOrg/MagicMirror/graphs/contributors).
+MyMagicMirror started from [MagicMirror²](https://github.com/MagicMirrorOrg/MagicMirror) ideas and code, but it is now an **independent project**. Layouts, admin tooling, and a built-in plugin suite take it far enough that it is no longer maintained as a MagicMirror fork.
 
-MagicMirror² focuses on a modular plugin system and uses [Electron](https://www.electronjs.org/) as an application wrapper. So no more web server or browser installs necessary!
+**Display model:** Node.js server + browser (kiosk Chromium/Firefox). **Electron is not part of the product direction.**
 
-## Documentation
+## What you get
 
-For the full documentation including **[installation instructions](https://docs.magicmirror.builders/getting-started/installation.html)**, please visit our dedicated documentation website: [https://docs.magicmirror.builders](https://docs.magicmirror.builders).
+- **Admin panel** at `/admin` — manage screens, templates, plugins, and media
+- **Template layouts** mapped to display regions (free drag/drop layout comes later)
+- **Multiple screens** with optional screen loops
+- **Content scheduling** for screens and individual blocks
+- **Built-in plugins** (calendars, weather, photos, finance, smart home, todo, maps, …) with shared npm dependencies
+- **Media library** for uploaded images used on custom screens
 
-## Links
+Day-to-day development happens on `develop`. Tagged releases are promoted to `master`.
 
-- Website: [https://magicmirror.builders](https://magicmirror.builders)
-- Documentation: [https://docs.magicmirror.builders](https://docs.magicmirror.builders)
-- Forum: [https://forum.magicmirror.builders](https://forum.magicmirror.builders)
-  - Technical discussions: <https://forum.magicmirror.builders/category/11/core-system>
-- Discord: [https://discord.gg/J5BAtvx](https://discord.gg/J5BAtvx)
-- Blog: [https://michaelteeuw.nl/tagged/magicmirror](https://michaelteeuw.nl/tagged/magicmirror)
-- Donations: [https://magicmirror.builders/#donate](https://magicmirror.builders/#donate)
+## Requirements
 
-## Contributing Guidelines
+- Node.js **≥ 22.18**
+- A browser for the display (recommended: Chromium in kiosk mode on a Pi or NUC)
+- Optional: [pm2](https://pm2.keymetrics.io/) for process management
 
-Contributions of all kinds are welcome, not only in the form of code but also with regards to
+## Quick start
 
-- bug reports
-- documentation
-- translations
+```bash
+git clone git@github.com:tkff/MyMagicMirror.git
+cd MyMagicMirror
+git checkout develop
+npm install
 
-For the full contribution guidelines, check out: [https://docs.magicmirror.builders/about/contributing.html](https://docs.magicmirror.builders/about/contributing.html)
+cp config/config.js.sample config/config.js
+# edit config.js: address, port, ipWhitelist, language, …
 
-## Enjoying MagicMirror? Consider a donation!
+npm run server
+```
 
-MagicMirror² is Open Source and free. That doesn't mean we don't need any money.
+Open the mirror UI:
 
-Please consider a donation to help us cover the ongoing costs like webservers and email services.
-If we receive enough donations we might even be able to free up some working hours and spend some extra time improving the MagicMirror² core.
+```text
+http://localhost:8080/
+```
 
-To donate, please follow [this](https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=G5D8E9MR5DTD2&source=url) link.
+Open the admin UI:
 
-<p style="text-align: center">
-  <a href="https://forum.magicmirror.builders/topic/728/magicmirror-is-voted-number-1-in-the-magpi-top-50"><img src="https://magicmirror.builders/img/magpi-best-watermark-custom.png" width="150" alt="MagPi Top 50"></a>
-</p>
+```text
+http://localhost:8080/admin/
+```
+
+On first run the layout manager seeds `data/layouts/active.json` from the sample. That layout drives which plugins appear on the display. Set `useLayoutManager: false` in `config.js` if you want classic `modules[]` config only.
+
+### Display on a screen (kiosk)
+
+Run the server on the device, then point a browser at it in kiosk mode, for example:
+
+```bash
+chromium-browser --kiosk --app=http://localhost:8080/
+```
+
+Or manage the server with pm2:
+
+```bash
+pm2 start ecosystem.config.js
+pm2 save
+```
+
+## Layout & admin
+
+| Path           | Purpose                                        |
+| -------------- | ---------------------------------------------- |
+| `/`            | Live display                                   |
+| `/admin/`      | Layout editor, screens, plugins, media uploads |
+| `/api/layout`  | Layout document API                            |
+| `/api/plugins` | Plugin catalog                                 |
+| `/api/media`   | Media library API                              |
+| `/media/<id>`  | Served uploaded media                          |
+
+**Screens** hold blocks. Each block references a catalog plugin, a template slot, config JSON, and an optional schedule. An enabled **screen loop** can rotate active screens on a timer.
+
+Templates live in `data/templates/`. The live layout file is `data/layouts/active.json` (gitignored); `active.json.sample` is the starter.
+
+## Plugins
+
+Plugins are built into `modules/default/` and listed in `modules/plugin-catalog.json`.
+
+Categories include tools, calendars (ICS and calendar views), weather, photos, finance, charts/data, smart home, todo, transport/maps, and audio/video.
+
+Many integrations use API tokens or public endpoints configured per block in admin. OAuth-heavy cloud services are typically connected via ICS feeds, shared image URLs, or the generic JSON plugin with a bearer token.
+
+## Project layout
+
+```text
+admin/                 Admin UI (static)
+config/                Local config (config.js is gitignored)
+data/layouts/          Active layout + sample
+data/templates/        Layout templates
+data/media/            Uploaded media (gitignored)
+js/layout/             Layout store, compiler, schedules
+js/admin_api.js        Admin + layout REST API
+modules/default/       Built-in plugins
+modules/plugin-catalog.json
+scripts/release-to-master.sh
+```
+
+## Git workflow
+
+| Branch    | Role                              |
+| --------- | --------------------------------- |
+| `develop` | Default branch — all ongoing work |
+| `master`  | Releases only                     |
+
+Release when ready:
+
+```bash
+scripts/release-to-master.sh 1.0.0
+```
+
+That merges `develop` → `master`, creates tag `v1.0.0`, pushes both, and checks out `develop` again.
+
+## Configuration notes
+
+- Prefer the **layout manager** + admin for module placement.
+- Keep secrets (API keys, tokens) in block config / `config.js` locally — do not commit `config/config.js` or `data/layouts/active.json`.
+- Restrict access with `ipWhitelist` (and reverse-proxy auth if exposed beyond LAN).
+
+## Heritage
+
+MyMagicMirror includes code originally from MagicMirror² (MIT). See [LICENSE.md](LICENSE.md). Upstream MagicMirror docs and community remain useful background reading, but this repository is not a drop-in MagicMirror fork and does not track Electron-based MagicMirror releases.
+
+## License
+
+MIT

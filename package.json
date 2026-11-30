@@ -1,26 +1,26 @@
 {
-	"name": "magicmirror",
-	"version": "2.33.0",
-	"description": "The open source modular smart mirror platform.",
+	"name": "mymagicmirror",
+	"version": "0.1.0",
+	"description": "Self-hosted smart display platform with admin layouts and built-in plugins.",
 	"keywords": [
-		"magic mirror",
-		"magicmirror",
+		"smart display",
 		"smart mirror",
-		"mirror UI",
-		"modular"
+		"dashboard",
+		"kiosk",
+		"raspberry pi"
 	],
-	"homepage": "https://magicmirror.builders",
+	"homepage": "https://github.com/tkff/MyMagicMirror",
 	"bugs": {
-		"url": "https://github.com/MagicMirrorOrg/MagicMirror/issues"
+		"url": "https://github.com/tkff/MyMagicMirror/issues"
 	},
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/MagicMirrorOrg/MagicMirror"
+		"url": "https://github.com/tkff/MyMagicMirror.git"
 	},
 	"license": "MIT",
-	"author": "Michael Teeuw",
+	"author": "tkff",
 	"contributors": [
-		"https://github.com/MagicMirrorOrg/MagicMirror/graphs/contributors"
+		"Originally based on MagicMirror² by Michael Teeuw and contributors"
 	],
 	"type": "commonjs",
 	"imports": {
@@ -31,32 +31,24 @@
 			"default": "./js/server_functions.js"
 		}
 	},
-	"main": "js/electron.js",
+	"main": "serveronly/index.js",
 	"scripts": {
 		"config:check": "node js/check_config.js",
 		"postinstall": "git clean -df fonts vendor",
-		"install-mm": "npm install --no-audit --no-fund --no-update-notifier --only=prod --omit=dev",
-		"install-mm:dev": "npm install --no-audit --no-fund --no-update-notifier",
+		"install-prod": "npm install --no-audit --no-fund --no-update-notifier --omit=dev",
 		"lint:css": "stylelint 'css/main.css' 'css/roboto.css' 'css/font-awesome.css' 'modules/default/**/*.css' --fix",
 		"lint:js": "eslint --fix",
 		"lint:markdown": "markdownlint-cli2 . --fix",
 		"lint:prettier": "prettier . --write",
 		"prepare": "[ -f node_modules/.bin/husky ] && husky || echo no husky installed.",
 		"server": "node ./serveronly",
-		"start": "node --run start:x11",
-		"start:dev": "node --run start:x11 -- dev",
-		"start:wayland": "WAYLAND_DISPLAY=\"${WAYLAND_DISPLAY:=wayland-1}\" ./node_modules/.bin/electron js/electron.js --enable-features=UseOzonePlatform --ozone-platform=wayland",
-		"start:wayland:dev": "node --run start:wayland -- dev",
-		"start:windows": ".\\node_modules\\.bin\\electron js\\electron.js",
-		"start:windows:dev": "node --run start:windows -- dev",
-		"start:x11": "DISPLAY=\"${DISPLAY:=:0}\" ./node_modules/.bin/electron js/electron.js",
-		"start:x11:dev": "node --run start:x11 -- dev",
+		"start": "node ./serveronly",
+		"start:dev": "node ./serveronly",
 		"test": "NODE_ENV=test jest -i --forceExit",
 		"test:calendar": "node ./modules/default/calendar/debug.js",
 		"test:coverage": "NODE_ENV=test jest --coverage -i --verbose false --forceExit",
 		"test:css": "stylelint 'css/main.css' 'css/roboto.css' 'css/font-awesome.css' 'modules/default/**/*.css'",
 		"test:e2e": "NODE_ENV=test jest --selectProjects e2e -i --forceExit",
-		"test:electron": "NODE_ENV=test jest --selectProjects electron -i --forceExit",
 		"test:js": "eslint",
 		"test:markdown": "markdownlint-cli2 .",
 		"test:prettier": "prettier . --check",
@@ -120,9 +112,6 @@
 		"stylelint": "^16.24.0",
 		"stylelint-config-standard": "^39.0.0",
 		"stylelint-prettier": "^5.0.3"
-	},
-	"optionalDependencies": {
-		"electron": "^38.1.2"
 	},
 	"engines": {
 		"node": ">=22.18.0"
