@@ -1,5 +1,5 @@
 const NodeHelper = require("node_helper");
-const { fetchJson } = require("../../../js/services/fetch_json");
+const { fetchJson } = require("../../js/services/fetch_json");
 
 module.exports = NodeHelper.create({
 	async socketNotificationReceived (notification, payload) {

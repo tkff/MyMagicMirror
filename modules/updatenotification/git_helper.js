@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const Log = require("logger");
 
-const BASE_DIR = path.normalize(`${__dirname}/../../../`);
+const BASE_DIR = path.normalize(`${__dirname}/../../`);
 
 class GitHelper {
 	constructor () {
