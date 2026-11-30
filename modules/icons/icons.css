@@ -1,0 +1,21 @@
+.mm-icons {
+  line-height: 1;
+}
+
+.mm-icons.align-left {
+  text-align: left;
+}
+
+.mm-icons.align-center {
+  text-align: center;
+}
+
+.mm-icons.align-right {
+  text-align: right;
+}
+
+.mm-icons-label {
+  margin-top: 0.4em;
+  font-size: 0.75em;
+  opacity: 0.75;
+}

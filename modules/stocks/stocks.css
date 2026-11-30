@@ -1,0 +1,25 @@
+.stocks-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+  min-width: 12em;
+}
+
+.stocks-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 0.75em;
+  align-items: baseline;
+}
+
+.stocks-row .sym {
+  font-weight: 650;
+}
+
+.stocks-row .chg.up {
+  color: #3ecf8e;
+}
+
+.stocks-row .chg.down {
+  color: #e86a6a;
+}

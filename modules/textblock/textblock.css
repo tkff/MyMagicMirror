@@ -1,0 +1,42 @@
+.textblock {
+  line-height: 1.35;
+  word-wrap: break-word;
+}
+
+.textblock.align-left {
+  text-align: left;
+}
+
+.textblock.align-center {
+  text-align: center;
+}
+
+.textblock.align-right {
+  text-align: right;
+}
+
+.textblock.size-small {
+  font-size: 0.85em;
+}
+
+.textblock.size-normal {
+  font-size: 1em;
+}
+
+.textblock.size-large {
+  font-size: 1.6em;
+}
+
+.textblock.size-xlarge {
+  font-size: 2.4em;
+}
+
+.textblock a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.textblock code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  opacity: 0.9;
+}

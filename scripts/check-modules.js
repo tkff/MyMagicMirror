@@ -11,7 +11,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const root = path.resolve(__dirname, "..");
-const defaultModules = require(path.join(root, "modules/default/defaultmodules.js"));
+const defaultModules = require(path.join(root, "modules/defaultmodules.js"));
 
 /**
  * Compare strings with localeCompare for deterministic sorting.
@@ -81,11 +81,8 @@ function loadConfigModules () {
  * @returns {string} Absolute module directory path.
  */
 function resolveModuleFolder (moduleName) {
-	const base = moduleName.split("/").pop();
-	if (defaultModules.includes(base)) {
-		return path.join(root, "modules/default", moduleName);
-	}
-	return path.join(root, "modules", moduleName);
+	const normalized = moduleName.startsWith("default/") ? moduleName.slice("default/".length) : moduleName;
+	return path.join(root, "modules", normalized);
 }
 
 /**
@@ -105,11 +102,8 @@ function listSubdirs (dir) {
  * @returns {{top: string[], def: string[], collisions: string[]}} Inventory summary.
  */
 function inventoryDisk () {
-	const top = listSubdirs(path.join(root, "modules")).filter((name) => name !== "default");
-	const def = listSubdirs(path.join(root, "modules/default"));
-	const defLower = new Set(def.map((x) => x.toLowerCase()));
-	const collisions = top.filter((n) => defLower.has(n.toLowerCase()));
-	return { top, def, collisions };
+	const top = listSubdirs(path.join(root, "modules"));
+	return { top, def: [], collisions: [] };
 }
 
 /**
@@ -165,7 +159,7 @@ function checkConfiguredModule (name) {
 	const base = name.split("/").pop();
 	const mainJs = path.join(folder, `${base}.js`);
 	const helper = path.join(folder, "node_helper.js");
-	const viaDefault = defaultModules.includes(base);
+	const viaDefault = defaultModules.includes(base); // built-in list
 	const row = { name, folder, viaDefault, ok: true, notes: [] };
 
 	if (!fs.existsSync(folder)) {
@@ -202,21 +196,16 @@ const disk = inventoryDisk();
 const results = configured.map(checkConfiguredModule);
 
 console.log("=== Disk inventory ===");
-console.log(`modules/ (non-default): ${disk.top.join(", ") || "(none)"}`);
-console.log(`modules/default/: ${disk.def.length} dirs`);
-console.log(`Name collisions (top ↔ default): ${disk.collisions.join(", ") || "(none)"}`);
+console.log(`modules/: ${disk.top.join(", ") || "(none)"}`);
 console.log("");
 console.log("=== Configured modules ===");
 
 for (const row of results) {
 	const mark = row.ok ? "OK" : "FAIL";
-	console.log(`[${mark}] ${row.name} → ${path.relative(root, row.folder)}${row.viaDefault ? " (defaultmodules)" : ""} — ${row.notes.join("; ")}`);
+	console.log(`[${mark}] ${row.name} → ${path.relative(root, row.folder)}${row.viaDefault ? " (builtin)" : ""} — ${row.notes.join("; ")}`);
 }
 
 const failed = results.filter((r) => !r.ok);
 console.log("");
 console.log(`Summary: ${results.length - failed.length}/${results.length} ok`);
-if (disk.collisions.length) {
-	console.log(`WARNING: collisions: ${disk.collisions.join(", ")}`);
-}
 process.exit(failed.length ? 1 : 0);

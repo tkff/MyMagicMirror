@@ -1,9 +1,0 @@
-.mm-shape {
-	display: block;
-	margin: 0 auto;
-	pointer-events: none;
-}
-
-.mm-shape.type-line {
-	min-height: 1px;
-}

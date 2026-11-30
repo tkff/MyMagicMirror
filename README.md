@@ -83,7 +83,7 @@ Templates live in `data/templates/`. The live layout file is `data/layouts/activ
 
 ## Plugins
 
-Built-in plugins still ship under `modules/default/` and are listed in `modules/plugin-catalog.json`. **New/custom modules go under `modules/<Name>/` only** — see `modules/README.md`.
+All plugins live under `modules/<Name>/` and are listed in `modules/plugin-catalog.json` (admin also discovers any other loadable folder under `modules/`). See `modules/README.md`.
 
 Background pictures use the first-party `Wallpaper` module at `modules/Wallpaper/` (`source: "local:Wallpapers"`, portrait-friendly `orientation: "vertical"`).
 
@@ -101,9 +101,8 @@ data/templates/        Layout templates
 data/media/            Uploaded media (gitignored)
 js/layout/             Layout store, compiler, schedules
 js/admin_api.js        Admin + layout REST API
-modules/               New/custom modules (preferred)
+modules/               All modules (built-in + custom)
 modules/Wallpaper/     Background pictures module
-modules/default/       Built-in plugin suite (do not add new ones here)
 modules/plugin-catalog.json
 modules/README.md      Module layout rules
 scripts/release-to-master.sh

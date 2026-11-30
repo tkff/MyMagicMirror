@@ -1,0 +1,13 @@
+.traffic .label {
+  font-size: 0.8em;
+  opacity: 0.7;
+}
+
+.traffic .duration {
+  font-size: 1.6em;
+  font-weight: 700;
+}
+
+.traffic .distance {
+  opacity: 0.8;
+}

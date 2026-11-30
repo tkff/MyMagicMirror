@@ -1,0 +1,10 @@
+.mm-iframe {
+  width: 100%;
+  overflow: hidden;
+  line-height: 0;
+}
+
+.mm-iframe iframe {
+  display: block;
+  max-width: 100%;
+}

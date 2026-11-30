@@ -13,7 +13,6 @@ const Server = require(`${__dirname}/server`);
 const Utils = require(`${__dirname}/utils`);
 const Layout = require(`${__dirname}/layout`);
 
-const defaultModules = require(`${global.root_path}/modules/default/defaultmodules`);
 // used to control fetch timeout for node_helpers
 const { setGlobalDispatcher, Agent } = require("undici");
 const { getEnvVarsAsObj } = require("#server_functions");
@@ -212,22 +211,12 @@ function App () {
 	 * @param {string} module The name of the module (including subpath).
 	 */
 	function loadModule (module) {
-		const elements = module.split("/");
+		// Legacy configs used "default/<name>" when modules lived under modules/default/.
+		const normalized = module.startsWith("default/") ? module.slice("default/".length) : module;
+		const elements = normalized.split("/");
 		const moduleName = elements[elements.length - 1];
 		const env = getEnvVarsAsObj();
-		let moduleFolder = path.resolve(`${global.root_path}/${env.modulesDir}`, module);
-
-		if (defaultModules.includes(moduleName)) {
-			const defaultModuleFolder = path.resolve(`${global.root_path}/modules/default/`, module);
-			if (process.env.JEST_WORKER_ID === undefined) {
-				moduleFolder = defaultModuleFolder;
-			} else {
-				// running in Jest, allow defaultModules placed under moduleDir for testing
-				if (env.modulesDir === "modules" || env.modulesDir === "tests/mocks") {
-					moduleFolder = defaultModuleFolder;
-				}
-			}
-		}
+		const moduleFolder = path.resolve(`${global.root_path}/${env.modulesDir}`, normalized);
 
 		const moduleFile = `${moduleFolder}/${moduleName}.js`;
 

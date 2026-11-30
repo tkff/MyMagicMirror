@@ -1,4 +1,4 @@
-/* global defaultModules, vendor */
+/* global vendor */
 
 const Loader = (function () {
 
@@ -74,22 +74,12 @@ const Loader = (function () {
 
 		modules.forEach(function (moduleData, index) {
 			const module = moduleData.module;
+			// Legacy configs used "default/<name>" when modules lived under modules/default/.
+			const normalized = module.startsWith("default/") ? module.slice("default/".length) : module;
 
-			const elements = module.split("/");
+			const elements = normalized.split("/");
 			const moduleName = elements[elements.length - 1];
-			let moduleFolder = `${envVars.modulesDir}/${module}`;
-
-			if (defaultModules.indexOf(moduleName) !== -1) {
-				const defaultModuleFolder = `modules/default/${module}`;
-				if (window.name !== "jsdom") {
-					moduleFolder = defaultModuleFolder;
-				} else {
-					// running in Jest, allow defaultModules placed under moduleDir for testing
-					if (envVars.modulesDir === "modules") {
-						moduleFolder = defaultModuleFolder;
-					}
-				}
-			}
+			const moduleFolder = `${envVars.modulesDir}/${normalized}`;
 
 			if (moduleData.disabled === true) {
 				return;
@@ -97,7 +87,7 @@ const Loader = (function () {
 
 			moduleFiles.push({
 				index: index,
-				identifier: `module_${index}_${module}`,
+				identifier: `module_${index}_${normalized}`,
 				name: moduleName,
 				path: `${moduleFolder}/`,
 				file: `${moduleName}.js`,
@@ -108,7 +98,7 @@ const Loader = (function () {
 				header: moduleData.header,
 				configDeepMerge: typeof moduleData.configDeepMerge === "boolean" ? moduleData.configDeepMerge : false,
 				config: moduleData.config,
-				classes: typeof moduleData.classes !== "undefined" ? `${moduleData.classes} ${module}` : module,
+				classes: moduleData.classes !== undefined ? `${moduleData.classes} ${normalized}` : normalized,
 				order: (typeof moduleData.order === "number" && Number.isInteger(moduleData.order)) ? moduleData.order : 0
 			});
 		});

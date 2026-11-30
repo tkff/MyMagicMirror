@@ -2,21 +2,20 @@
 
 ## Layout rule
 
-Add **new and custom modules only under** `modules/<ModuleName>/`.
+All modules live under `modules/<ModuleName>/`. There is no `modules/default/` tree.
 
-Do **not** add new plugins under `modules/default/`. That tree holds the existing built-in plugin suite shipped with MyMagicMirror; it remains for compatibility with `defaultmodules.js` and the admin catalog, but it is not the place for new work.
+| Path                          | Role                                              |
+| ----------------------------- | ------------------------------------------------- |
+| `modules/<Name>/`             | First-party and third-party modules               |
+| `modules/defaultmodules.js`   | Built-in name list (updatenotification / tooling) |
+| `modules/utils.js`            | Shared client helpers                             |
+| `modules/plugin-catalog.json` | Admin module catalog (plus disk discovery)        |
 
-| Path                          | Role                                                                  |
-| ----------------------------- | --------------------------------------------------------------------- |
-| `modules/<Name>/`             | First-party and third-party modules you install or author (preferred) |
-| `modules/default/<Name>/`     | Built-in plugin suite (legacy location; do not grow it)               |
-| `modules/plugin-catalog.json` | Admin plugin catalog                                                  |
-
-Third-party clones under `modules/` stay gitignored except allowlisted first-party modules (currently `Wallpaper`).
+Third-party clones (`internet-monitor`, `Hsl-stops`, `calendar_monthly`, …) stay gitignored unless allowlisted.
 
 ## Background pictures (`Wallpaper`)
 
-Lives at `modules/Wallpaper/` (not under `default/`).
+Lives at `modules/Wallpaper/`.
 
 Configure `source`:
 
@@ -29,4 +28,4 @@ Portrait mirror defaults: `orientation: "vertical"`, `size: "cover"`, dimming `f
 
 ## Loader note
 
-Names listed in `modules/default/defaultmodules.js` always resolve from `modules/default/`, even if a same-named folder exists under `modules/`. Keep new module names out of that list so they load from `modules/<Name>/`.
+Module names resolve from `modules/<Name>/`. Legacy config entries of the form `default/<Name>` are normalized to `<Name>` so existing layouts keep working after the flatten.

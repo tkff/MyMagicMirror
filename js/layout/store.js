@@ -91,12 +91,113 @@ function getTemplate (templateId) {
 	return listTemplates().find((t) => t.id === templateId) || null;
 }
 
+const MODULE_SKIP_DIRS = new Set(["node_modules", ".git", ".previews"]);
+
+/**
+ * Title-case a folder/module id for admin display.
+ * @param {string} value Raw folder or module name.
+ * @returns {string} Display name.
+ */
+function titleizeModuleName (value) {
+	return value
+		.replace(/^MMM-/i, "")
+		.replace(/[-_]+/g, " ")
+		.replace(/\b\w/g, (ch) => ch.toUpperCase());
+}
+
+/**
+ * Resolve the MagicMirror module path for a directory under modules/.
+ * Prefers `<dir>/<dir>.js`, then nested `MMM-*.js` (e.g. Hsl-stops/MMM-Hsl-stops).
+ * @param {string} dirName Directory name under modules/.
+ * @returns {string|null} Module path relative to modules/, or null if not loadable.
+ */
+function resolveLoadableModulePath (dirName) {
+	const dir = path.join(global.root_path, "modules", dirName);
+	const standard = path.join(dir, `${dirName}.js`);
+	if (fs.existsSync(standard)) {
+		return dirName;
+	}
+
+	let entries;
+	try {
+		entries = fs.readdirSync(dir);
+	} catch {
+		return null;
+	}
+
+	const mmm = entries.find((name) => (/^MMM-.*\.js$/i).test(name));
+	if (mmm) {
+		return `${dirName}/${mmm.replace(/\.js$/i, "")}`;
+	}
+
+	return null;
+}
+
+/**
+ * Scan modules/ for loadable module folders not already in the static catalog.
+ * @param {object[]} plugins Existing catalog plugins.
+ * @returns {object[]} Discovered plugin entries.
+ */
+function discoverMissingPlugins (plugins) {
+	const modulesRoot = path.join(global.root_path, "modules");
+	const known = new Set();
+	for (const plugin of plugins) {
+		if (!plugin?.module) continue;
+		known.add(plugin.module);
+		known.add(plugin.module.split("/").pop());
+	}
+
+	let dirs;
+	try {
+		dirs = fs.readdirSync(modulesRoot, { withFileTypes: true });
+	} catch (err) {
+		Log.error("Catalog: failed to scan modules/", err);
+		return [];
+	}
+
+	const discovered = [];
+	for (const entry of dirs) {
+		if (!entry.isDirectory() || MODULE_SKIP_DIRS.has(entry.name)) continue;
+		const modulePath = resolveLoadableModulePath(entry.name);
+		if (!modulePath) continue;
+
+		const baseName = modulePath.split("/").pop();
+		if (known.has(modulePath) || known.has(entry.name) || known.has(baseName)) {
+			continue;
+		}
+
+		const id = entry.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+		discovered.push({
+			id: id || baseName.toLowerCase(),
+			name: titleizeModuleName(baseName),
+			category: "Installed",
+			module: modulePath,
+			status: "ready",
+			description: `Discovered under modules/${entry.name}`,
+			configSchema: [],
+			discovered: true
+		});
+		known.add(modulePath);
+		known.add(entry.name);
+		known.add(baseName);
+	}
+
+	discovered.sort((a, b) => a.name.localeCompare(b.name));
+	return discovered;
+}
+
 /**
  * @returns {object}
  */
 function loadCatalog () {
 	const raw = fs.readFileSync(CATALOG_PATH(), "utf8");
-	return JSON.parse(raw);
+	const catalog = JSON.parse(raw);
+	const plugins = Array.isArray(catalog.plugins) ? catalog.plugins.slice() : [];
+	const extras = discoverMissingPlugins(plugins);
+	if (extras.length) {
+		catalog.plugins = plugins.concat(extras);
+	}
+	return catalog;
 }
 
 /**
