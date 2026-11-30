@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- [qrcode] Add `type` option (`text`, `url`, `wifi`, `contact`, `email`, `sms`, `phone`) with per-type fields, and a conditional admin `configSchema` for them
+- [qrcode] Add `type` option (`text`, `url`, `wifi`, `contact`, `email`, `sms`, `phone`) with per-type fields, plus an admin `schema.json` that shows fields per type via `showIf`
 
 ### Changed
 
