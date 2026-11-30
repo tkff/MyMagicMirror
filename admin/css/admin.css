@@ -340,9 +340,14 @@ main {
 }
 
 .screen-settings-box {
-  margin-top: 0.85rem;
-  padding-top: 0.75rem;
+  margin-top: 0.55rem;
+  margin-bottom: 0.25rem;
+  padding-top: 0.65rem;
   border-top: 1px solid var(--border);
+}
+
+.screen-settings-box h2 {
+  font-size: 0.95rem;
 }
 
 .block-editor-box {

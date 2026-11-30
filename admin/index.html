@@ -52,6 +52,31 @@
             <button type="button" id="btn-activate-screen">Set active</button>
           </div>
 
+          <details class="fold">
+            <summary>Screen loop</summary>
+            <p class="hint">Rotate screens on one display. Enable at most one loop.</p>
+            <div class="field">
+              <label for="loop-select">Loop</label>
+              <select id="loop-select"></select>
+            </div>
+            <div class="field">
+              <label><input type="checkbox" id="loop-enabled" /> Enabled</label>
+            </div>
+            <div id="loop-items" class="hint"></div>
+          </details>
+        </div>
+      </section>
+
+      <section class="panel" id="layout-panel" data-panel-name="Layout">
+        <div class="panel-scroll">
+          <div class="panel-head">
+            <h2>Layout</h2>
+            <div class="field compact">
+              <label for="template-select">Template</label>
+              <select id="template-select"></select>
+            </div>
+          </div>
+
           <div class="screen-settings-box">
             <h2>Screen settings</h2>
             <div class="field">
@@ -102,31 +127,6 @@
               </div>
             </div>
           </details>
-
-          <details class="fold">
-            <summary>Screen loop</summary>
-            <p class="hint">Rotate screens on one display. Enable at most one loop.</p>
-            <div class="field">
-              <label for="loop-select">Loop</label>
-              <select id="loop-select"></select>
-            </div>
-            <div class="field">
-              <label><input type="checkbox" id="loop-enabled" /> Enabled</label>
-            </div>
-            <div id="loop-items" class="hint"></div>
-          </details>
-        </div>
-      </section>
-
-      <section class="panel" id="layout-panel" data-panel-name="Layout">
-        <div class="panel-scroll">
-          <div class="panel-head">
-            <h2>Layout</h2>
-            <div class="field compact">
-              <label for="template-select">Template</label>
-              <select id="template-select"></select>
-            </div>
-          </div>
 
           <details class="fold" open>
             <summary>Template look</summary>
