@@ -18,6 +18,11 @@ describe("qrcode payload", () => {
 		it("returns an empty string for an empty config", () => {
 			expect(buildQrPayload()).toBe("");
 		});
+
+		it("ignores non-text values", () => {
+			expect(buildQrPayload({ text: { a: 1 } })).toBe("");
+			expect(buildQrPayload({ type: "text", text: 42 })).toBe("42");
+		});
 	});
 
 	describe("text and url", () => {

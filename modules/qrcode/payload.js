@@ -2,12 +2,23 @@ const QR_TYPES = ["text", "url", "wifi", "contact", "email", "sms", "phone"];
 const WIFI_SECURITY = ["WPA", "WEP", "nopass"];
 
 /**
+ * Convert a config value to text; objects and null/undefined become "".
+ * @param {unknown} value Raw field value.
+ * @returns {string} Text value.
+ */
+function toText (value) {
+	if (typeof value === "string") return value;
+	if (typeof value === "number" || typeof value === "boolean") return String(value);
+	return "";
+}
+
+/**
  * Escape a value for the WIFI: / MECARD-style payload (\ ; , : " are special).
  * @param {unknown} value Raw field value.
  * @returns {string} Escaped value.
  */
 function escapeWifi (value) {
-	return String(value ?? "").replaceAll(/[\\;,:"]/g, (ch) => `\\${ch}`);
+	return toText(value).replaceAll(/[\\;,:"]/g, (ch) => `\\${ch}`);
 }
 
 /**
@@ -16,7 +27,7 @@ function escapeWifi (value) {
  * @returns {string} Escaped value.
  */
 function escapeVcard (value) {
-	return String(value ?? "")
+	return toText(value)
 		.replaceAll(/[\\;,]/g, (ch) => `\\${ch}`)
 		.replaceAll(/\r?\n/g, String.raw`\n`);
 }
@@ -27,7 +38,7 @@ function escapeVcard (value) {
  * @returns {string} Trimmed string ("" for null/undefined).
  */
 function str (value) {
-	return String(value ?? "").trim();
+	return toText(value).trim();
 }
 
 /**
@@ -35,7 +46,7 @@ function str (value) {
  * @returns {string} WIFI: payload.
  */
 function buildWifi (config) {
-	const ssid = String(config.ssid ?? "");
+	const ssid = toText(config.ssid);
 	if (!ssid) throw new Error("QR wifi: ssid is required");
 	const requested = str(config.security).toUpperCase();
 	const security = WIFI_SECURITY.find((s) => s.toUpperCase() === requested) || "WPA";
@@ -72,8 +83,9 @@ function buildEmail (config) {
 	if (!email) throw new Error("QR email: email is required");
 	const params = [];
 	if (str(config.subject)) params.push(`subject=${encodeURIComponent(str(config.subject))}`);
-	if (str(config.message)) params.push(`body=${encodeURIComponent(String(config.message))}`);
-	return `mailto:${email}${params.length ? `?${params.join("&")}` : ""}`;
+	if (str(config.message)) params.push(`body=${encodeURIComponent(toText(config.message))}`);
+	const query = params.length ? `?${params.join("&")}` : "";
+	return `mailto:${email}${query}`;
 }
 
 /**
@@ -83,7 +95,7 @@ function buildEmail (config) {
 function buildSms (config) {
 	const phone = str(config.phone);
 	if (!phone) throw new Error("QR sms: phone is required");
-	return `SMSTO:${phone}:${String(config.message ?? "")}`;
+	return `SMSTO:${phone}:${toText(config.message)}`;
 }
 
 /**
@@ -118,11 +130,11 @@ function buildQrPayload (config = {}) {
 		case "tel":
 			return buildPhone(config);
 		case "url":
-			return String(config.url ?? config.text ?? "");
+			return toText(config.url ?? config.text);
 		case "text":
-			return String(config.text ?? "");
+			return toText(config.text);
 		case "":
-			return String(config.url || config.text || "");
+			return toText(config.url || config.text);
 		default:
 			throw new Error(`QR: unknown type "${config.type}" (expected ${QR_TYPES.join(", ")})`);
 	}
