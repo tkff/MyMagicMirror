@@ -184,6 +184,9 @@ function addModuleToSlot (moduleId, slotId) {
 	renderModules();
 	renderBlockEditor();
 	setStatus(`Added ${mod.name}${slotId ? ` → ${slotId}` : " (system)"}`, "ok");
+	if (window.matchMedia("(max-width: 1100px)").matches) {
+		showPanel("layout-panel");
+	}
 }
 
 /**
@@ -952,7 +955,51 @@ document.getElementById("btn-media-upload")?.addEventListener("click", async () 
 	reader.readAsDataURL(file);
 });
 
+/**
+ * Narrow-width panel menu: show one section at a time.
+ * @param {string} panelId
+ */
+function showPanel (panelId) {
+	const panels = document.querySelectorAll("main > .panel");
+	const tabs = document.querySelectorAll(".nav-tab");
+	for (const panel of panels) {
+		panel.classList.toggle("is-active", panel.id === panelId);
+	}
+	for (const tab of tabs) {
+		tab.classList.toggle("active", tab.dataset.panel === panelId);
+	}
+	try {
+		sessionStorage.setItem("mym-admin-panel", panelId);
+	} catch {
+
+		/* ignore */
+	}
+}
+
+/**
+ *
+ */
+function initPanelNav () {
+	const nav = document.getElementById("app-nav");
+	if (!nav) return;
+	nav.addEventListener("click", (ev) => {
+		const tab = ev.target.closest(".nav-tab");
+		if (!tab) return;
+		showPanel(tab.dataset.panel);
+	});
+	let initial = "screens-panel";
+	try {
+		initial = sessionStorage.getItem("mym-admin-panel") || initial;
+	} catch {
+
+		/* ignore */
+	}
+	if (!document.getElementById(initial)) initial = "screens-panel";
+	showPanel(initial);
+}
+
 initThemePicker();
+initPanelNav();
 loadAll()
 	.then(() => renderMedia())
 	.catch((err) => setStatus(err.message, "err"));
