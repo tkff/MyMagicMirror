@@ -68,7 +68,8 @@ Module.register("calendar", {
 		updateOnFetch: true
 	},
 
-	requiresVersion: "2.1.0",
+	// This fork reports package version 0.1.0; keep calendar loadable for layouts/config.
+	requiresVersion: "0.1.0",
 
 	// Define required scripts.
 	getStyles () {

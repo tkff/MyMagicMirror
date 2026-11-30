@@ -5,7 +5,8 @@ Module.register("airquality", {
 		updateInterval: 30 * 60 * 1000
 	},
 	start () {
-		this.data = null;
+		// Do not assign this.data — MagicMirror stores position/header there.
+		this.aqiData = null;
 		this.error = null;
 		this.refresh();
 		this.timer = setInterval(() => this.refresh(), this.config.updateInterval);
@@ -23,7 +24,7 @@ Module.register("airquality", {
 	socketNotificationReceived (notification, payload) {
 		if (payload?.identifier && payload.identifier !== this.identifier) return;
 		if (notification === "AQI_RESULT") {
-			this.data = payload.data;
+			this.aqiData = payload.data;
 			this.error = null;
 			this.updateDom(200);
 		}
@@ -47,15 +48,15 @@ Module.register("airquality", {
 			wrap.textContent = this.error;
 			return wrap;
 		}
-		if (!this.data) {
+		if (!this.aqiData) {
 			wrap.textContent = "…";
 			return wrap;
 		}
-		const lvl = this.level(this.data.europeanAqi);
+		const lvl = this.level(this.aqiData.europeanAqi);
 		wrap.innerHTML = `
-			<div class="aqi-value ${lvl.cls}">${this.data.europeanAqi ?? "—"}</div>
+			<div class="aqi-value ${lvl.cls}">${this.aqiData.europeanAqi ?? "—"}</div>
 			<div class="aqi-label">${lvl.label}</div>
-			<div class="aqi-meta">PM2.5 ${this.data.pm2_5 ?? "—"} · PM10 ${this.data.pm10 ?? "—"}</div>
+			<div class="aqi-meta">PM2.5 ${this.aqiData.pm2_5 ?? "—"} · PM10 ${this.aqiData.pm10 ?? "—"}</div>
 		`;
 		return wrap;
 	}
