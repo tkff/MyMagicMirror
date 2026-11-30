@@ -52,26 +52,15 @@ function escId (id) {
  */
 function inventoryModules () {
 	const found = [];
-	const defaultRoot = path.join(ROOT, "modules/default");
-	for (const entry of fs.readdirSync(defaultRoot, { withFileTypes: true })) {
-		if (!entry.isDirectory()) {
-			continue;
-		}
-		const main = path.join(defaultRoot, entry.name, `${entry.name}.js`);
-		if (!fs.existsSync(main)) {
-			continue;
-		}
-		found.push({ name: entry.name, relDir: `modules/default/${entry.name}`, kind: "default" });
-	}
 	for (const entry of fs.readdirSync(path.join(ROOT, "modules"), { withFileTypes: true })) {
-		if (!entry.isDirectory() || entry.name === "default") {
+		if (!entry.isDirectory()) {
 			continue;
 		}
 		const main = path.join(ROOT, "modules", entry.name, `${entry.name}.js`);
 		if (!fs.existsSync(main)) {
 			continue;
 		}
-		found.push({ name: entry.name, relDir: `modules/${entry.name}`, kind: "custom" });
+		found.push({ name: entry.name, relDir: `modules/${entry.name}`, kind: "module" });
 	}
 	found.sort((a, b) => a.name.localeCompare(b.name));
 	return found;

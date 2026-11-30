@@ -1,0 +1,12 @@
+.bingphoto img {
+  display: block;
+  max-width: 100%;
+  border-radius: 4px;
+}
+
+.bingphoto .caption {
+  margin-top: 0.35em;
+  font-size: 0.75em;
+  opacity: 0.75;
+  text-align: center;
+}

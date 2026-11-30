@@ -1470,6 +1470,51 @@
 					"default": 24.94
 				}
 			]
+		},
+		{
+			"id": "helloworld",
+			"name": "Hello World",
+			"category": "Tools",
+			"module": "helloworld",
+			"status": "ready",
+			"description": "Sample / demo module",
+			"configSchema": [
+				{
+					"key": "text",
+					"label": "Text",
+					"type": "string",
+					"default": "Hello world!"
+				}
+			]
+		},
+		{
+			"id": "internet-monitor",
+			"name": "Internet Monitor",
+			"category": "Tools",
+			"module": "internet-monitor",
+			"status": "ready",
+			"description": "Connection quality and speed monitor",
+			"configSchema": []
+		},
+		{
+			"id": "hsl-stops",
+			"name": "HSL Stops",
+			"category": "Transportation & Maps",
+			"module": "Hsl-stops/MMM-Hsl-stops",
+			"status": "ready",
+			"description": "Helsinki region transit departures (Digitransit)",
+			"configSchema": [
+				{
+					"key": "apiKey",
+					"label": "Digitransit API key",
+					"type": "string"
+				},
+				{
+					"key": "stopId",
+					"label": "Stop GTFS id",
+					"type": "string"
+				}
+			]
 		}
 	]
 }

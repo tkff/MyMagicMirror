@@ -1,5 +1,5 @@
-const weather = require("../../../../../modules/default/weather/weatherutils");
-const WeatherUtils = require("../../../../../modules/default/weather/weatherutils");
+const weather = require("../../../../../modules/weather/weatherutils");
+const WeatherUtils = require("../../../../../modules/weather/weatherutils");
 
 describe("Weather utils tests", () => {
 	describe("temperature conversion to imperial", () => {

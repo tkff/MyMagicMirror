@@ -14,16 +14,16 @@ CONFIG_DIR="$MM_DIR/config"
 case "$1" in
   all|default)
     echo "Restoring all default modules..."
-    cp -r "$BACKUP_DIR/default/alert" "$MM_DIR/modules/default/" 2>/dev/null
-    cp -r "$BACKUP_DIR/default/calendar" "$MM_DIR/modules/default/" 2>/dev/null
-    cp -r "$BACKUP_DIR/default/clock" "$MM_DIR/modules/default/" 2>/dev/null
-    cp -r "$BACKUP_DIR/default/compliments" "$MM_DIR/modules/default/" 2>/dev/null
-    cp -r "$BACKUP_DIR/default/helloworld" "$MM_DIR/modules/default/" 2>/dev/null
-    cp -r "$BACKUP_DIR/default/newsfeed" "$MM_DIR/modules/default/" 2>/dev/null
-    cp -r "$BACKUP_DIR/default/updatenotification" "$MM_DIR/modules/default/" 2>/dev/null
-    cp -r "$BACKUP_DIR/default/weather" "$MM_DIR/modules/default/" 2>/dev/null
-    cp "$BACKUP_DIR/default/defaultmodules.js" "$MM_DIR/modules/default/" 2>/dev/null
-    cp "$BACKUP_DIR/default/utils.js" "$MM_DIR/modules/default/" 2>/dev/null
+    cp -r "$BACKUP_DIR/default/alert" "$MM_DIR/modules/" 2>/dev/null
+    cp -r "$BACKUP_DIR/default/calendar" "$MM_DIR/modules/" 2>/dev/null
+    cp -r "$BACKUP_DIR/default/clock" "$MM_DIR/modules/" 2>/dev/null
+    cp -r "$BACKUP_DIR/default/compliments" "$MM_DIR/modules/" 2>/dev/null
+    cp -r "$BACKUP_DIR/default/helloworld" "$MM_DIR/modules/" 2>/dev/null
+    cp -r "$BACKUP_DIR/default/newsfeed" "$MM_DIR/modules/" 2>/dev/null
+    cp -r "$BACKUP_DIR/default/updatenotification" "$MM_DIR/modules/" 2>/dev/null
+    cp -r "$BACKUP_DIR/default/weather" "$MM_DIR/modules/" 2>/dev/null
+    cp "$BACKUP_DIR/default/defaultmodules.js" "$MM_DIR/modules/" 2>/dev/null
+    cp "$BACKUP_DIR/default/utils.js" "$MM_DIR/modules/" 2>/dev/null
     echo "Restoring custom modules (Wallpaper, internet-monitor)..."
     if [ -d "$BACKUP_DIR/Wallpaper" ]; then
       cp -r "$BACKUP_DIR/Wallpaper" "$MM_DIR/modules/" 2>/dev/null && echo "Wallpaper module restored!" || echo "Warning: Could not restore Wallpaper module"
@@ -50,7 +50,7 @@ case "$1" in
     ;;
   calendar)
     echo "Restoring calendar module..."
-    cp -r "$BACKUP_DIR/default/calendar" "$MM_DIR/modules/default/"
+    cp -r "$BACKUP_DIR/default/calendar" "$MM_DIR/modules/"
     if [ -f "$CONFIG_BACKUP" ]; then
       echo "Restoring config.js..."
       cp "$CONFIG_BACKUP" "$CONFIG_DIR/config.js" 2>/dev/null && echo "Config restored successfully!" || echo "Warning: Could not restore config.js"
@@ -58,7 +58,7 @@ case "$1" in
     ;;
   clock)
     echo "Restoring clock module..."
-    cp -r "$BACKUP_DIR/default/clock" "$MM_DIR/modules/default/"
+    cp -r "$BACKUP_DIR/default/clock" "$MM_DIR/modules/"
     if [ -f "$CONFIG_BACKUP" ]; then
       echo "Restoring config.js..."
       cp "$CONFIG_BACKUP" "$CONFIG_DIR/config.js" 2>/dev/null && echo "Config restored successfully!" || echo "Warning: Could not restore config.js"
@@ -66,7 +66,7 @@ case "$1" in
     ;;
   compliments)
     echo "Restoring compliments module..."
-    cp -r "$BACKUP_DIR/default/compliments" "$MM_DIR/modules/default/"
+    cp -r "$BACKUP_DIR/default/compliments" "$MM_DIR/modules/"
     if [ -f "$CONFIG_BACKUP" ]; then
       echo "Restoring config.js..."
       cp "$CONFIG_BACKUP" "$CONFIG_DIR/config.js" 2>/dev/null && echo "Config restored successfully!" || echo "Warning: Could not restore config.js"
@@ -74,7 +74,7 @@ case "$1" in
     ;;
   newsfeed)
     echo "Restoring newsfeed module..."
-    cp -r "$BACKUP_DIR/default/newsfeed" "$MM_DIR/modules/default/"
+    cp -r "$BACKUP_DIR/default/newsfeed" "$MM_DIR/modules/"
     if [ -f "$CONFIG_BACKUP" ]; then
       echo "Restoring config.js..."
       cp "$CONFIG_BACKUP" "$CONFIG_DIR/config.js" 2>/dev/null && echo "Config restored successfully!" || echo "Warning: Could not restore config.js"
@@ -82,7 +82,7 @@ case "$1" in
     ;;
   weather)
     echo "Restoring weather module..."
-    cp -r "$BACKUP_DIR/default/weather" "$MM_DIR/modules/default/"
+    cp -r "$BACKUP_DIR/default/weather" "$MM_DIR/modules/"
     if [ -f "$CONFIG_BACKUP" ]; then
       echo "Restoring config.js..."
       cp "$CONFIG_BACKUP" "$CONFIG_DIR/config.js" 2>/dev/null && echo "Config restored successfully!" || echo "Warning: Could not restore config.js"
