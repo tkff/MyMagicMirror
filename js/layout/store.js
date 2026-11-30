@@ -65,6 +65,13 @@ function saveLayout (layout) {
 	layout.version = layout.version || 1;
 	if (!Array.isArray(layout.loops)) layout.loops = [];
 
+	for (const screen of layout.screens) {
+		if (!screen || typeof screen !== "object") continue;
+		if (screen.orientation !== "landscape" && screen.orientation !== "portrait") {
+			screen.orientation = "portrait";
+		}
+	}
+
 	const tmp = `${LAYOUT_PATH()}.tmp`;
 	fs.writeFileSync(tmp, `${JSON.stringify(layout, null, "\t")}\n`, "utf8");
 	fs.renameSync(tmp, LAYOUT_PATH());
@@ -197,7 +204,13 @@ function loadCatalog () {
 	if (extras.length) {
 		catalog.plugins = plugins.concat(extras);
 	}
-	return catalog;
+	try {
+		const { enrichCatalog } = require("./admin-schema");
+		return enrichCatalog(catalog);
+	} catch (err) {
+		Log.warn("Layout: admin schema enrich skipped:", err.message);
+		return catalog;
+	}
 }
 
 /**

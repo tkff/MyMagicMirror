@@ -1,0 +1,15 @@
+{
+	"id": "hero-banner",
+	"name": "Hero Banner",
+	"description": "Wide top hero band, mid body content, footer strip",
+	"orientations": ["portrait", "landscape"],
+	"slots": [
+		{ "id": "fullscreen_below", "label": "Background", "mmPosition": "fullscreen_below" },
+		{ "id": "top_bar", "label": "Hero Banner", "mmPosition": "top_bar" },
+		{ "id": "upper_third", "label": "Upper Body", "mmPosition": "upper_third" },
+		{ "id": "middle_center", "label": "Main Body", "mmPosition": "middle_center" },
+		{ "id": "lower_third", "label": "Lower Body", "mmPosition": "lower_third" },
+		{ "id": "bottom_bar", "label": "Footer", "mmPosition": "bottom_bar" },
+		{ "id": "fullscreen_above", "label": "Overlay", "mmPosition": "fullscreen_above" }
+	]
+}

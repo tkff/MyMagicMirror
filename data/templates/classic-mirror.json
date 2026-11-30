@@ -2,6 +2,7 @@
 	"id": "classic-mirror",
 	"name": "Classic Mirror",
 	"description": "Traditional MagicMirror region layout",
+	"orientations": ["portrait", "landscape"],
 	"slots": [
 		{ "id": "fullscreen_below", "label": "Background", "mmPosition": "fullscreen_below" },
 		{ "id": "top_bar", "label": "Top Bar", "mmPosition": "top_bar" },

@@ -1,0 +1,15 @@
+{
+	"id": "corner-hud",
+	"name": "Corner HUD",
+	"description": "Four-corner HUD with optional center status",
+	"orientations": ["portrait", "landscape"],
+	"slots": [
+		{ "id": "fullscreen_below", "label": "Background", "mmPosition": "fullscreen_below" },
+		{ "id": "top_left", "label": "NW Corner", "mmPosition": "top_left" },
+		{ "id": "top_right", "label": "NE Corner", "mmPosition": "top_right" },
+		{ "id": "middle_center", "label": "Center Status", "mmPosition": "middle_center" },
+		{ "id": "bottom_left", "label": "SW Corner", "mmPosition": "bottom_left" },
+		{ "id": "bottom_right", "label": "SE Corner", "mmPosition": "bottom_right" },
+		{ "id": "fullscreen_above", "label": "Overlay", "mmPosition": "fullscreen_above" }
+	]
+}

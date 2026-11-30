@@ -2,6 +2,7 @@
 	"id": "dashboard-split",
 	"name": "Dashboard Split",
 	"description": "Left column info, right column weather/maps, center message",
+	"orientations": ["portrait", "landscape"],
 	"slots": [
 		{ "id": "fullscreen_below", "label": "Background", "mmPosition": "fullscreen_below" },
 		{ "id": "top_left", "label": "Left Column", "mmPosition": "top_left" },

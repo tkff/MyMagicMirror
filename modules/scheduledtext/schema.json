@@ -1,0 +1,29 @@
+{
+	"fields": [
+		{
+			"key": "items",
+			"label": "Schedule items",
+			"type": "list",
+			"default": [],
+			"item": {
+				"type": "object",
+				"fields": [
+					{ "key": "text", "label": "Text", "type": "text", "default": "" },
+					{
+						"key": "days",
+						"label": "Days (0=Sun … 6=Sat)",
+						"type": "list",
+						"default": [1, 2, 3, 4, 5],
+						"item": { "type": "number", "default": 1, "min": 0, "max": 6, "step": 1 }
+					},
+					{ "key": "start", "label": "Start", "type": "string", "default": "08:00", "placeholder": "HH:MM" },
+					{ "key": "end", "label": "End", "type": "string", "default": "18:00", "placeholder": "HH:MM" },
+					{ "key": "timezone", "label": "Timezone", "type": "string", "default": "", "placeholder": "Europe/Helsinki" }
+				]
+			}
+		},
+		{ "key": "fallback", "label": "Fallback text", "type": "text", "default": "" },
+		{ "key": "markdown", "label": "Markdown", "type": "boolean", "default": true },
+		{ "key": "updateInterval", "label": "Refresh (ms)", "type": "number", "default": 30000, "min": 1000, "step": 1000 }
+	]
+}

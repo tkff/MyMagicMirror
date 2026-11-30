@@ -1,0 +1,38 @@
+{
+	"fields": [
+		{
+			"key": "displayType",
+			"label": "Display type",
+			"type": "select",
+			"options": ["digital", "analog", "both"],
+			"default": "digital"
+		},
+		{ "key": "timezone", "label": "Timezone", "type": "string", "placeholder": "Europe/Helsinki" },
+		{ "key": "displaySeconds", "label": "Show seconds", "type": "boolean", "default": true },
+		{ "key": "showPeriod", "label": "Show AM/PM", "type": "boolean", "default": true },
+		{ "key": "showPeriodUpper", "label": "AM/PM uppercase", "type": "boolean", "default": false },
+		{ "key": "clockBold", "label": "Bold hours", "type": "boolean", "default": false },
+		{ "key": "showDate", "label": "Show date", "type": "boolean", "default": true },
+		{ "key": "showTime", "label": "Show time", "type": "boolean", "default": true },
+		{ "key": "showWeek", "label": "Show week", "type": "boolean", "default": false },
+		{ "key": "dateFormat", "label": "Date format", "type": "string", "default": "dddd, LL" },
+		{ "key": "analogSize", "label": "Analog size", "type": "string", "default": "200px" },
+		{
+			"key": "analogFace",
+			"label": "Analog face",
+			"type": "select",
+			"options": ["none", "simple"],
+			"default": "simple"
+		},
+		{
+			"key": "analogPlacement",
+			"label": "Analog placement",
+			"type": "select",
+			"options": ["top", "bottom", "left", "right"],
+			"default": "bottom"
+		},
+		{ "key": "secondsColor", "label": "Seconds color", "type": "color", "default": "#888888" },
+		{ "key": "lat", "label": "Latitude", "type": "number", "default": 47.630539, "step": 0.000001 },
+		{ "key": "lon", "label": "Longitude", "type": "number", "default": -122.344147, "step": 0.000001 }
+	]
+}
