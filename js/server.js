@@ -8,6 +8,7 @@ const helmet = require("helmet");
 const socketio = require("socket.io");
 const Log = require("logger");
 const { cors, getConfig, getHtml, getVersion, getStartup, getEnvVars } = require("#server_functions");
+const { registerAdminApi } = require(`${__dirname}/admin_api`);
 
 const vendor = require(`${__dirname}/vendor`);
 
@@ -119,6 +120,9 @@ function Server (config) {
 			app.get("/env", (req, res) => getEnvVars(req, res));
 
 			app.get("/", (req, res) => getHtml(req, res));
+
+			// Admin panel + layout API (templates, multi-screen, schedules)
+			registerAdminApi(app, { config, io });
 
 			server.on("listening", () => {
 				resolve({

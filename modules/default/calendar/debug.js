@@ -5,7 +5,6 @@
  */
 // Alias modules mentioned in package.js under _moduleAliases.
 require("module-alias/register");
-const Log = require("logger");
 
 const CalendarFetcher = require("./calendarfetcher");
 
@@ -21,22 +20,22 @@ const auth = {
 	pass: pass
 };
 
-Log.log("Create fetcher ...");
+console.log("Create fetcher ...");
 
 const fetcher = new CalendarFetcher(url, fetchInterval, [], maximumEntries, maximumNumberOfDays, auth);
 
 fetcher.onReceive(function (fetcher) {
-	Log.log(fetcher.events());
-	Log.log("------------------------------------------------------------");
+	console.log(fetcher.events());
+	console.log("------------------------------------------------------------");
 	process.exit(0);
 });
 
 fetcher.onError(function (fetcher, error) {
-	Log.log("Fetcher error:");
-	Log.log(error);
+	console.log("Fetcher error:");
+	console.log(error);
 	process.exit(1);
 });
 
 fetcher.startFetch();
 
-Log.log("Create fetcher done! ");
+console.log("Create fetcher done! ");

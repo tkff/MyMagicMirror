@@ -1,0 +1,12 @@
+{
+	"id": "dashboard-split",
+	"name": "Dashboard Split",
+	"description": "Left column info, right column weather/maps, center message",
+	"slots": [
+		{ "id": "fullscreen_below", "label": "Background", "mmPosition": "fullscreen_below" },
+		{ "id": "top_left", "label": "Left Column", "mmPosition": "top_left" },
+		{ "id": "top_right", "label": "Right Column", "mmPosition": "top_right" },
+		{ "id": "lower_third", "label": "Center Message", "mmPosition": "lower_third" },
+		{ "id": "bottom_bar", "label": "Footer", "mmPosition": "bottom_bar" }
+	]
+}

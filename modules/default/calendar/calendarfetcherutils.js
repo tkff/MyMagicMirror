@@ -3,7 +3,7 @@
  */
 const moment = require("moment-timezone");
 
-const Log = require("logger");
+const Log = require("../../../js/logger");
 
 const CalendarFetcherUtils = {
 
@@ -16,7 +16,7 @@ const CalendarFetcherUtils = {
 	 * until: the date until the event should be excluded.
 	 */
 	shouldEventBeExcluded (config, title) {
-		let result = {
+		let filter = {
 			excluded: false,
 			until: null
 		};
@@ -55,14 +55,14 @@ const CalendarFetcherUtils = {
 
 			if (CalendarFetcherUtils.titleFilterApplies(testTitle, filter, useRegex, regexFlags)) {
 				if (until) {
-					result.until = until;
+					filter.until = until;
 				} else {
-					result.excluded = true;
+					filter.excluded = true;
 				}
 				break;
 			}
 		}
-		return result;
+		return filter;
 	},
 
 	/**

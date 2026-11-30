@@ -1,0 +1,5 @@
+.mm-widget iframe {
+	display: block;
+	max-width: 100%;
+	background: transparent;
+}

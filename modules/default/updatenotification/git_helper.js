@@ -4,6 +4,8 @@ const fs = require("node:fs");
 const path = require("node:path");
 const Log = require("logger");
 
+const BASE_DIR = path.normalize(`${__dirname}/../../../`);
+
 class GitHelper {
 	constructor () {
 		this.gitRepos = [];
@@ -33,10 +35,10 @@ class GitHelper {
 	}
 
 	async add (moduleName) {
-		let moduleFolder = `${global.root_path}`;
+		let moduleFolder = BASE_DIR;
 
 		if (moduleName !== "MagicMirror") {
-			moduleFolder = `${moduleFolder}/modules/${moduleName}`;
+			moduleFolder = `${moduleFolder}modules/${moduleName}`;
 		}
 
 		try {

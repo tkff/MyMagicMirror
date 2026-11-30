@@ -1,0 +1,259 @@
+{
+	"version": 1,
+	"activeScreenId": "home",
+	"screens": [
+		{
+			"id": "home",
+			"name": "Home",
+			"templateId": "classic-mirror",
+			"schedule": null,
+			"blocks": [
+				{
+					"id": "home-wallpaper",
+					"plugin": "wallpaper",
+					"slot": "fullscreen_below",
+					"header": "",
+					"config": {
+						"source": "local:/home/ucmedia/MyMagicMirror/modules/default/Wallpaper/Wallpapers",
+						"slideInterval": 300000
+					},
+					"schedule": null
+				},
+				{
+					"id": "home-alert",
+					"plugin": "alert",
+					"slot": null,
+					"config": {},
+					"schedule": null
+				},
+				{
+					"id": "home-clock",
+					"plugin": "clock",
+					"slot": "top_left",
+					"config": {},
+					"schedule": null
+				},
+				{
+					"id": "home-calendar-month",
+					"plugin": "calendar-monthly",
+					"slot": "top_left",
+					"config": {},
+					"schedule": null
+				},
+				{
+					"id": "home-calendar",
+					"plugin": "calendar-agenda",
+					"slot": "top_left",
+					"header": "Calendar",
+					"config": {
+						"calendars": [
+							{
+								"fetchInterval": 604800000,
+								"symbol": "calendar-check",
+								"url": "https://ics.calendarlabs.com/76/mm3137/US_Holidays.ics"
+							}
+						]
+					},
+					"schedule": null
+				},
+				{
+					"id": "home-compliments",
+					"plugin": "compliments",
+					"slot": "lower_third",
+					"config": {},
+					"schedule": {
+						"enabled": true,
+						"timezone": "Europe/Helsinki",
+						"rules": [
+							{
+								"days": [
+									0,
+									1,
+									2,
+									3,
+									4,
+									5,
+									6
+								],
+								"start": "06:00",
+								"end": "23:00"
+							}
+						]
+					}
+				},
+				{
+					"id": "home-weather",
+					"plugin": "weather-current",
+					"slot": "top_right",
+					"config": {
+						"weatherProvider": "openmeteo",
+						"type": "current",
+						"lat": 60.17,
+						"lon": 24.94
+					},
+					"schedule": null
+				},
+				{
+					"id": "home-news",
+					"plugin": "news-rss",
+					"slot": "bottom_bar",
+					"config": {
+						"feeds": [
+							{
+								"title": "YLE",
+								"url": "https://feeds.yle.fi/uutiset/v1/majorHeadlines/YLE_UUTISET.rss"
+							}
+						],
+						"showSourceTitle": true,
+						"showPublishDate": true
+					},
+					"schedule": null
+				},
+				{
+					"id": "home-to-office",
+					"plugin": "button",
+					"slot": "bottom_right",
+					"config": {
+						"label": "Office screen",
+						"action": "screen",
+						"screenId": "office",
+						"style": "accent"
+					},
+					"schedule": null
+				}
+			]
+		},
+		{
+			"id": "office",
+			"name": "Office",
+			"templateId": "dashboard-split",
+			"schedule": {
+				"enabled": true,
+				"timezone": "Europe/Helsinki",
+				"rules": [
+					{
+						"days": [
+							1,
+							2,
+							3,
+							4,
+							5
+						],
+						"start": "08:00",
+						"end": "18:00"
+					}
+				]
+			},
+			"blocks": [
+				{
+					"id": "office-alert",
+					"plugin": "alert",
+					"slot": null,
+					"config": {},
+					"schedule": null
+				},
+				{
+					"id": "office-clock",
+					"plugin": "clock",
+					"slot": "top_left",
+					"config": {},
+					"schedule": null
+				},
+				{
+					"id": "office-calendar",
+					"plugin": "calendar-agenda",
+					"slot": "top_left",
+					"header": "Meetings",
+					"config": {
+						"calendars": [
+							{
+								"fetchInterval": 604800000,
+								"symbol": "calendar-check",
+								"url": "https://ics.calendarlabs.com/76/mm3137/US_Holidays.ics"
+							}
+						]
+					},
+					"schedule": null
+				},
+				{
+					"id": "office-weather",
+					"plugin": "weather-current",
+					"slot": "top_right",
+					"config": {
+						"weatherProvider": "openmeteo",
+						"type": "current",
+						"lat": 60.17,
+						"lon": 24.94
+					},
+					"schedule": null
+				},
+				{
+					"id": "office-text",
+					"plugin": "text",
+					"slot": "lower_third",
+					"config": {
+						"text": "**Focus mode** — Office screen",
+						"align": "center",
+						"size": "large"
+					},
+					"schedule": null
+				},
+				{
+					"id": "office-countdown",
+					"plugin": "countdown",
+					"slot": "top_right",
+					"config": {
+						"datetime": "2027-01-01T00:00:00",
+						"label": "New Year",
+						"mode": "countdown",
+						"showSeconds": false
+					},
+					"schedule": null
+				},
+				{
+					"id": "office-to-home",
+					"plugin": "button",
+					"slot": "bottom_bar",
+					"config": {
+						"label": "Home screen",
+						"action": "screen",
+						"screenId": "home",
+						"style": "ghost"
+					},
+					"schedule": null
+				},
+				{
+					"id": "office-gauge",
+					"plugin": "gauge",
+					"slot": "top_right",
+					"config": {
+						"value": 68,
+						"min": 0,
+						"max": 100,
+						"label": "Focus",
+						"unit": "%",
+						"size": 160
+					},
+					"schedule": null
+				}
+			]
+		}
+	],
+	"loops": [
+		{
+			"id": "day-loop",
+			"name": "Home / Office day loop",
+			"enabled": false,
+			"items": [
+				{
+					"screenId": "home",
+					"durationSec": 60
+				},
+				{
+					"screenId": "office",
+					"durationSec": 60
+				}
+			]
+		}
+	]
+}

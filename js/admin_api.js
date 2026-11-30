@@ -1,0 +1,222 @@
+const path = require("node:path");
+const express = require("express");
+const Log = require("logger");
+const layout = require("./layout");
+const media = require("./media_library");
+
+/**
+ * Attach admin static UI + layout REST API.
+ * @param {import("express").Express} app
+ * @param {object} options
+ * @param {object} options.config - live MagicMirror config (mutated on apply)
+ * @param {import("socket.io").Server} [options.io]
+ * @returns {{ stopLoopTimer: Function }}
+ */
+function registerAdminApi (app, options = {}) {
+	const { config, io } = options;
+	let loopTimer = null;
+	let loopIndex = 0;
+
+	layout.ensureLayoutFiles();
+	media.ensureMediaDir();
+
+	app.use(express.json({ limit: "10mb" }));
+
+	const adminDir = path.join(global.root_path, "admin");
+	app.use("/admin", express.static(adminDir));
+	app.get("/admin", (_req, res) => {
+		res.sendFile(path.join(adminDir, "index.html"));
+	});
+
+	app.use("/media", express.static(media.mediaDir()));
+
+	/**
+	 * Apply compiled modules into the running config and notify clients.
+	 * @param {object} [doc]
+	 * @returns {{ modules: object[], screen: object|null }}
+	 */
+	function applyToRuntime (doc) {
+		const compiled = layout.compileLayout(doc);
+		if (config && Array.isArray(compiled.modules)) {
+			config.modules = compiled.modules;
+			config._layout = {
+				activeScreenId: compiled.screen?.id || null,
+				screenName: compiled.screen?.name || null,
+				appliedAt: new Date().toISOString()
+			};
+		}
+
+		if (io) {
+			io.emit("admin", { action: "reload", screenId: compiled.screen?.id || null });
+		}
+
+		Log.log(`Layout applied: screen="${compiled.screen?.id || "none"}" modules=${compiled.modules.length}`);
+		return compiled;
+	}
+
+	function clearLoopTimer () {
+		if (loopTimer) {
+			clearTimeout(loopTimer);
+			loopTimer = null;
+		}
+	}
+
+	/**
+	 * Advance screen-loop if an enabled loop exists.
+	 */
+	function scheduleLoopTick () {
+		clearLoopTimer();
+		const doc = layout.loadLayout();
+		const loop = layout.getEnabledLoop(doc);
+		if (!loop || !Array.isArray(loop.items) || loop.items.length === 0) {
+			return;
+		}
+
+		const item = loop.items[loopIndex % loop.items.length];
+		const durationMs = Math.max(5, Number(item.durationSec) || 60) * 1000;
+
+		if (item.screenId && item.screenId !== doc.activeScreenId) {
+			doc.activeScreenId = item.screenId;
+			layout.saveLayout(doc);
+			applyToRuntime(doc);
+		}
+
+		loopIndex = (loopIndex + 1) % loop.items.length;
+		loopTimer = setTimeout(scheduleLoopTick, durationMs);
+		Log.log(`Layout loop: next switch in ${durationMs / 1000}s → index ${loopIndex}`);
+	}
+
+	function restartLoopFromLayout () {
+		loopIndex = 0;
+		const doc = layout.loadLayout();
+		const loop = layout.getEnabledLoop(doc);
+		if (loop) {
+			Log.log(`Layout loop enabled: "${loop.id}"`);
+			scheduleLoopTick();
+		} else {
+			clearLoopTimer();
+		}
+	}
+
+	app.get("/api/layout", (_req, res) => {
+		try {
+			res.json(layout.loadLayout());
+		} catch (err) {
+			Log.error("GET /api/layout", err);
+			res.status(500).json({ error: err.message });
+		}
+	});
+
+	app.put("/api/layout", (req, res) => {
+		try {
+			const saved = layout.saveLayout(req.body);
+			res.json(saved);
+		} catch (err) {
+			Log.error("PUT /api/layout", err);
+			res.status(400).json({ error: err.message });
+		}
+	});
+
+	app.post("/api/layout/apply", (req, res) => {
+		try {
+			let doc = layout.loadLayout();
+			if (req.body && Object.keys(req.body).length > 0) {
+				doc = layout.saveLayout(req.body);
+			}
+			const compiled = applyToRuntime(doc);
+			restartLoopFromLayout();
+			res.json({
+				ok: true,
+				screenId: compiled.screen?.id || null,
+				moduleCount: compiled.modules.length,
+				reloadRequired: true
+			});
+		} catch (err) {
+			Log.error("POST /api/layout/apply", err);
+			res.status(500).json({ error: err.message });
+		}
+	});
+
+	app.post("/api/layout/active-screen", (req, res) => {
+		try {
+			const { screenId } = req.body || {};
+			const doc = layout.loadLayout();
+			const screen = (doc.screens || []).find((s) => s.id === screenId);
+			if (!screen) {
+				return res.status(404).json({ error: `Unknown screen: ${screenId}` });
+			}
+			doc.activeScreenId = screenId;
+			layout.saveLayout(doc);
+			const compiled = applyToRuntime(doc);
+			res.json({ ok: true, screenId: compiled.screen?.id, moduleCount: compiled.modules.length });
+		} catch (err) {
+			Log.error("POST /api/layout/active-screen", err);
+			res.status(500).json({ error: err.message });
+		}
+	});
+
+	app.get("/api/templates", (_req, res) => {
+		try {
+			res.json(layout.listTemplates());
+		} catch (err) {
+			res.status(500).json({ error: err.message });
+		}
+	});
+
+	app.get("/api/plugins", (_req, res) => {
+		try {
+			res.json(layout.loadCatalog());
+		} catch (err) {
+			res.status(500).json({ error: err.message });
+		}
+	});
+
+	app.get("/api/layout/compiled", (_req, res) => {
+		try {
+			res.json(layout.compileLayout());
+		} catch (err) {
+			res.status(500).json({ error: err.message });
+		}
+	});
+
+	app.get("/api/media", (_req, res) => {
+		try {
+			res.json({ items: media.listMedia() });
+		} catch (err) {
+			res.status(500).json({ error: err.message });
+		}
+	});
+
+	app.post("/api/media", (req, res) => {
+		try {
+			const saved = media.saveMedia(req.body || {});
+			res.status(201).json(saved);
+		} catch (err) {
+			res.status(400).json({ error: err.message });
+		}
+	});
+
+	app.delete("/api/media/:id", (req, res) => {
+		try {
+			res.json(media.deleteMedia(req.params.id));
+		} catch (err) {
+			const code = err.message === "Not found" ? 404 : 400;
+			res.status(code).json({ error: err.message });
+		}
+	});
+
+	// Start loop runner if layout already has an enabled loop
+	try {
+		restartLoopFromLayout();
+	} catch (err) {
+		Log.warn("Layout loop init skipped:", err.message);
+	}
+
+	return {
+		applyToRuntime,
+		stopLoopTimer: clearLoopTimer,
+		restartLoopFromLayout
+	};
+}
+
+module.exports = { registerAdminApi };

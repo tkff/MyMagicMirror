@@ -1,0 +1,19 @@
+.tide-row {
+	display: grid;
+	grid-template-columns: 3.5em 1fr auto;
+	gap: 0.5em;
+}
+
+.tide-row .type {
+	text-transform: uppercase;
+	font-size: 0.75em;
+	opacity: 0.75;
+}
+
+.tide-row.high .type {
+	color: #3d9cf0;
+}
+
+.tide-row.low .type {
+	color: #e6b84d;
+}

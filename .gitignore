@@ -60,6 +60,7 @@ Temporary Items
 !/modules/default
 !/modules/default/**
 !/modules/README.md**
+!/modules/plugin-catalog.json
 
 # Ignore changes to the custom css files but keep the sample and main.
 /css/*
@@ -71,6 +72,16 @@ Temporary Items
 # Ignore users config file but keep the sample.
 /config/*
 !/config/config.js.sample
+
+# Layout manager: keep templates + sample, ignore live layout state
+/data/layouts/active.json
+/data/layouts/*.tmp
+/data/media/**
+
+# Local runtime artifacts
+/core
+/electron-log.txt
+/*.log
 
 # Vim
 ## swap

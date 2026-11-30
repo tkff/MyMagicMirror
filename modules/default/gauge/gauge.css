@@ -1,0 +1,24 @@
+.mm-gauge {
+	margin: 0 auto;
+	text-align: center;
+	position: relative;
+}
+
+.mm-gauge-label {
+	font-size: 0.75em;
+	opacity: 0.7;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	margin-bottom: 0.35em;
+}
+
+.mm-gauge canvas {
+	display: block;
+	margin: 0 auto;
+}
+
+.mm-gauge-value {
+	margin-top: -0.2em;
+	font-size: 1.35em;
+	font-weight: 650;
+}

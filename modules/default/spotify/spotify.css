@@ -1,0 +1,21 @@
+.spotify {
+	display: flex;
+	gap: 0.75em;
+	align-items: center;
+}
+
+.spotify img {
+	width: 64px;
+	height: 64px;
+	border-radius: 4px;
+	object-fit: cover;
+}
+
+.spotify .title {
+	font-weight: 700;
+}
+
+.spotify .artist {
+	opacity: 0.75;
+	font-size: 0.9em;
+}

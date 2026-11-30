@@ -1,0 +1,20 @@
+{
+	"id": "classic-mirror",
+	"name": "Classic Mirror",
+	"description": "Traditional MagicMirror region layout",
+	"slots": [
+		{ "id": "fullscreen_below", "label": "Background", "mmPosition": "fullscreen_below" },
+		{ "id": "top_bar", "label": "Top Bar", "mmPosition": "top_bar" },
+		{ "id": "top_left", "label": "Top Left", "mmPosition": "top_left" },
+		{ "id": "top_center", "label": "Top Center", "mmPosition": "top_center" },
+		{ "id": "top_right", "label": "Top Right", "mmPosition": "top_right" },
+		{ "id": "upper_third", "label": "Upper Third", "mmPosition": "upper_third" },
+		{ "id": "middle_center", "label": "Middle Center", "mmPosition": "middle_center" },
+		{ "id": "lower_third", "label": "Lower Third", "mmPosition": "lower_third" },
+		{ "id": "bottom_left", "label": "Bottom Left", "mmPosition": "bottom_left" },
+		{ "id": "bottom_center", "label": "Bottom Center", "mmPosition": "bottom_center" },
+		{ "id": "bottom_right", "label": "Bottom Right", "mmPosition": "bottom_right" },
+		{ "id": "bottom_bar", "label": "Bottom Bar", "mmPosition": "bottom_bar" },
+		{ "id": "fullscreen_above", "label": "Overlay", "mmPosition": "fullscreen_above" }
+	]
+}

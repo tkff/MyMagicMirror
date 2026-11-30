@@ -1,0 +1,28 @@
+.weatheralerts.empty {
+	opacity: 0.5;
+	font-size: 0.85em;
+}
+
+.alert-row {
+	padding: 0.45em 0.6em;
+	margin-bottom: 0.4em;
+	border-left: 3px solid #e6b84d;
+	background: rgba(230, 184, 77, 0.12);
+}
+
+.alert-row.severity-extreme,
+.alert-row.severity-severe {
+	border-left-color: #e86a6a;
+	background: rgba(232, 106, 106, 0.15);
+}
+
+.alert-row .event {
+	font-weight: 700;
+}
+
+.alert-row .desc {
+	font-size: 0.8em;
+	opacity: 0.85;
+	max-height: 3.2em;
+	overflow: hidden;
+}

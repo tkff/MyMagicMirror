@@ -11,6 +11,7 @@ global.root_path = path.resolve(`${__dirname}/../`);
 
 const Server = require(`${__dirname}/server`);
 const Utils = require(`${__dirname}/utils`);
+const Layout = require(`${__dirname}/layout`);
 
 const defaultModules = require(`${global.root_path}/modules/default/defaultmodules`);
 // used to control fetch timeout for node_helpers
@@ -132,7 +133,8 @@ function App () {
 				Log.error("WARNING! Config file appears empty, maybe missing module.exports last line?");
 			}
 			checkDeprecatedOptions(c);
-			return Object.assign(defaults, c);
+			const merged = Object.assign(defaults, c);
+			return applyLayoutManager(merged);
 		} catch (e) {
 			if (e.code === "ENOENT") {
 				Log.error("WARNING! Could not find config file. Please create one. Starting with default configuration.");
@@ -143,7 +145,39 @@ function App () {
 			}
 		}
 
-		return defaults;
+		return applyLayoutManager(defaults);
+	}
+
+	/**
+	 * If a layout document exists, replace modules[] with the compiled active screen.
+	 * Set config.useLayoutManager = false to keep classic config.js modules only.
+	 * @param {object} userConfig
+	 * @returns {object}
+	 */
+	function applyLayoutManager (userConfig) {
+		if (userConfig.useLayoutManager === false) {
+			Log.log("Layout manager disabled (useLayoutManager=false).");
+			return userConfig;
+		}
+
+		try {
+			Layout.ensureLayoutFiles();
+			const compiled = Layout.compileLayout();
+			if (compiled.modules.length === 0 && !(compiled.screen?.blocks?.length > 0)) {
+				Log.log("Layout manager: no blocks on active screen — keeping config.js modules.");
+				return userConfig;
+			}
+			userConfig.modules = compiled.modules;
+			userConfig._layout = {
+				activeScreenId: compiled.screen?.id || null,
+				screenName: compiled.screen?.name || null,
+				appliedAt: new Date().toISOString()
+			};
+			Log.log(`Layout manager: using screen "${compiled.screen?.id}" (${compiled.modules.length} modules).`);
+		} catch (err) {
+			Log.warn(`Layout manager skipped: ${err.message}`);
+		}
+		return userConfig;
 	}
 
 	/**

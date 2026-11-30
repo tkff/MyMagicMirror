@@ -30,7 +30,7 @@ let mainWindow;
 /**
  *
  */
-function createWindow () {
+function createWindow() {
 
 	/*
 	 * see https://www.electronjs.org/docs/latest/api/screen
@@ -44,7 +44,13 @@ function createWindow () {
 	}
 
 	let electronSwitchesDefaults = ["autoplay-policy", "no-user-gesture-required"];
-	app.commandLine.appendSwitch(...new Set(electronSwitchesDefaults, config.electronSwitches));
+	// Force X11 platform to avoid GBM/DRM issues
+	app.commandLine.appendSwitch("enable-features", "UseOzonePlatform");
+	app.commandLine.appendSwitch("ozone-platform", "x11");
+	const electronSwitches = [...electronSwitchesDefaults, ...(config.electronSwitches || [])];
+	new Set(electronSwitches).forEach((switchName) => {
+		app.commandLine.appendSwitch(switchName);
+	});
 	let electronOptionsDefaults = {
 		width: electronSize.width,
 		height: electronSize.height,
@@ -80,7 +86,7 @@ function createWindow () {
 		// if we are running with jest and we want to mock the current date
 		const fakeNow = new Date(process.env.MOCK_DATE).valueOf();
 		Date = class extends Date {
-			constructor (...args) {
+			constructor(...args) {
 				if (args.length === 0) {
 					super(fakeNow);
 				} else {

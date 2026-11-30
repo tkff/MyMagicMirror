@@ -1,0 +1,14 @@
+.ha-row {
+	display: flex;
+	justify-content: space-between;
+	gap: 1em;
+	min-width: 14em;
+}
+
+.ha-row .name {
+	opacity: 0.85;
+}
+
+.ha-row .state {
+	font-weight: 650;
+}

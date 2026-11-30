@@ -1,0 +1,12 @@
+.pkg-row {
+	margin-bottom: 0.4em;
+}
+
+.pkg-row .label {
+	font-weight: 650;
+}
+
+.pkg-row .status {
+	font-size: 0.85em;
+	opacity: 0.8;
+}

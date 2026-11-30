@@ -1,0 +1,38 @@
+.mm-button-wrap.align-left {
+	text-align: left;
+}
+
+.mm-button-wrap.align-center {
+	text-align: center;
+}
+
+.mm-button-wrap.align-right {
+	text-align: right;
+}
+
+.mm-button {
+	appearance: none;
+	border: 1px solid rgba(255, 255, 255, 0.35);
+	background: rgba(255, 255, 255, 0.12);
+	color: inherit;
+	font: inherit;
+	padding: 0.55em 1.1em;
+	border-radius: 8px;
+	cursor: pointer;
+}
+
+.mm-button:hover,
+.mm-button:focus {
+	background: rgba(255, 255, 255, 0.22);
+}
+
+.mm-button.style-ghost {
+	background: transparent;
+}
+
+.mm-button.style-accent {
+	background: #3d9cf0;
+	border-color: #3d9cf0;
+	color: #061018;
+	font-weight: 650;
+}

@@ -1,0 +1,19 @@
+.crypto-row {
+	display: grid;
+	grid-template-columns: 1fr auto auto;
+	gap: 0.75em;
+	min-width: 12em;
+}
+
+.crypto-row .name {
+	text-transform: capitalize;
+	font-weight: 650;
+}
+
+.crypto-row .chg.up {
+	color: #3ecf8e;
+}
+
+.crypto-row .chg.down {
+	color: #e86a6a;
+}

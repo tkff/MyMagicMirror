@@ -1,0 +1,1486 @@
+{
+	"version": 1,
+	"plugins": [
+		{
+			"id": "alert",
+			"name": "Alert",
+			"category": "System",
+			"module": "alert",
+			"status": "ready",
+			"slotOptional": true,
+			"description": "System notifications",
+			"configSchema": []
+		},
+		{
+			"id": "updatenotification",
+			"name": "Update Notification",
+			"category": "System",
+			"module": "updatenotification",
+			"status": "ready",
+			"description": "Update availability",
+			"configSchema": []
+		},
+		{
+			"id": "clock",
+			"name": "Date and Time",
+			"category": "Tools",
+			"module": "clock",
+			"status": "ready",
+			"description": "Customizable date and time",
+			"configSchema": [
+				{
+					"key": "timezone",
+					"label": "Timezone",
+					"type": "string"
+				},
+				{
+					"key": "displaySeconds",
+					"label": "Show seconds",
+					"type": "boolean",
+					"default": true
+				}
+			]
+		},
+		{
+			"id": "text",
+			"name": "Text",
+			"category": "Tools",
+			"module": "textblock",
+			"status": "ready",
+			"description": "Markdown text block",
+			"configSchema": [
+				{
+					"key": "text",
+					"label": "Text",
+					"type": "string",
+					"default": "Hello, Mirror!"
+				},
+				{
+					"key": "markdown",
+					"label": "Markdown",
+					"type": "boolean",
+					"default": true
+				}
+			]
+		},
+		{
+			"id": "scheduled-text",
+			"name": "Scheduled Text",
+			"category": "Tools",
+			"module": "scheduledtext",
+			"status": "ready",
+			"description": "Text by daily windows",
+			"configSchema": [
+				{
+					"key": "items",
+					"label": "Items (JSON)",
+					"type": "json",
+					"default": []
+				},
+				{
+					"key": "fallback",
+					"label": "Fallback",
+					"type": "string",
+					"default": ""
+				}
+			]
+		},
+		{
+			"id": "countdown",
+			"name": "Countdown / Countup",
+			"category": "Tools",
+			"module": "countdown",
+			"status": "ready",
+			"description": "Timer to/from a date",
+			"configSchema": [
+				{
+					"key": "datetime",
+					"label": "Target",
+					"type": "string",
+					"default": "2027-01-01T00:00:00"
+				},
+				{
+					"key": "mode",
+					"label": "Mode",
+					"type": "select",
+					"options": [
+						"auto",
+						"countdown",
+						"countup"
+					],
+					"default": "auto"
+				}
+			]
+		},
+		{
+			"id": "shape",
+			"name": "Shape",
+			"category": "Tools",
+			"module": "shape",
+			"status": "ready",
+			"description": "Rectangle, oval or line",
+			"configSchema": [
+				{
+					"key": "type",
+					"label": "Type",
+					"type": "select",
+					"options": [
+						"rectangle",
+						"oval",
+						"line"
+					],
+					"default": "rectangle"
+				},
+				{
+					"key": "color",
+					"label": "Color",
+					"type": "string",
+					"default": "#ffffff"
+				},
+				{
+					"key": "opacity",
+					"label": "Opacity",
+					"type": "number",
+					"default": 0.35
+				}
+			]
+		},
+		{
+			"id": "icons",
+			"name": "Icons",
+			"category": "Tools",
+			"module": "icons",
+			"status": "ready",
+			"description": "Font Awesome icons",
+			"configSchema": [
+				{
+					"key": "icon",
+					"label": "Icon class",
+					"type": "string",
+					"default": "fa-solid fa-house"
+				}
+			]
+		},
+		{
+			"id": "qrcode",
+			"name": "QR Code",
+			"category": "Tools",
+			"module": "qrcode",
+			"status": "ready",
+			"description": "QR code from text/URL",
+			"configSchema": [
+				{
+					"key": "text",
+					"label": "Content",
+					"type": "string",
+					"default": "https://magicmirror.builders"
+				}
+			]
+		},
+		{
+			"id": "button",
+			"name": "Button / Link",
+			"category": "Tools",
+			"module": "mmbutton",
+			"status": "ready",
+			"description": "Switch screens or open URL",
+			"configSchema": [
+				{
+					"key": "label",
+					"label": "Label",
+					"type": "string",
+					"default": "Switch screen"
+				},
+				{
+					"key": "action",
+					"label": "Action",
+					"type": "select",
+					"options": [
+						"screen",
+						"url",
+						"notification"
+					],
+					"default": "screen"
+				},
+				{
+					"key": "screenId",
+					"label": "Screen id",
+					"type": "string",
+					"default": "home"
+				}
+			]
+		},
+		{
+			"id": "widget",
+			"name": "Widget (HTML/JS)",
+			"category": "Tools",
+			"module": "widget",
+			"status": "ready",
+			"description": "Paste HTML/CSS/JS widget",
+			"configSchema": [
+				{
+					"key": "html",
+					"label": "HTML",
+					"type": "string",
+					"default": "<div>Widget</div>"
+				},
+				{
+					"key": "css",
+					"label": "CSS",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"key": "js",
+					"label": "JS",
+					"type": "string",
+					"default": ""
+				}
+			]
+		},
+		{
+			"id": "calendar-agenda",
+			"name": "Agenda Calendar",
+			"category": "Calendars",
+			"module": "calendar",
+			"status": "ready",
+			"description": "Agenda from ICS",
+			"configSchema": [
+				{
+					"key": "calendars",
+					"label": "Calendars (JSON)",
+					"type": "json",
+					"default": []
+				}
+			]
+		},
+		{
+			"id": "calendar-monthly",
+			"name": "Monthly Calendar",
+			"category": "Calendars",
+			"module": "calendar_monthly",
+			"status": "ready",
+			"description": "Month grid",
+			"configSchema": []
+		},
+		{
+			"id": "calendar-big-monthly",
+			"name": "Big Monthly Calendar",
+			"category": "Calendars",
+			"module": "calendar_monthly",
+			"status": "ready",
+			"description": "Month grid with large days (style via CSS classes)",
+			"configSchema": [
+				{
+					"key": "classes",
+					"label": "Extra classes",
+					"type": "string",
+					"default": "large"
+				}
+			]
+		},
+		{
+			"id": "calendar-upnext",
+			"name": "Up-Next Calendar",
+			"category": "Calendars",
+			"module": "upnext",
+			"status": "ready",
+			"description": "Large up-next + upcoming list",
+			"configSchema": [
+				{
+					"key": "calendars",
+					"label": "Calendars (JSON)",
+					"type": "json",
+					"default": []
+				}
+			]
+		},
+		{
+			"id": "calendar-weekly",
+			"name": "Weekly Calendar",
+			"category": "Calendars",
+			"module": "weeklycal",
+			"status": "ready",
+			"description": "7-day week view",
+			"configSchema": [
+				{
+					"key": "calendars",
+					"label": "Calendars (JSON)",
+					"type": "json",
+					"default": []
+				}
+			]
+		},
+		{
+			"id": "calendar-availability",
+			"name": "Availability Calendar",
+			"category": "Calendars",
+			"module": "upnext",
+			"status": "ready",
+			"description": "Room availability style via upcoming events",
+			"configSchema": [
+				{
+					"key": "calendars",
+					"label": "Calendars (JSON)",
+					"type": "json",
+					"default": []
+				}
+			]
+		},
+		{
+			"id": "ics-calendar",
+			"name": "ICS / iCal Feed",
+			"category": "Calendars",
+			"module": "calendar",
+			"status": "ready",
+			"description": "Any ICS/ical URL",
+			"configSchema": [
+				{
+					"key": "calendars",
+					"label": "Calendars (JSON)",
+					"type": "json",
+					"default": []
+				}
+			]
+		},
+		{
+			"id": "google-calendar",
+			"name": "Google Calendar",
+			"category": "Calendars",
+			"module": "calendar",
+			"status": "ready",
+			"description": "Add Google calendar secret ICS URL",
+			"configSchema": [
+				{
+					"key": "calendars",
+					"label": "Calendars (JSON)",
+					"type": "json",
+					"default": []
+				}
+			]
+		},
+		{
+			"id": "apple-calendar",
+			"name": "Apple iCloud Calendar",
+			"category": "Calendars",
+			"module": "calendar",
+			"status": "ready",
+			"description": "Add public/shared iCloud ICS URL",
+			"configSchema": [
+				{
+					"key": "calendars",
+					"label": "Calendars (JSON)",
+					"type": "json",
+					"default": []
+				}
+			]
+		},
+		{
+			"id": "microsoft-calendar",
+			"name": "Microsoft Calendar",
+			"category": "Calendars",
+			"module": "calendar",
+			"status": "ready",
+			"description": "Add Outlook.com ICS publish URL",
+			"configSchema": [
+				{
+					"key": "calendars",
+					"label": "Calendars (JSON)",
+					"type": "json",
+					"default": []
+				}
+			]
+		},
+		{
+			"id": "facebook-events",
+			"name": "Facebook Events",
+			"category": "Calendars",
+			"module": "calendar",
+			"status": "ready",
+			"description": "Facebook events via ICS export URL when available",
+			"configSchema": [
+				{
+					"key": "calendars",
+					"label": "Calendars (JSON)",
+					"type": "json",
+					"default": []
+				}
+			]
+		},
+		{
+			"id": "json-data",
+			"name": "External Data / JSON",
+			"category": "Charts & Data",
+			"module": "jsondata",
+			"status": "ready",
+			"description": "Fetch JSON/text from URL",
+			"configSchema": [
+				{
+					"key": "url",
+					"label": "URL",
+					"type": "string"
+				},
+				{
+					"key": "path",
+					"label": "JSON path",
+					"type": "string"
+				},
+				{
+					"key": "template",
+					"label": "Template",
+					"type": "string",
+					"default": "{{value}}"
+				}
+			]
+		},
+		{
+			"id": "iframe",
+			"name": "Website / iframe",
+			"category": "Charts & Data",
+			"module": "iframe",
+			"status": "ready",
+			"description": "Embed website",
+			"configSchema": [
+				{
+					"key": "url",
+					"label": "URL",
+					"type": "string"
+				},
+				{
+					"key": "height",
+					"label": "Height",
+					"type": "string",
+					"default": "400px"
+				}
+			]
+		},
+		{
+			"id": "gauge",
+			"name": "Gauge",
+			"category": "Charts & Data",
+			"module": "gauge",
+			"status": "ready",
+			"description": "Gauge/meter",
+			"configSchema": [
+				{
+					"key": "value",
+					"label": "Value",
+					"type": "number",
+					"default": 50
+				},
+				{
+					"key": "url",
+					"label": "JSON URL",
+					"type": "string"
+				},
+				{
+					"key": "path",
+					"label": "Path",
+					"type": "string",
+					"default": "value"
+				}
+			]
+		},
+		{
+			"id": "stocks",
+			"name": "Stock Quotes",
+			"category": "Financial",
+			"module": "stocks",
+			"status": "ready",
+			"description": "Live-ish quotes via Stooq",
+			"configSchema": [
+				{
+					"key": "symbols",
+					"label": "Symbols (JSON)",
+					"type": "json",
+					"default": [
+						"AAPL",
+						"MSFT"
+					]
+				}
+			]
+		},
+		{
+			"id": "forex",
+			"name": "Exchange Rates",
+			"category": "Financial",
+			"module": "forex",
+			"status": "ready",
+			"description": "Fiat FX via Frankfurter",
+			"configSchema": [
+				{
+					"key": "base",
+					"label": "Base",
+					"type": "string",
+					"default": "EUR"
+				},
+				{
+					"key": "symbols",
+					"label": "Symbols (JSON)",
+					"type": "json",
+					"default": [
+						"USD",
+						"GBP"
+					]
+				}
+			]
+		},
+		{
+			"id": "crypto",
+			"name": "Cryptocurrency",
+			"category": "Financial",
+			"module": "crypto",
+			"status": "ready",
+			"description": "CoinGecko prices",
+			"configSchema": [
+				{
+					"key": "ids",
+					"label": "Coin ids (JSON)",
+					"type": "json",
+					"default": [
+						"bitcoin",
+						"ethereum"
+					]
+				},
+				{
+					"key": "vsCurrency",
+					"label": "VS",
+					"type": "string",
+					"default": "eur"
+				}
+			]
+		},
+		{
+			"id": "fitbit",
+			"name": "Fitbit",
+			"category": "Health & Fitness",
+			"module": "jsondata",
+			"status": "ready",
+			"description": "Use JSON plugin with Fitbit Web API + bearer token headers",
+			"configSchema": [
+				{
+					"key": "url",
+					"label": "Fitbit API URL",
+					"type": "string"
+				},
+				{
+					"key": "headers",
+					"label": "Headers (JSON)",
+					"type": "json",
+					"default": {
+						"Authorization": "Bearer TOKEN"
+					}
+				},
+				{
+					"key": "path",
+					"label": "Path",
+					"type": "string"
+				}
+			]
+		},
+		{
+			"id": "nutrislice",
+			"name": "Nutrislice",
+			"category": "Health & Fitness",
+			"module": "jsondata",
+			"status": "ready",
+			"description": "Menus via Nutrislice JSON endpoints",
+			"configSchema": [
+				{
+					"key": "url",
+					"label": "Nutrislice JSON URL",
+					"type": "string"
+				},
+				{
+					"key": "path",
+					"label": "Path",
+					"type": "string"
+				}
+			]
+		},
+		{
+			"id": "slack",
+			"name": "Slack",
+			"category": "Messaging",
+			"module": "slackmessages",
+			"status": "ready",
+			"description": "Channel messages",
+			"configSchema": [
+				{
+					"key": "token",
+					"label": "Bot token",
+					"type": "password"
+				},
+				{
+					"key": "channel",
+					"label": "Channel id",
+					"type": "string"
+				}
+			]
+		},
+		{
+			"id": "news-rss",
+			"name": "News / RSS",
+			"category": "News & Education",
+			"module": "newsfeed",
+			"status": "ready",
+			"description": "RSS headlines",
+			"configSchema": [
+				{
+					"key": "feeds",
+					"label": "Feeds (JSON)",
+					"type": "json",
+					"default": []
+				}
+			]
+		},
+		{
+			"id": "compliments",
+			"name": "Daily Facts / Compliments",
+			"category": "News & Education",
+			"module": "compliments",
+			"status": "ready",
+			"description": "Rotating quotes/facts",
+			"configSchema": []
+		},
+		{
+			"id": "wallpaper",
+			"name": "Wallpaper",
+			"category": "Photos & Backgrounds",
+			"module": "Wallpaper",
+			"status": "ready",
+			"description": "Background slideshow",
+			"configSchema": [
+				{
+					"key": "source",
+					"label": "Source",
+					"type": "string"
+				}
+			]
+		},
+		{
+			"id": "photo-url",
+			"name": "Photo from URL",
+			"category": "Photos & Backgrounds",
+			"module": "photourl",
+			"status": "ready",
+			"description": "Image from URL",
+			"configSchema": [
+				{
+					"key": "url",
+					"label": "URL",
+					"type": "string"
+				}
+			]
+		},
+		{
+			"id": "media-library",
+			"name": "Media Library Image",
+			"category": "Photos & Backgrounds",
+			"module": "photourl",
+			"status": "ready",
+			"description": "Uploaded media",
+			"configSchema": [
+				{
+					"key": "mediaId",
+					"label": "Media id",
+					"type": "string"
+				}
+			]
+		},
+		{
+			"id": "bing-photo",
+			"name": "Bing Photo of the Day",
+			"category": "Photos & Backgrounds",
+			"module": "bingphoto",
+			"status": "ready",
+			"description": "Bing daily image",
+			"configSchema": [
+				{
+					"key": "market",
+					"label": "Market",
+					"type": "string",
+					"default": "en-US"
+				}
+			]
+		},
+		{
+			"id": "reddit-photos",
+			"name": "Reddit Photos",
+			"category": "Photos & Backgrounds",
+			"module": "redditphotos",
+			"status": "ready",
+			"description": "Images from a subreddit",
+			"configSchema": [
+				{
+					"key": "subreddit",
+					"label": "Subreddit",
+					"type": "string",
+					"default": "EarthPorn"
+				}
+			]
+		},
+		{
+			"id": "flickr",
+			"name": "Flickr",
+			"category": "Photos & Backgrounds",
+			"module": "flickrphotos",
+			"status": "ready",
+			"description": "Flickr photos",
+			"configSchema": [
+				{
+					"key": "apiKey",
+					"label": "API key",
+					"type": "password"
+				},
+				{
+					"key": "userId",
+					"label": "User id",
+					"type": "string"
+				},
+				{
+					"key": "tags",
+					"label": "Tags",
+					"type": "string"
+				}
+			]
+		},
+		{
+			"id": "immich",
+			"name": "Immich",
+			"category": "Photos & Backgrounds",
+			"module": "immichphotos",
+			"status": "ready",
+			"description": "Immich album",
+			"configSchema": [
+				{
+					"key": "baseUrl",
+					"label": "Base URL",
+					"type": "string"
+				},
+				{
+					"key": "apiKey",
+					"label": "API key",
+					"type": "password"
+				},
+				{
+					"key": "albumId",
+					"label": "Album id",
+					"type": "string"
+				}
+			]
+		},
+		{
+			"id": "nature-photos",
+			"name": "Nature & Landscape",
+			"category": "Photos & Backgrounds",
+			"module": "redditphotos",
+			"status": "ready",
+			"description": "Nature photos via EarthPorn",
+			"configSchema": [
+				{
+					"key": "subreddit",
+					"label": "Subreddit",
+					"type": "string",
+					"default": "EarthPorn"
+				}
+			]
+		},
+		{
+			"id": "google-photos",
+			"name": "Google Photos",
+			"category": "Photos & Backgrounds",
+			"module": "photourl",
+			"status": "ready",
+			"description": "Use shared album image URLs or Immich/media library",
+			"configSchema": [
+				{
+					"key": "url",
+					"label": "Image URL",
+					"type": "string"
+				}
+			]
+		},
+		{
+			"id": "apple-photos",
+			"name": "Apple Photos",
+			"category": "Photos & Backgrounds",
+			"module": "photourl",
+			"status": "ready",
+			"description": "Use iCloud shared album image URL",
+			"configSchema": [
+				{
+					"key": "url",
+					"label": "Image URL",
+					"type": "string"
+				}
+			]
+		},
+		{
+			"id": "box-photos",
+			"name": "Box",
+			"category": "Photos & Backgrounds",
+			"module": "photourl",
+			"status": "ready",
+			"description": "Direct Box shared image URL",
+			"configSchema": [
+				{
+					"key": "url",
+					"label": "Image URL",
+					"type": "string"
+				}
+			]
+		},
+		{
+			"id": "dropbox-photos",
+			"name": "Dropbox",
+			"category": "Photos & Backgrounds",
+			"module": "photourl",
+			"status": "ready",
+			"description": "Dropbox shared image URL (?raw=1)",
+			"configSchema": [
+				{
+					"key": "url",
+					"label": "Image URL",
+					"type": "string"
+				}
+			]
+		},
+		{
+			"id": "onedrive-photos",
+			"name": "Microsoft OneDrive",
+			"category": "Photos & Backgrounds",
+			"module": "photourl",
+			"status": "ready",
+			"description": "OneDrive shared image URL",
+			"configSchema": [
+				{
+					"key": "url",
+					"label": "Image URL",
+					"type": "string"
+				}
+			]
+		},
+		{
+			"id": "smugmug",
+			"name": "SmugMug",
+			"category": "Photos & Backgrounds",
+			"module": "photourl",
+			"status": "ready",
+			"description": "SmugMug image URL",
+			"configSchema": [
+				{
+					"key": "url",
+					"label": "Image URL",
+					"type": "string"
+				}
+			]
+		},
+		{
+			"id": "weather-photos",
+			"name": "Weather Photos",
+			"category": "Photos & Backgrounds",
+			"module": "Wallpaper",
+			"status": "ready",
+			"description": "Point Wallpaper source folders by condition manually",
+			"configSchema": [
+				{
+					"key": "source",
+					"label": "Source",
+					"type": "string"
+				}
+			]
+		},
+		{
+			"id": "homeassistant",
+			"name": "Home Assistant",
+			"category": "Smart Home",
+			"module": "homeassistant",
+			"status": "ready",
+			"description": "HA entity states",
+			"configSchema": [
+				{
+					"key": "baseUrl",
+					"label": "Base URL",
+					"type": "string"
+				},
+				{
+					"key": "token",
+					"label": "Long-lived token",
+					"type": "password"
+				},
+				{
+					"key": "entities",
+					"label": "Entities (JSON)",
+					"type": "json",
+					"default": []
+				}
+			]
+		},
+		{
+			"id": "smartthings",
+			"name": "SmartThings",
+			"category": "Smart Home",
+			"module": "jsondata",
+			"status": "ready",
+			"description": "SmartThings REST via JSON plugin + PAT",
+			"configSchema": [
+				{
+					"key": "url",
+					"label": "API URL",
+					"type": "string"
+				},
+				{
+					"key": "headers",
+					"label": "Headers (JSON)",
+					"type": "json",
+					"default": {
+						"Authorization": "Bearer TOKEN"
+					}
+				}
+			]
+		},
+		{
+			"id": "google-nest",
+			"name": "Google Nest Thermostat",
+			"category": "Smart Home",
+			"module": "jsondata",
+			"status": "ready",
+			"description": "Nest via Device Access / HA bridge JSON",
+			"configSchema": [
+				{
+					"key": "url",
+					"label": "JSON URL",
+					"type": "string"
+				},
+				{
+					"key": "path",
+					"label": "Path",
+					"type": "string"
+				}
+			]
+		},
+		{
+			"id": "ecobee",
+			"name": "Ecobee Thermostat",
+			"category": "Smart Home",
+			"module": "jsondata",
+			"status": "ready",
+			"description": "Ecobee via API token or HA bridge",
+			"configSchema": [
+				{
+					"key": "url",
+					"label": "JSON URL",
+					"type": "string"
+				},
+				{
+					"key": "headers",
+					"label": "Headers (JSON)",
+					"type": "json",
+					"default": {}
+				}
+			]
+		},
+		{
+			"id": "todoist",
+			"name": "Todoist",
+			"category": "Todo",
+			"module": "todoist",
+			"status": "ready",
+			"description": "Todoist tasks",
+			"configSchema": [
+				{
+					"key": "token",
+					"label": "API token",
+					"type": "password"
+				},
+				{
+					"key": "projectId",
+					"label": "Project id",
+					"type": "string"
+				}
+			]
+		},
+		{
+			"id": "microsoft-todo",
+			"name": "Microsoft To Do",
+			"category": "Todo",
+			"module": "jsondata",
+			"status": "ready",
+			"description": "Graph API tasks via JSON + bearer token",
+			"configSchema": [
+				{
+					"key": "url",
+					"label": "Graph URL",
+					"type": "string",
+					"default": "https://graph.microsoft.com/v1.0/me/todo/lists"
+				},
+				{
+					"key": "headers",
+					"label": "Headers (JSON)",
+					"type": "json",
+					"default": {
+						"Authorization": "Bearer TOKEN"
+					}
+				}
+			]
+		},
+		{
+			"id": "google-tasks",
+			"name": "Google Tasks",
+			"category": "Todo",
+			"module": "jsondata",
+			"status": "ready",
+			"description": "Google Tasks API via JSON + OAuth token",
+			"configSchema": [
+				{
+					"key": "url",
+					"label": "Tasks API URL",
+					"type": "string"
+				},
+				{
+					"key": "headers",
+					"label": "Headers (JSON)",
+					"type": "json",
+					"default": {
+						"Authorization": "Bearer TOKEN"
+					}
+				}
+			]
+		},
+		{
+			"id": "trello",
+			"name": "Trello",
+			"category": "Todo",
+			"module": "trello",
+			"status": "ready",
+			"description": "Trello list cards",
+			"configSchema": [
+				{
+					"key": "apiKey",
+					"label": "API key",
+					"type": "password"
+				},
+				{
+					"key": "token",
+					"label": "Token",
+					"type": "password"
+				},
+				{
+					"key": "listId",
+					"label": "List id",
+					"type": "string"
+				}
+			]
+		},
+		{
+			"id": "asana",
+			"name": "Asana",
+			"category": "Todo",
+			"module": "asana",
+			"status": "ready",
+			"description": "Asana project tasks",
+			"configSchema": [
+				{
+					"key": "token",
+					"label": "PAT",
+					"type": "password"
+				},
+				{
+					"key": "projectGid",
+					"label": "Project GID",
+					"type": "string"
+				}
+			]
+		},
+		{
+			"id": "traffic",
+			"name": "Traffic & Travel Times",
+			"category": "Transportation & Maps",
+			"module": "traffic",
+			"status": "ready",
+			"description": "Google Distance Matrix",
+			"configSchema": [
+				{
+					"key": "apiKey",
+					"label": "Google API key",
+					"type": "password"
+				},
+				{
+					"key": "origin",
+					"label": "Origin",
+					"type": "string"
+				},
+				{
+					"key": "destination",
+					"label": "Destination",
+					"type": "string"
+				}
+			]
+		},
+		{
+			"id": "packages",
+			"name": "Package Tracking",
+			"category": "Transportation & Maps",
+			"module": "packages",
+			"status": "ready",
+			"description": "Shipments (17track optional)",
+			"configSchema": [
+				{
+					"key": "shipments",
+					"label": "Shipments (JSON)",
+					"type": "json",
+					"default": []
+				},
+				{
+					"key": "apiKey",
+					"label": "17track token",
+					"type": "password"
+				}
+			]
+		},
+		{
+			"id": "airports",
+			"name": "Airport Delays / METAR",
+			"category": "Transportation & Maps",
+			"module": "airports",
+			"status": "ready",
+			"description": "Airport METAR conditions",
+			"configSchema": [
+				{
+					"key": "icao",
+					"label": "ICAO",
+					"type": "string",
+					"default": "EFHK"
+				}
+			]
+		},
+		{
+			"id": "google-map",
+			"name": "Google Map",
+			"category": "Transportation & Maps",
+			"module": "googlemap",
+			"status": "ready",
+			"description": "Map embed (Google key or OSM fallback)",
+			"configSchema": [
+				{
+					"key": "lat",
+					"label": "Lat",
+					"type": "number",
+					"default": 60.17
+				},
+				{
+					"key": "lon",
+					"label": "Lon",
+					"type": "number",
+					"default": 24.94
+				},
+				{
+					"key": "apiKey",
+					"label": "Google Embed key",
+					"type": "password"
+				}
+			]
+		},
+		{
+			"id": "youtube",
+			"name": "YouTube",
+			"category": "Audio & Video",
+			"module": "videoembed",
+			"status": "ready",
+			"description": "YouTube embed",
+			"configSchema": [
+				{
+					"key": "url",
+					"label": "YouTube URL",
+					"type": "string"
+				},
+				{
+					"key": "provider",
+					"label": "Provider",
+					"type": "string",
+					"default": "youtube"
+				}
+			]
+		},
+		{
+			"id": "vimeo",
+			"name": "Vimeo",
+			"category": "Audio & Video",
+			"module": "videoembed",
+			"status": "ready",
+			"description": "Vimeo embed",
+			"configSchema": [
+				{
+					"key": "url",
+					"label": "Vimeo URL",
+					"type": "string"
+				},
+				{
+					"key": "provider",
+					"label": "Provider",
+					"type": "string",
+					"default": "vimeo"
+				}
+			]
+		},
+		{
+			"id": "video-url",
+			"name": "URL / Embed Video",
+			"category": "Audio & Video",
+			"module": "videoembed",
+			"status": "ready",
+			"description": "Generic video embed URL",
+			"configSchema": [
+				{
+					"key": "url",
+					"label": "Embed URL",
+					"type": "string"
+				}
+			]
+		},
+		{
+			"id": "spotify",
+			"name": "Spotify",
+			"category": "Audio & Video",
+			"module": "spotify",
+			"status": "ready",
+			"description": "Currently playing (access token)",
+			"configSchema": [
+				{
+					"key": "accessToken",
+					"label": "Access token",
+					"type": "password"
+				}
+			]
+		},
+		{
+			"id": "sonos",
+			"name": "Sonos",
+			"category": "Audio & Video",
+			"module": "jsondata",
+			"status": "ready",
+			"description": "Sonos via local node-sonos-http-api / HA JSON",
+			"configSchema": [
+				{
+					"key": "url",
+					"label": "JSON URL",
+					"type": "string"
+				},
+				{
+					"key": "path",
+					"label": "Path",
+					"type": "string"
+				}
+			]
+		},
+		{
+			"id": "weather-current",
+			"name": "Current Weather",
+			"category": "Weather",
+			"module": "weather",
+			"status": "ready",
+			"description": "Current conditions",
+			"configSchema": [
+				{
+					"key": "weatherProvider",
+					"label": "Provider",
+					"type": "string",
+					"default": "openmeteo"
+				},
+				{
+					"key": "type",
+					"label": "Type",
+					"type": "string",
+					"default": "current"
+				},
+				{
+					"key": "lat",
+					"label": "Lat",
+					"type": "number"
+				},
+				{
+					"key": "lon",
+					"label": "Lon",
+					"type": "number"
+				},
+				{
+					"key": "apiKey",
+					"label": "API key",
+					"type": "password"
+				}
+			]
+		},
+		{
+			"id": "weather-forecast",
+			"name": "Weather Forecast",
+			"category": "Weather",
+			"module": "weather",
+			"status": "ready",
+			"description": "Forecast",
+			"configSchema": [
+				{
+					"key": "weatherProvider",
+					"label": "Provider",
+					"type": "string",
+					"default": "openmeteo"
+				},
+				{
+					"key": "type",
+					"label": "Type",
+					"type": "string",
+					"default": "forecast"
+				}
+			]
+		},
+		{
+			"id": "weatherbit",
+			"name": "Weatherbit",
+			"category": "Weather",
+			"module": "weather",
+			"status": "ready",
+			"description": "Weatherbit provider",
+			"configSchema": [
+				{
+					"key": "weatherProvider",
+					"label": "Provider",
+					"type": "string",
+					"default": "weatherbit"
+				},
+				{
+					"key": "apiKey",
+					"label": "API key",
+					"type": "password"
+				},
+				{
+					"key": "type",
+					"label": "Type",
+					"type": "string",
+					"default": "current"
+				}
+			]
+		},
+		{
+			"id": "openweathermap",
+			"name": "OpenWeatherMap",
+			"category": "Weather",
+			"module": "weather",
+			"status": "ready",
+			"description": "OpenWeatherMap provider",
+			"configSchema": [
+				{
+					"key": "weatherProvider",
+					"label": "Provider",
+					"type": "string",
+					"default": "openweathermap"
+				},
+				{
+					"key": "apiKey",
+					"label": "API key",
+					"type": "password"
+				}
+			]
+		},
+		{
+			"id": "apple-weather",
+			"name": "Apple Weather",
+			"category": "Weather",
+			"module": "weather",
+			"status": "ready",
+			"description": "Use WeatherKit bridge JSON or Open-Meteo",
+			"configSchema": [
+				{
+					"key": "weatherProvider",
+					"label": "Provider",
+					"type": "string",
+					"default": "openmeteo"
+				}
+			]
+		},
+		{
+			"id": "weatherunderground",
+			"name": "WeatherUnderground",
+			"category": "Weather",
+			"module": "weather",
+			"status": "ready",
+			"description": "PWS via supported weather providers / JSON",
+			"configSchema": [
+				{
+					"key": "weatherProvider",
+					"label": "Provider",
+					"type": "string",
+					"default": "openweathermap"
+				}
+			]
+		},
+		{
+			"id": "rain-map",
+			"name": "Atmospheric / Rain Map",
+			"category": "Weather",
+			"module": "rain-map",
+			"status": "ready",
+			"description": "Animated precip map",
+			"configSchema": []
+		},
+		{
+			"id": "tides",
+			"name": "Ocean Tide Charts",
+			"category": "Weather",
+			"module": "tides",
+			"status": "ready",
+			"description": "NOAA high/low tides",
+			"configSchema": [
+				{
+					"key": "stationId",
+					"label": "NOAA station id",
+					"type": "string",
+					"default": "9414290"
+				}
+			]
+		},
+		{
+			"id": "weather-alerts",
+			"name": "Weather Alerts",
+			"category": "Weather",
+			"module": "weatheralerts",
+			"status": "ready",
+			"description": "Active alerts (NWS when available)",
+			"configSchema": [
+				{
+					"key": "lat",
+					"label": "Lat",
+					"type": "number",
+					"default": 60.17
+				},
+				{
+					"key": "lon",
+					"label": "Lon",
+					"type": "number",
+					"default": 24.94
+				}
+			]
+		},
+		{
+			"id": "air-quality",
+			"name": "Air Quality",
+			"category": "Weather",
+			"module": "airquality",
+			"status": "ready",
+			"description": "Open-Meteo European AQI",
+			"configSchema": [
+				{
+					"key": "lat",
+					"label": "Lat",
+					"type": "number",
+					"default": 60.17
+				},
+				{
+					"key": "lon",
+					"label": "Lon",
+					"type": "number",
+					"default": 24.94
+				}
+			]
+		}
+	]
+}
