@@ -7,7 +7,8 @@ const ipfilter = require("express-ipfilter").IpFilter;
 const helmet = require("helmet");
 const socketio = require("socket.io");
 const Log = require("logger");
-const { cors, getConfig, getHtml, getVersion, getStartup, getEnvVars } = require("#server_functions");
+const { cors, getConfig, getLiveConfigJs, getHtml, getVersion, getStartup, getEnvVars } = require("#server_functions");
+
 const { registerAdminApi } = require(`${__dirname}/admin_api`);
 
 const vendor = require(`${__dirname}/vendor`);
@@ -99,6 +100,11 @@ function Server (config) {
 			app.use(helmet(config.httpHeaders));
 			app.use("/js", express.static(__dirname));
 
+			// Live config must be registered before express.static("/config"), which
+			// otherwise 301s GET /config → /config/ and serves the on-disk config.js.
+			app.get("/config", (req, res) => getConfig(req, res));
+			app.get("/config/live.js", (req, res) => getLiveConfigJs(req, res));
+
 			let directories = ["/config", "/css", "/modules", "/node_modules/animate.css", "/node_modules/@fontsource", "/node_modules/@fortawesome", "/translations", "/tests/configs", "/tests/mocks"];
 			for (const [key, value] of Object.entries(vendor)) {
 				const dirArr = value.split("/");
@@ -112,8 +118,6 @@ function Server (config) {
 			app.get("/cors", async (req, res) => await cors(req, res));
 
 			app.get("/version", (req, res) => getVersion(req, res));
-
-			app.get("/config", (req, res) => getConfig(req, res));
 
 			app.get("/startup", (req, res) => getStartup(req, res));
 

@@ -14,6 +14,28 @@ function getConfig (req, res) {
 }
 
 /**
+ * Serialize the live in-memory config as a browser config.js script.
+ * Layout manager mutates `config.modules` at runtime; the mirror client must
+ * load this endpoint (not the static config file) so admin placements appear.
+ * @param {object} [cfg] Config object (defaults to global `config`).
+ * @returns {string} JavaScript source assigning `let config = …`.
+ */
+function formatLiveConfigScript (cfg = config) {
+	return `let config = ${JSON.stringify(cfg)};\nif (typeof module !== "undefined") { module.exports = config; }\n`;
+}
+
+/**
+ * Serves the live runtime config as JavaScript for the mirror page.
+ * @param {Request} req - the request
+ * @param {Response} res - the result
+ */
+function getLiveConfigJs (req, res) {
+	res.type("application/javascript");
+	res.set("Cache-Control", "no-store");
+	res.send(formatLiveConfigScript());
+}
+
+/**
  * Gets the startup time.
  * @param {Request} req - the request
  * @param {Response} res - the result
@@ -111,11 +133,9 @@ function getHtml (req, res) {
 	html = html.replace("#VERSION#", global.version);
 	html = html.replace("#TESTMODE#", global.mmTestMode);
 
-	let configFile = "config/config.js";
-	if (typeof global.configuration_file !== "undefined") {
-		configFile = global.configuration_file;
-	}
-	html = html.replace("#CONFIG_FILE#", configFile);
+	// Always load the live in-memory config so layout-manager module lists
+	// (and MM_CONFIG_FILE loads) match what the server is actually running.
+	html = html.replace("#CONFIG_FILE#", "config/live.js");
 
 	res.send(html);
 }
@@ -176,4 +196,4 @@ function getEnvVars (req, res) {
 	res.send(obj);
 }
 
-module.exports = { cors, getConfig, getHtml, getVersion, getStartup, getEnvVars, getEnvVarsAsObj, getUserAgent };
+module.exports = { cors, getConfig, getLiveConfigJs, formatLiveConfigScript, getHtml, getVersion, getStartup, getEnvVars, getEnvVarsAsObj, getUserAgent };

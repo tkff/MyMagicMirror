@@ -1,7 +1,20 @@
 const { expect } = require("playwright/test");
-const { cors, getUserAgent } = require("#server_functions");
+const { cors, getUserAgent, formatLiveConfigScript } = require("#server_functions");
 
 describe("server_functions tests", () => {
+	describe("formatLiveConfigScript", () => {
+		it("embeds modules so the browser sees layout-applied config", () => {
+			const script = formatLiveConfigScript({
+				modules: [{ module: "qrcode", position: "bottom_left", config: { type: "wifi", ssid: "demo" } }],
+				_layout: { activeScreenId: "home" }
+			});
+			expect(script.startsWith("let config = ")).toBe(true);
+			expect(script).toContain("\"module\":\"qrcode\"");
+			expect(script).toContain("\"position\":\"bottom_left\"");
+			expect(script).toContain("module.exports = config");
+		});
+	});
+
 	describe("The cors method", () => {
 		let fetchResponse;
 		let fetchResponseHeadersGet;
