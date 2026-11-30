@@ -1,6 +1,19 @@
 Module.register("qrcode", {
 	defaults: {
+		// "" keeps the legacy behaviour: encode `url` if set, else `text`.
+		type: "",
 		text: "https://magicmirror.builders",
+		url: "",
+		ssid: "",
+		password: "",
+		security: "WPA",
+		hidden: false,
+		name: "",
+		organization: "",
+		phone: "",
+		email: "",
+		subject: "",
+		message: "",
 		label: "",
 		width: 180,
 		colorDark: "#000000",
@@ -15,13 +28,18 @@ Module.register("qrcode", {
 		this.error = null;
 		this.sendSocketNotification("QRCODE_GENERATE", {
 			identifier: this.identifier,
-			text: this.config.text,
+			content: this.contentConfig(),
 			width: this.config.width,
 			colorDark: this.config.colorDark,
 			colorLight: this.config.colorLight,
 			errorCorrectionLevel: this.config.errorCorrectionLevel,
 			margin: this.config.margin
 		});
+	},
+
+	contentConfig () {
+		const keys = ["type", "text", "url", "ssid", "password", "security", "hidden", "name", "organization", "phone", "email", "subject", "message"];
+		return Object.fromEntries(keys.map((key) => [key, this.config[key]]));
 	},
 
 	getStyles () {
