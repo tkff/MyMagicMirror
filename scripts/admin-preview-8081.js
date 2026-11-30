@@ -9,9 +9,10 @@ const path = require("node:path");
 const { URL } = require("node:url");
 
 const ROOT = path.resolve(__dirname, "..");
-const ADMIN_DIR = path.join(ROOT, "admin");
+const ADMIN_DIR = path.resolve(path.join(ROOT, "admin"));
 const PORT = 8081;
-const UPSTREAM = "http://127.0.0.1:8080";
+const UPSTREAM_HOST = "127.0.0.1";
+const UPSTREAM_PORT = 8080;
 
 const MIME = {
 	".html": "text/html; charset=utf-8",
@@ -25,17 +26,42 @@ const MIME = {
 };
 
 /**
+ * Allow only fixed local API/media paths (blocks SSRF via absolute URL / host injection).
+ * @param {string} pathname
+ * @returns {boolean}
+ */
+function isAllowedProxyPath (pathname) {
+	if (typeof pathname !== "string" || !pathname.startsWith("/")) return false;
+	if (pathname.includes("..") || pathname.includes("\\") || pathname.includes("//")) return false;
+	return pathname === "/media" || pathname.startsWith("/media/") || pathname.startsWith("/api/");
+}
+
+/**
+ * Proxy to the fixed upstream host only (never from user-controlled URL).
  * @param {import('node:http').IncomingMessage} req
  * @param {import('node:http').ServerResponse} res
- * @param {string} targetPath
+ * @param {string} pathname
+ * @param {string} search
  */
-function proxy (req, res, targetPath) {
-	const url = new URL(targetPath, UPSTREAM);
-	const headers = { ...req.headers, host: url.host };
+function proxyToUpstream (req, res, pathname, search) {
+	if (!isAllowedProxyPath(pathname)) {
+		res.writeHead(403, { "Content-Type": "text/plain" });
+		res.end("Forbidden");
+		return;
+	}
+
+	const headers = { ...req.headers, host: `${UPSTREAM_HOST}:${UPSTREAM_PORT}` };
 	delete headers["accept-encoding"];
+
 	const preq = http.request(
-		url,
-		{ method: req.method, headers },
+		{
+			protocol: "http:",
+			hostname: UPSTREAM_HOST,
+			port: UPSTREAM_PORT,
+			path: `${pathname}${search || ""}`,
+			method: req.method,
+			headers
+		},
 		(pres) => {
 			res.writeHead(pres.statusCode || 502, pres.headers);
 			pres.pipe(res);
@@ -68,6 +94,20 @@ function serveFile (filePath, res) {
 	});
 }
 
+/**
+ * Resolve an admin asset path under ADMIN_DIR (no path traversal).
+ * @param {string} rel
+ * @returns {string|null}
+ */
+function resolveAdminAsset (rel) {
+	const resolved = path.resolve(ADMIN_DIR, rel);
+	const rootWithSep = ADMIN_DIR.endsWith(path.sep) ? ADMIN_DIR : `${ADMIN_DIR}${path.sep}`;
+	if (resolved !== ADMIN_DIR && !resolved.startsWith(rootWithSep)) {
+		return null;
+	}
+	return resolved;
+}
+
 const server = http.createServer((req, res) => {
 	const u = new URL(req.url || "/", `http://127.0.0.1:${PORT}`);
 	const p = u.pathname;
@@ -87,8 +127,8 @@ const server = http.createServer((req, res) => {
 		return;
 	}
 
-	if (p.startsWith("/api/") || p.startsWith("/media/") || p === "/media") {
-		proxy(req, res, p + u.search);
+	if (isAllowedProxyPath(p)) {
+		proxyToUpstream(req, res, p, u.search);
 		return;
 	}
 
@@ -98,9 +138,9 @@ const server = http.createServer((req, res) => {
 	}
 
 	if (p.startsWith("/admin/")) {
-		const rel = p.slice("/admin/".length);
-		const filePath = path.normalize(path.join(ADMIN_DIR, rel));
-		if (!filePath.startsWith(ADMIN_DIR)) {
+		const rel = decodeURIComponent(p.slice("/admin/".length));
+		const filePath = resolveAdminAsset(rel);
+		if (!filePath) {
 			res.writeHead(403).end("Forbidden");
 			return;
 		}
@@ -111,6 +151,6 @@ const server = http.createServer((req, res) => {
 	res.writeHead(404).end("Not found");
 });
 
-server.listen(PORT, "0.0.0.0", () => {
-	process.stdout.write(`Admin preview http://0.0.0.0:${PORT}/admin/ (API → ${UPSTREAM})\n`);
+server.listen(PORT, "127.0.0.1", () => {
+	process.stdout.write(`Admin preview http://127.0.0.1:${PORT}/admin/ (API → ${UPSTREAM_HOST}:${UPSTREAM_PORT})\n`);
 });
