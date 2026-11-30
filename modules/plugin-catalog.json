@@ -159,95 +159,13 @@
 			"category": "Tools",
 			"module": "qrcode",
 			"status": "ready",
-			"description": "QR code for text, URL, WiFi, contact, email, SMS or phone",
+			"description": "QR code for text, URL, Wi‑Fi, contact, email, SMS or phone",
 			"configSchema": [
 				{
-					"key": "type",
-					"label": "QR type",
-					"type": "select",
-					"options": ["text", "url", "wifi", "contact", "email", "sms", "phone"],
-					"default": "url"
-				},
-				{
 					"key": "text",
-					"label": "Text",
+					"label": "Content",
 					"type": "string",
-					"showIf": { "type": ["text"] }
-				},
-				{
-					"key": "url",
-					"label": "URL",
-					"type": "string",
-					"default": "https://magicmirror.builders",
-					"showIf": { "type": ["url"] }
-				},
-				{
-					"key": "ssid",
-					"label": "Network name (SSID)",
-					"type": "string",
-					"showIf": { "type": ["wifi"] }
-				},
-				{
-					"key": "security",
-					"label": "Security",
-					"type": "select",
-					"options": ["WPA", "WEP", "nopass"],
-					"default": "WPA",
-					"showIf": { "type": ["wifi"] }
-				},
-				{
-					"key": "password",
-					"label": "WiFi password",
-					"type": "password",
-					"showIf": { "type": ["wifi"], "security": ["WPA", "WEP"] }
-				},
-				{
-					"key": "hidden",
-					"label": "Hidden network",
-					"type": "boolean",
-					"default": false,
-					"showIf": { "type": ["wifi"] }
-				},
-				{
-					"key": "name",
-					"label": "Name",
-					"type": "string",
-					"showIf": { "type": ["contact"] }
-				},
-				{
-					"key": "organization",
-					"label": "Organization",
-					"type": "string",
-					"showIf": { "type": ["contact"] }
-				},
-				{
-					"key": "phone",
-					"label": "Phone number",
-					"type": "string",
-					"showIf": { "type": ["contact", "sms", "phone"] }
-				},
-				{
-					"key": "email",
-					"label": "Email address",
-					"type": "string",
-					"showIf": { "type": ["contact", "email"] }
-				},
-				{
-					"key": "subject",
-					"label": "Subject",
-					"type": "string",
-					"showIf": { "type": ["email"] }
-				},
-				{
-					"key": "message",
-					"label": "Message",
-					"type": "string",
-					"showIf": { "type": ["email", "sms"] }
-				},
-				{
-					"key": "label",
-					"label": "Caption",
-					"type": "string"
+					"default": "https://magicmirror.builders"
 				}
 			]
 		},

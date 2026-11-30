@@ -3,7 +3,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { buildQrPayload, escapeWifi, QR_TYPES, WIFI_SECURITY } = require("../../../../modules/qrcode/payload");
 
-const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, "../../../../modules/plugin-catalog.json"), "utf8"));
+const schema = JSON.parse(fs.readFileSync(path.join(__dirname, "../../../../modules/qrcode/schema.json"), "utf8"));
 
 describe("qrcode payload", () => {
 	describe("legacy config", () => {
@@ -102,20 +102,20 @@ describe("qrcode payload", () => {
 		expect(() => buildQrPayload({ type: "bitcoin" })).toThrow("unknown type");
 	});
 
-	describe("admin configSchema", () => {
-		const entry = catalog.plugins.find((p) => p.id === "qrcode");
-		const fields = new Map(entry.configSchema.map((f) => [f.key, f]));
+	describe("admin schema.json", () => {
+		const fields = new Map(schema.fields.map((f) => [f.key, f]));
+		const optionValues = (key) => fields.get(key).options.map((o) => o.value);
 
 		it("offers every supported type and security mode", () => {
-			expect(fields.get("type").options).toEqual(QR_TYPES);
-			expect(fields.get("security").options).toEqual(WIFI_SECURITY);
+			expect(optionValues("type")).toEqual(QR_TYPES);
+			expect(optionValues("security")).toEqual(WIFI_SECURITY);
 		});
 
 		it("only references known fields and values in showIf", () => {
-			for (const field of entry.configSchema) {
+			for (const field of schema.fields) {
 				for (const [key, values] of Object.entries(field.showIf || {})) {
 					expect(fields.has(key)).toBe(true);
-					for (const value of values) expect(fields.get(key).options).toContain(value);
+					for (const value of values) expect(optionValues(key)).toContain(value);
 				}
 			}
 		});
