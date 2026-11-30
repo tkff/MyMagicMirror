@@ -119,13 +119,45 @@ def _inhibit_idle(Gtk: Any, window: Any, app: Any | None, toolkit: str) -> int |
 		return None
 
 
+def _connect_load_retry(view: Any, WebKit: Any, GLib: Any, url: str) -> None:
+	reload_source: int | None = None
+	load_failed = False
+
+	def reload_page() -> bool:
+		nonlocal reload_source
+		reload_source = None
+		LOG.info("Reloading %s", url)
+		view.load_uri(url)
+		return GLib.SOURCE_REMOVE
+
+	def on_load_failed(_view: Any, _event: Any, failing_uri: str, error: Any) -> bool:
+		nonlocal load_failed, reload_source
+		load_failed = True
+		if reload_source is None:
+			LOG.warning("Load failed for %s: %s; retry in %ss", failing_uri, error, RELOAD_SECONDS)
+			reload_source = GLib.timeout_add_seconds(RELOAD_SECONDS, reload_page)
+		return True
+
+	def on_load_changed(_view: Any, event: Any) -> None:
+		nonlocal load_failed, reload_source
+		if event == WebKit.LoadEvent.STARTED:
+			load_failed = False
+		elif event == WebKit.LoadEvent.FINISHED and not load_failed:
+			# WebKit also emits FINISHED immediately after load-failed.
+			if reload_source is not None:
+				GLib.source_remove(reload_source)
+				reload_source = None
+			LOG.info("Page load finished")
+
+	view.connect("load-failed", on_load_failed)
+	view.connect("load-changed", on_load_changed)
+
+
 def run_gtk4(Gtk: Any, WebKit: Any, GLib: Any, url: str) -> int:
 	class ViewerApp(Gtk.Application):
 		def __init__(self) -> None:
 			super().__init__(application_id="builders.magicmirror.viewer")
 			self._window = None
-			self._view = None
-			self._reload_source = None
 
 		def do_activate(self) -> None:
 			if self._window is not None:
@@ -149,44 +181,21 @@ def run_gtk4(Gtk: Any, WebKit: Any, GLib: Any, url: str) -> int:
 			except Exception:
 				pass
 
-			view.connect("load-failed", self._on_load_failed)
-			view.connect("load-changed", self._on_load_changed)
+			_connect_load_retry(view, WebKit, GLib, url)
 			window.set_child(view)
 			window.fullscreen()
 			window.present()
 
 			self._window = window
-			self._view = view
 			_inhibit_idle(Gtk, window, self, "gtk4")
 			LOG.info("Loading %s (gtk4/webkit6)", url)
 			view.load_uri(url)
-
-		def _on_load_changed(self, _view: Any, event: Any) -> None:
-			# WebKit.LoadEvent.FINISHED == 3
-			if int(event) == 3 and self._reload_source is not None:
-				GLib.source_remove(self._reload_source)
-				self._reload_source = None
-				LOG.info("Page load finished")
-
-		def _on_load_failed(self, _view: Any, _event: Any, failing_uri: str, error: Any) -> bool:
-			LOG.warning("Load failed for %s: %s — retry in %ss", failing_uri, error, RELOAD_SECONDS)
-			if self._reload_source is None:
-				self._reload_source = GLib.timeout_add_seconds(RELOAD_SECONDS, self._reload)
-			return True
-
-		def _reload(self) -> bool:
-			self._reload_source = None
-			if self._view is not None:
-				LOG.info("Reloading %s", url)
-				self._view.load_uri(url)
-			return False
 
 	app = ViewerApp()
 	return app.run(None)
 
 
 def run_gtk3(Gtk: Any, WebKit: Any, GLib: Any, url: str) -> int:
-	reload_source: dict[str, Any] = {"id": None}
 	GLib.set_prgname("mm-viewer")
 	GLib.set_application_name("MagicMirror")
 
@@ -209,29 +218,7 @@ def run_gtk3(Gtk: Any, WebKit: Any, GLib: Any, url: str) -> int:
 	except Exception as err:
 		LOG.debug("WebKit settings: %s", err)
 
-	def schedule_reload() -> None:
-		if reload_source["id"] is None:
-			reload_source["id"] = GLib.timeout_add_seconds(RELOAD_SECONDS, do_reload)
-
-	def do_reload() -> bool:
-		reload_source["id"] = None
-		LOG.info("Reloading %s", url)
-		view.load_uri(url)
-		return False
-
-	def on_load_failed(_view: Any, _event: Any, failing_uri: str, error: Any) -> bool:
-		LOG.warning("Load failed for %s: %s — retry in %ss", failing_uri, error, RELOAD_SECONDS)
-		schedule_reload()
-		return True
-
-	def on_load_changed(_view: Any, event: Any) -> None:
-		if int(event) == 3 and reload_source["id"] is not None:
-			GLib.source_remove(reload_source["id"])
-			reload_source["id"] = None
-			LOG.info("Page load finished")
-
-	view.connect("load-failed", on_load_failed)
-	view.connect("load-changed", on_load_changed)
+	_connect_load_retry(view, WebKit, GLib, url)
 	window.add(view)
 	window.show_all()
 	_inhibit_idle(Gtk, window, None, "gtk3")
