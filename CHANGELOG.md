@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- [qrcode] Add `type` option (`text`, `url`, `wifi`, `contact`, `email`, `sms`, `phone`) with per-type fields, and a conditional admin `configSchema` for them
+
 ### Changed
 
 - Move background `Wallpaper` module to `modules/Wallpaper/` (out of `modules/default/`) with portrait-friendly defaults and relative `local:Wallpapers` support
