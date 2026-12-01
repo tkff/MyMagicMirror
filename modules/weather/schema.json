@@ -1,4 +1,5 @@
 {
+	"includeDefaults": false,
 	"fields": [
 		{
 			"key": "weatherProvider",
@@ -22,34 +23,407 @@
 			"key": "type",
 			"label": "Type",
 			"type": "select",
-			"options": [
-				{ "value": "current", "label": "Current" },
-				{ "value": "forecast", "label": "Forecast" },
-				{ "value": "daily", "label": "Daily" },
-				{ "value": "hourly", "label": "Hourly" }
-			]
-		},
-		{
-			"key": "showHumidity",
-			"label": "Show humidity",
-			"type": "boolean",
-			"default": false,
-			"help": "When enabled, shows humidity next to wind on current weather (and in hourly when type is hourly)."
+			"help": "Per catalog entry: Current Weather offers current/hourly; Weather Forecast offers forecast/daily/hourly."
 		},
 		{
 			"key": "lat",
-			"label": "Lat",
-			"type": "number"
+			"label": "Latitude",
+			"type": "number",
+			"default": 0,
+			"step": 0.0001,
+			"showIf": {
+				"weatherProvider": ["openmeteo", "openweathermap", "weathergov", "weatherbit", "pirateweather", "smhi", "yr", "ukmetofficedatahub"]
+			},
+			"help": "Decimal latitude used by lat/lon-based providers."
 		},
 		{
 			"key": "lon",
-			"label": "Lon",
-			"type": "number"
+			"label": "Longitude",
+			"type": "number",
+			"default": 0,
+			"step": 0.0001,
+			"showIf": {
+				"weatherProvider": ["openmeteo", "openweathermap", "weathergov", "weatherbit", "pirateweather", "smhi", "yr", "ukmetofficedatahub"]
+			},
+			"help": "Decimal longitude used by lat/lon-based providers."
 		},
 		{
 			"key": "apiKey",
 			"label": "API key",
-			"type": "password"
+			"type": "password",
+			"default": "",
+			"showIf": {
+				"weatherProvider": ["openweathermap", "weatherbit", "pirateweather", "ukmetoffice", "ukmetofficedatahub"]
+			}
+		},
+		{
+			"key": "location",
+			"label": "Location name",
+			"type": "string",
+			"default": "",
+			"showIf": {
+				"weatherProvider": ["openweathermap", "smhi"]
+			},
+			"help": "City name for OpenWeatherMap (non-onecall) or display name for SMHI."
+		},
+		{
+			"key": "locationID",
+			"label": "Location ID",
+			"type": "string",
+			"default": "",
+			"showIf": {
+				"weatherProvider": ["openweathermap", "ukmetoffice"]
+			},
+			"help": "OpenWeatherMap city id, or UK Met Office Datapoint site id."
+		},
+		{
+			"key": "weatherEndpoint",
+			"label": "OpenWeatherMap endpoint",
+			"type": "select",
+			"options": [
+				{ "value": "/onecall", "label": "/onecall (API 3.0)" },
+				{ "value": "/weather", "label": "/weather (current)" },
+				{ "value": "/forecast", "label": "/forecast (3-hourly)" },
+				{ "value": "/forecast/daily", "label": "/forecast/daily" }
+			],
+			"default": "/onecall",
+			"showIf": { "weatherProvider": ["openweathermap"] }
+		},
+		{
+			"key": "apiVersion",
+			"label": "OpenWeatherMap API version",
+			"type": "select",
+			"options": [
+				{ "value": "3.0", "label": "3.0" },
+				{ "value": "2.5", "label": "2.5" }
+			],
+			"default": "3.0",
+			"showIf": { "weatherProvider": ["openweathermap"] }
+		},
+		{
+			"key": "pastDays",
+			"label": "Past days (Open-Meteo)",
+			"type": "number",
+			"default": 0,
+			"min": 0,
+			"step": 1,
+			"showIf": { "weatherProvider": ["openmeteo"] }
+		},
+		{
+			"key": "token",
+			"label": "WeatherFlow token",
+			"type": "password",
+			"default": "",
+			"showIf": { "weatherProvider": ["weatherflow"] }
+		},
+		{
+			"key": "stationid",
+			"label": "WeatherFlow station ID",
+			"type": "string",
+			"default": "",
+			"showIf": { "weatherProvider": ["weatherflow"] }
+		},
+		{
+			"key": "siteCode",
+			"label": "Environment Canada site code",
+			"type": "string",
+			"default": "s1234567",
+			"showIf": { "weatherProvider": ["envcanada"] },
+			"help": "Format s0000000 from the EC site list CSV."
+		},
+		{
+			"key": "provCode",
+			"label": "Environment Canada province",
+			"type": "select",
+			"options": [
+				{ "value": "AB", "label": "Alberta (AB)" },
+				{ "value": "BC", "label": "British Columbia (BC)" },
+				{ "value": "MB", "label": "Manitoba (MB)" },
+				{ "value": "NB", "label": "New Brunswick (NB)" },
+				{ "value": "NL", "label": "Newfoundland and Labrador (NL)" },
+				{ "value": "NS", "label": "Nova Scotia (NS)" },
+				{ "value": "NT", "label": "Northwest Territories (NT)" },
+				{ "value": "NU", "label": "Nunavut (NU)" },
+				{ "value": "ON", "label": "Ontario (ON)" },
+				{ "value": "PE", "label": "Prince Edward Island (PE)" },
+				{ "value": "QC", "label": "Quebec (QC)" },
+				{ "value": "SK", "label": "Saskatchewan (SK)" },
+				{ "value": "YT", "label": "Yukon (YT)" }
+			],
+			"default": "ON",
+			"showIf": { "weatherProvider": ["envcanada"] }
+		},
+		{
+			"key": "altitude",
+			"label": "Altitude (m)",
+			"type": "number",
+			"default": 0,
+			"step": 1,
+			"showIf": { "weatherProvider": ["yr"] }
+		},
+		{
+			"key": "currentForecastHours",
+			"label": "Yr current forecast hours",
+			"type": "number",
+			"default": 1,
+			"min": 1,
+			"max": 12,
+			"step": 1,
+			"showIf": { "weatherProvider": ["yr"] },
+			"help": "Allowed values: 1, 6, or 12 (Yr compares these as numbers)."
+		},
+		{
+			"key": "precipitationValue",
+			"label": "SMHI precipitation value",
+			"type": "select",
+			"options": [
+				{ "value": "pmin", "label": "Minimum (pmin)" },
+				{ "value": "pmean", "label": "Mean (pmean)" },
+				{ "value": "pmedian", "label": "Median (pmedian)" },
+				{ "value": "pmax", "label": "Maximum (pmax)" }
+			],
+			"default": "pmedian",
+			"showIf": { "weatherProvider": ["smhi"] }
+		},
+		{
+			"key": "units",
+			"label": "Units",
+			"type": "select",
+			"options": [
+				{ "value": "metric", "label": "Metric" },
+				{ "value": "imperial", "label": "Imperial" }
+			],
+			"default": "metric"
+		},
+		{
+			"key": "tempUnits",
+			"label": "Temperature units",
+			"type": "select",
+			"options": [
+				{ "value": "metric", "label": "Metric (°C)" },
+				{ "value": "imperial", "label": "Imperial (°F)" }
+			],
+			"default": "metric"
+		},
+		{
+			"key": "windUnits",
+			"label": "Wind units",
+			"type": "select",
+			"options": [
+				{ "value": "metric", "label": "Metric (m/s)" },
+				{ "value": "imperial", "label": "Imperial (mph)" },
+				{ "value": "kmh", "label": "km/h" },
+				{ "value": "beaufort", "label": "Beaufort" },
+				{ "value": "knots", "label": "Knots" }
+			],
+			"default": "metric"
+		},
+		{
+			"key": "updateInterval",
+			"label": "Update interval (ms)",
+			"type": "number",
+			"default": 600000,
+			"min": 60000,
+			"step": 60000,
+			"help": "Default 600000 (10 minutes). Yr enforces a 10-minute minimum."
+		},
+		{
+			"key": "roundTemp",
+			"label": "Round temperature",
+			"type": "boolean",
+			"default": false
+		},
+		{
+			"key": "degreeLabel",
+			"label": "Show degree unit label",
+			"type": "boolean",
+			"default": false
+		},
+		{
+			"key": "decimalSymbol",
+			"label": "Decimal symbol",
+			"type": "select",
+			"options": [
+				{ "value": ".", "label": "Dot (.)" },
+				{ "value": ",", "label": "Comma (,)" }
+			],
+			"default": "."
+		},
+		{
+			"key": "appendLocationNameToHeader",
+			"label": "Append location to header",
+			"type": "boolean",
+			"default": true
+		},
+		{
+			"key": "showHumidity",
+			"label": "Show humidity",
+			"type": "select",
+			"options": [
+				{ "value": "none", "label": "Hidden" },
+				{ "value": "wind", "label": "Beside wind" },
+				{ "value": "temp", "label": "Beside temperature" },
+				{ "value": "feelslike", "label": "Beside feels-like" },
+				{ "value": "below", "label": "Below" }
+			],
+			"default": "none",
+			"showIf": { "type": ["current", "hourly"] },
+			"help": "Placement matches weather.js (default none). Legacy boolean true still maps to wind at runtime."
+		},
+		{
+			"key": "showFeelsLike",
+			"label": "Show feels-like",
+			"type": "boolean",
+			"default": true,
+			"showIf": { "type": ["current"] }
+		},
+		{
+			"key": "showSun",
+			"label": "Show sunrise/sunset",
+			"type": "boolean",
+			"default": true,
+			"showIf": { "type": ["current"] }
+		},
+		{
+			"key": "showWindDirection",
+			"label": "Show wind direction",
+			"type": "boolean",
+			"default": true,
+			"showIf": { "type": ["current"] }
+		},
+		{
+			"key": "showWindDirectionAsArrow",
+			"label": "Wind direction as arrow",
+			"type": "boolean",
+			"default": false,
+			"showIf": { "type": ["current"] }
+		},
+		{
+			"key": "onlyTemp",
+			"label": "Only temperature",
+			"type": "boolean",
+			"default": false,
+			"showIf": { "type": ["current"] }
+		},
+		{
+			"key": "showIndoorTemperature",
+			"label": "Show indoor temperature",
+			"type": "boolean",
+			"default": false,
+			"showIf": { "type": ["current"] }
+		},
+		{
+			"key": "showIndoorHumidity",
+			"label": "Show indoor humidity",
+			"type": "boolean",
+			"default": false,
+			"showIf": { "type": ["current"] }
+		},
+		{
+			"key": "showUVIndex",
+			"label": "Show UV index",
+			"type": "boolean",
+			"default": false,
+			"showIf": { "type": ["current", "forecast", "daily", "hourly"] }
+		},
+		{
+			"key": "showPrecipitationAmount",
+			"label": "Show precipitation amount",
+			"type": "boolean",
+			"default": false,
+			"showIf": { "type": ["current", "forecast", "daily", "hourly"] }
+		},
+		{
+			"key": "showPrecipitationProbability",
+			"label": "Show precipitation probability",
+			"type": "boolean",
+			"default": false,
+			"showIf": { "type": ["current", "forecast", "daily", "hourly"] }
+		},
+		{
+			"key": "maxNumberOfDays",
+			"label": "Max number of days",
+			"type": "number",
+			"default": 5,
+			"min": 1,
+			"step": 1,
+			"showIf": { "type": ["forecast", "daily"] }
+		},
+		{
+			"key": "ignoreToday",
+			"label": "Ignore today",
+			"type": "boolean",
+			"default": false,
+			"showIf": { "type": ["forecast", "daily"] }
+		},
+		{
+			"key": "absoluteDates",
+			"label": "Absolute dates",
+			"type": "boolean",
+			"default": false,
+			"showIf": { "type": ["forecast", "daily"] }
+		},
+		{
+			"key": "colored",
+			"label": "Colored rows",
+			"type": "boolean",
+			"default": false,
+			"showIf": { "type": ["forecast", "daily", "hourly"] }
+		},
+		{
+			"key": "tableClass",
+			"label": "Table class",
+			"type": "select",
+			"options": [
+				{ "value": "xsmall", "label": "xsmall" },
+				{ "value": "small", "label": "small" },
+				{ "value": "medium", "label": "medium" },
+				{ "value": "large", "label": "large" }
+			],
+			"default": "small",
+			"showIf": { "type": ["forecast", "daily", "hourly"] }
+		},
+		{
+			"key": "fade",
+			"label": "Fade list",
+			"type": "boolean",
+			"default": true,
+			"showIf": { "type": ["forecast", "daily", "hourly"] }
+		},
+		{
+			"key": "fadePoint",
+			"label": "Fade start (0–1)",
+			"type": "number",
+			"default": 0.25,
+			"min": 0,
+			"max": 1,
+			"step": 0.05,
+			"showIf": { "type": ["forecast", "daily", "hourly"] }
+		},
+		{
+			"key": "maxEntries",
+			"label": "Max hourly entries",
+			"type": "number",
+			"default": 5,
+			"min": 1,
+			"step": 1,
+			"showIf": { "type": ["hourly"] }
+		},
+		{
+			"key": "hourlyForecastIncrements",
+			"label": "Hourly increment",
+			"type": "number",
+			"default": 1,
+			"min": 1,
+			"step": 1,
+			"showIf": { "type": ["hourly"] }
+		},
+		{
+			"key": "hideZeroes",
+			"label": "Hide zero precipitation",
+			"type": "boolean",
+			"default": false,
+			"showIf": { "type": ["hourly"] }
 		}
 	]
 }

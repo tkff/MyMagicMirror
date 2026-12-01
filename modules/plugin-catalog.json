@@ -1257,29 +1257,58 @@
 					"key": "type",
 					"label": "Type",
 					"type": "select",
-					"options": ["current", "forecast", "daily", "hourly"],
+					"options": ["current", "hourly"],
 					"default": "current"
 				},
 				{
 					"key": "showHumidity",
 					"label": "Show humidity",
+					"type": "select",
+					"options": ["none", "wind", "temp", "feelslike", "below"],
+					"default": "none"
+				},
+				{
+					"key": "showFeelsLike",
+					"label": "Show feels-like",
 					"type": "boolean",
-					"default": false
+					"default": true
+				},
+				{
+					"key": "showSun",
+					"label": "Show sunrise/sunset",
+					"type": "boolean",
+					"default": true
+				},
+				{
+					"key": "showWindDirection",
+					"label": "Show wind direction",
+					"type": "boolean",
+					"default": true
+				},
+				{
+					"key": "units",
+					"label": "Units",
+					"type": "select",
+					"options": ["metric", "imperial"],
+					"default": "metric"
 				},
 				{
 					"key": "lat",
-					"label": "Lat",
-					"type": "number"
+					"label": "Latitude",
+					"type": "number",
+					"default": 0
 				},
 				{
 					"key": "lon",
-					"label": "Lon",
-					"type": "number"
+					"label": "Longitude",
+					"type": "number",
+					"default": 0
 				},
 				{
 					"key": "apiKey",
 					"label": "API key",
-					"type": "password"
+					"type": "password",
+					"default": ""
 				}
 			]
 		},
@@ -1302,8 +1331,57 @@
 					"key": "type",
 					"label": "Type",
 					"type": "select",
-					"options": ["current", "forecast", "daily", "hourly"],
+					"options": ["forecast", "daily", "hourly"],
 					"default": "forecast"
+				},
+				{
+					"key": "maxNumberOfDays",
+					"label": "Max number of days",
+					"type": "number",
+					"default": 5
+				},
+				{
+					"key": "ignoreToday",
+					"label": "Ignore today",
+					"type": "boolean",
+					"default": false
+				},
+				{
+					"key": "showPrecipitationAmount",
+					"label": "Show precipitation amount",
+					"type": "boolean",
+					"default": false
+				},
+				{
+					"key": "showPrecipitationProbability",
+					"label": "Show precipitation probability",
+					"type": "boolean",
+					"default": false
+				},
+				{
+					"key": "units",
+					"label": "Units",
+					"type": "select",
+					"options": ["metric", "imperial"],
+					"default": "metric"
+				},
+				{
+					"key": "lat",
+					"label": "Latitude",
+					"type": "number",
+					"default": 0
+				},
+				{
+					"key": "lon",
+					"label": "Longitude",
+					"type": "number",
+					"default": 0
+				},
+				{
+					"key": "apiKey",
+					"label": "API key",
+					"type": "password",
+					"default": ""
 				}
 			]
 		},
