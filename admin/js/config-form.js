@@ -106,21 +106,32 @@
 	}
 
 	/**
-	 * Mark the selected thumbnail in an imageSource picker.
-	 * @param {HTMLElement} grid
-	 * @param {string} source
+	 * Absolute URL for a same-origin or absolute image path.
+	 * @param {string} url
+	 * @returns {string}
 	 */
-	function syncImageSourceSelection (grid, source) {
-		const selected = String(source ?? "");
-		for (const btn of grid.querySelectorAll(".cfg-image-pick")) {
-			const on = btn.dataset.source === selected;
-			btn.classList.toggle("is-selected", on);
-			btn.setAttribute("aria-pressed", on ? "true" : "false");
-		}
+	function absoluteMediaUrl (url) {
+		const value = String(url || "");
+		if (!value) return "";
+		if ((/^https?:\/\//i).test(value)) return value;
+		if (value.startsWith("/")) return `${window.location.origin}${value}`;
+		return value;
 	}
 
 	/**
-	 * Build an image-source picker (thumbnails + custom path/URL + optional upload).
+	 * Filename for downloading a picker item.
+	 * @param {object} item
+	 * @returns {string}
+	 */
+	function downloadNameForItem (item) {
+		const label = String(item?.label || item?.source || "background").trim();
+		const base = label.split(/[\\/]/).pop() || "background";
+		if ((/\.(?:a?png|avif|gif|jpe?g|jfif|webp|bmp|svg)$/i).test(base)) return base;
+		return `${base.replaceAll(/[^\w.-]+/g, "_") || "background"}.jpg`;
+	}
+
+	/**
+	 * Build an image-source picker (thumbnails + drag/drop upload/download + optional custom path).
 	 * @param {object} field
 	 * @param {unknown} current
 	 * @param {string} id
@@ -157,38 +168,125 @@
 
 		const customRow = document.createElement("div");
 		customRow.className = "cfg-image-custom";
+		customRow.hidden = true;
 		const customLabel = document.createElement("label");
 		customLabel.setAttribute("for", id);
-		customLabel.textContent = "Or custom path / URL";
+		customLabel.textContent = "Custom path / URL";
 		const input = document.createElement("input");
 		input.type = "text";
 		input.id = id;
 		input.className = "cfg-image-source-input";
 		input.value = current ?? field.default ?? "";
 		if (field.placeholder) input.placeholder = field.placeholder;
-		input.addEventListener("input", () => syncImageSourceSelection(grid, input.value));
 		customRow.appendChild(customLabel);
 		customRow.appendChild(input);
 		picker.appendChild(customRow);
 
-		const uploadRow = document.createElement("div");
-		uploadRow.className = "cfg-image-upload";
+		const dropzone = document.createElement("div");
+		dropzone.className = "cfg-image-dropzone";
+		dropzone.tabIndex = 0;
+		dropzone.setAttribute("role", "button");
+		dropzone.setAttribute(
+			"aria-label",
+			"Drop an image to upload, or press Enter to choose a file"
+		);
+		dropzone.innerHTML = "<span class=\"cfg-image-dropzone-label\">Drop an image here to upload, or click to choose a file</span>";
+
 		const fileInput = document.createElement("input");
 		fileInput.type = "file";
 		fileInput.accept = "image/*";
 		fileInput.className = "cfg-image-file";
-		const uploadBtn = document.createElement("button");
-		uploadBtn.type = "button";
-		uploadBtn.className = "cfg-image-upload-btn";
-		uploadBtn.textContent = "Upload image";
-		uploadRow.appendChild(fileInput);
-		uploadRow.appendChild(uploadBtn);
-		picker.appendChild(uploadRow);
+		fileInput.hidden = true;
+
+		const actions = document.createElement("div");
+		actions.className = "cfg-image-actions";
+		const downloadBtn = document.createElement("button");
+		downloadBtn.type = "button";
+		downloadBtn.className = "cfg-image-download-btn";
+		downloadBtn.textContent = "Download selected";
+		downloadBtn.disabled = true;
+		actions.appendChild(downloadBtn);
+
+		picker.appendChild(dropzone);
+		picker.appendChild(fileInput);
+		picker.appendChild(actions);
+
+		/** @type {object[]} */
+		let catalog = [];
+		let customMode = false;
+
+		/**
+		 * @param {string} source
+		 * @returns {object|null}
+		 */
+		function findCatalogItem (source) {
+			const selected = String(source ?? "");
+			return catalog.find((item) => item.source === selected) || null;
+		}
+
+		/**
+		 * @param {string} source
+		 * @returns {string}
+		 */
+		function downloadUrlForSource (source) {
+			const item = findCatalogItem(source);
+			if (item?.thumbUrl) return absoluteMediaUrl(item.thumbUrl);
+			const value = String(source || "");
+			if (value.startsWith("/media/") || value.startsWith("/modules/")) {
+				return absoluteMediaUrl(value);
+			}
+			if ((/^https?:\/\//i).test(value)) return value;
+			return "";
+		}
+
+		/**
+		 * Sync selection chrome and custom-path visibility.
+		 * @param {string} source
+		 * @param {{forceCustom?: boolean}} [opts]
+		 */
+		function syncSelection (source, opts = {}) {
+			const selected = String(source ?? "");
+			const matched = findCatalogItem(selected);
+			if (opts.forceCustom) {
+				customMode = true;
+			} else if (matched) {
+				customMode = false;
+			} else if (selected) {
+				customMode = true;
+			}
+
+			customRow.hidden = !customMode;
+			for (const btn of grid.querySelectorAll(".cfg-image-pick")) {
+				const isCustomBtn = btn.dataset.custom === "1";
+				const on = isCustomBtn ? customMode : (!customMode && btn.dataset.source === selected);
+				btn.classList.toggle("is-selected", on);
+				btn.setAttribute("aria-pressed", on ? "true" : "false");
+			}
+
+			const downloadUrl = downloadUrlForSource(selected);
+			downloadBtn.disabled = !downloadUrl;
+			downloadBtn.dataset.href = downloadUrl || "";
+			downloadBtn.dataset.name = matched
+				? downloadNameForItem(matched)
+				: downloadNameForItem({ label: selected.split(/[\\/]/).pop(), source: selected });
+		}
+
+		/**
+		 * @param {string} source
+		 * @param {{forceCustom?: boolean}} [opts]
+		 */
+		function setSource (source, opts = {}) {
+			input.value = source;
+			syncSelection(source, opts);
+			input.dispatchEvent(new Event("input", { bubbles: true }));
+			input.dispatchEvent(new Event("change", { bubbles: true }));
+		}
 
 		/**
 		 * @param {object[]} items
 		 */
 		function fillGrid (items) {
+			catalog = items;
 			grid.replaceChildren();
 			for (const item of items) {
 				const btn = document.createElement("button");
@@ -202,17 +300,39 @@
 					btn.classList.add("is-folder");
 					btn.innerHTML = `<span class="cfg-image-folder-label">${esc(item.label || "Folder")}</span>`;
 				} else {
-					btn.innerHTML = `<img src="${esc(item.thumbUrl)}" alt="" loading="lazy" /><span class="cfg-image-pick-label">${esc(item.label || "")}</span>`;
+					btn.innerHTML = `<img src="${esc(item.thumbUrl)}" alt="" loading="lazy" draggable="false" /><span class="cfg-image-pick-label">${esc(item.label || "")}</span>`;
+					btn.draggable = true;
+					btn.addEventListener("dragstart", (ev) => {
+						const abs = absoluteMediaUrl(item.thumbUrl);
+						const name = downloadNameForItem(item);
+						ev.dataTransfer.setData("text/uri-list", abs);
+						ev.dataTransfer.setData("text/plain", abs);
+						ev.dataTransfer.setData("DownloadURL", `application/octet-stream:${name}:${abs}`);
+						ev.dataTransfer.effectAllowed = "copy";
+					});
 				}
-				btn.addEventListener("click", () => {
-					input.value = item.source;
-					syncImageSourceSelection(grid, item.source);
-					input.dispatchEvent(new Event("input", { bubbles: true }));
-					input.dispatchEvent(new Event("change", { bubbles: true }));
-				});
+				btn.addEventListener("click", () => setSource(item.source));
 				grid.appendChild(btn);
 			}
-			syncImageSourceSelection(grid, input.value);
+
+			const customBtn = document.createElement("button");
+			customBtn.type = "button";
+			customBtn.className = "cfg-image-pick is-folder cfg-image-pick-custom";
+			customBtn.dataset.custom = "1";
+			customBtn.title = "Enter a custom path or URL";
+			customBtn.setAttribute("aria-label", "Custom path or URL");
+			customBtn.setAttribute("aria-pressed", "false");
+			customBtn.innerHTML = "<span class=\"cfg-image-folder-label\">Custom path / URL</span>";
+			customBtn.addEventListener("click", () => {
+				customMode = true;
+				customRow.hidden = false;
+				syncSelection(input.value, { forceCustom: true });
+				input.focus();
+				input.select();
+			});
+			grid.appendChild(customBtn);
+
+			syncSelection(input.value);
 		}
 
 		/**
@@ -227,49 +347,118 @@
 				const items = Array.isArray(data.items) ? data.items : [];
 				fillGrid(items);
 				status.textContent = items.length
-					? "Click a picture to select it. Upload adds to the media library."
-					: "No pictures found yet — upload one below.";
+					? "Click a picture, drag one out to download, or drop a file to upload."
+					: "No pictures found yet — drop or choose a file to upload.";
 			} catch (err) {
 				status.textContent = `Could not load pictures: ${err.message}`;
 			}
 		}
 
-		uploadBtn.addEventListener("click", () => {
-			const file = fileInput.files?.[0];
-			if (!file) {
-				status.textContent = "Choose an image file first.";
+		/**
+		 * @param {File} file
+		 */
+		async function uploadFile (file) {
+			if (!file || !String(file.type || "").startsWith("image/")) {
+				status.textContent = "Drop or choose an image file.";
 				return;
 			}
-			const reader = new FileReader();
-			reader.onload = async () => {
-				try {
-					uploadBtn.disabled = true;
-					status.textContent = "Uploading…";
-					const res = await fetch("/api/media", {
-						method: "POST",
-						headers: { "Content-Type": "application/json" },
-						body: JSON.stringify({
-							filename: file.name,
-							dataBase64: reader.result,
-							mime: file.type
-						})
-					});
-					const saved = await res.json().catch(() => ({}));
-					if (!res.ok) throw new Error(saved.error || res.statusText);
-					input.value = saved.url;
-					fileInput.value = "";
-					await loadOptions();
-					syncImageSourceSelection(grid, input.value);
-					input.dispatchEvent(new Event("input", { bubbles: true }));
-					input.dispatchEvent(new Event("change", { bubbles: true }));
-					status.textContent = `Selected upload: ${saved.id}`;
-				} catch (err) {
-					status.textContent = err.message;
-				} finally {
-					uploadBtn.disabled = false;
-				}
-			};
-			reader.readAsDataURL(file);
+			status.textContent = `Uploading ${file.name}…`;
+			dropzone.classList.add("is-busy");
+			downloadBtn.disabled = true;
+			try {
+				const dataUrl = await new Promise((resolve, reject) => {
+					const reader = new FileReader();
+					reader.onload = () => resolve(reader.result);
+					reader.onerror = () => reject(new Error("Could not read file"));
+					reader.readAsDataURL(file);
+				});
+				const res = await fetch("/api/media", {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({
+						filename: file.name,
+						dataBase64: dataUrl,
+						mime: file.type
+					})
+				});
+				const saved = await res.json().catch(() => ({}));
+				if (!res.ok) throw new Error(saved.error || res.statusText);
+				fileInput.value = "";
+				await loadOptions();
+				setSource(saved.url);
+				status.textContent = `Selected upload: ${saved.id}`;
+			} catch (err) {
+				status.textContent = err.message;
+				syncSelection(input.value);
+			} finally {
+				dropzone.classList.remove("is-busy");
+			}
+		}
+
+		input.addEventListener("input", () => syncSelection(input.value, { forceCustom: true }));
+
+		dropzone.addEventListener("click", () => fileInput.click());
+		dropzone.addEventListener("keydown", (ev) => {
+			if (ev.key === "Enter" || ev.key === " ") {
+				ev.preventDefault();
+				fileInput.click();
+			}
+		});
+		fileInput.addEventListener("change", () => {
+			const file = fileInput.files?.[0];
+			if (file) uploadFile(file);
+		});
+
+		for (const type of ["dragenter", "dragover"]) {
+			dropzone.addEventListener(type, (ev) => {
+				ev.preventDefault();
+				ev.stopPropagation();
+				dropzone.classList.add("is-dragover");
+				if (ev.dataTransfer) ev.dataTransfer.dropEffect = "copy";
+			});
+		}
+		for (const type of ["dragleave", "dragend"]) {
+			dropzone.addEventListener(type, (ev) => {
+				ev.preventDefault();
+				dropzone.classList.remove("is-dragover");
+			});
+		}
+		dropzone.addEventListener("drop", (ev) => {
+			ev.preventDefault();
+			ev.stopPropagation();
+			dropzone.classList.remove("is-dragover");
+			const file = ev.dataTransfer?.files?.[0];
+			if (file) uploadFile(file);
+		});
+
+		// Also accept drops on the whole picker (grid + status).
+		picker.addEventListener("dragover", (ev) => {
+			if (![...ev.dataTransfer.types].includes("Files")) return;
+			ev.preventDefault();
+			dropzone.classList.add("is-dragover");
+		});
+		picker.addEventListener("dragleave", (ev) => {
+			if (!picker.contains(ev.relatedTarget)) dropzone.classList.remove("is-dragover");
+		});
+		picker.addEventListener("drop", (ev) => {
+			if (![...ev.dataTransfer.types].includes("Files")) return;
+			ev.preventDefault();
+			dropzone.classList.remove("is-dragover");
+			const file = ev.dataTransfer?.files?.[0];
+			if (file) uploadFile(file);
+		});
+
+		downloadBtn.addEventListener("click", () => {
+			const href = downloadBtn.dataset.href;
+			if (!href) return;
+			const a = document.createElement("a");
+			a.href = href;
+			a.download = downloadBtn.dataset.name || "background.jpg";
+			a.rel = "noopener";
+			a.target = "_blank";
+			document.body.appendChild(a);
+			a.click();
+			a.remove();
 		});
 
 		wrap.appendChild(picker);

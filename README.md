@@ -81,7 +81,7 @@ Templates live in `data/templates/`. The live layout file is `data/layouts/activ
 
 All plugins live under `modules/<Name>/` and are listed in `modules/plugin-catalog.json` (admin also discovers any other loadable folder under `modules/`). See `modules/README.md`.
 
-Background pictures are a **screen setting** (Admin → Layout → Screen settings → Background), not a placeable module. Pick a picture and set opacity there; runtime uses `modules/Wallpaper/` with `source: "local:Wallpapers"` by default.
+Background pictures are a **screen setting** (Admin → Layout → Screen settings → Background), not a placeable module. Pick or drop a picture and set opacity there; runtime uses `modules/Wallpaper/` with `source: "local:Wallpapers"` by default.
 
 Categories include tools, calendars (ICS and calendar views), weather, photos, finance, charts/data, smart home, todo, transport/maps, and audio/video.
 

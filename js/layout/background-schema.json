@@ -13,7 +13,7 @@
 		"default": "local:Wallpapers",
 		"optionsUrl": "/api/layout/background-images",
 		"placeholder": "local:Wallpapers or https://…",
-		"help": "Pick a built-in wallpaper, an uploaded image, the Wallpapers folder slideshow, or enter a custom local:/http(s) source.",
+		"help": "Pick a picture, drop a file to upload, or choose Custom path / URL. Drag a thumbnail out (or use Download selected) to save a copy.",
 		"showIf": { "enabled": true }
 	},
 	{

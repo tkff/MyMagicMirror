@@ -25,6 +25,8 @@ describe("layout background", () => {
 		expect(opacity?.max).toBe(1);
 		expect(source?.type).toBe("imageSource");
 		expect(source?.optionsUrl).toBe("/api/layout/background-images");
+		expect(String(source?.help || "")).toMatch(/drop/i);
+		expect(String(source?.help || "")).toMatch(/Custom path/i);
 	});
 
 	it("normalizes missing background to disabled defaults", () => {

@@ -15,7 +15,7 @@ Third-party clones (`internet-monitor`, `Hsl-stops`, `calendar_monthly`, …) st
 
 ## Background pictures (layout / screen setting)
 
-Background is a **screen setting**, not a placeable catalog module. Configure it in Admin → **Layout** → **Screen settings** → **Background** (picture picker + opacity slider).
+Background is a **screen setting**, not a placeable catalog module. Configure it in Admin → **Layout** → **Screen settings** → **Background** (picture picker with drag-and-drop upload/download + opacity slider).
 
 Runtime still uses `modules/Wallpaper/` under the hood. Each screen stores a `background` object:
 
