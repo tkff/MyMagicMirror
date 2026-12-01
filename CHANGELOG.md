@@ -18,7 +18,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+<<<<<<< HEAD
 - [admin] Background picture picker supports drag-and-drop upload and download; the custom path/URL field stays hidden until Custom path is selected
+=======
+- [admin] Screen/block schedule day pickers show locale weekday names (Mon–Sun) instead of numeric 0–6; saved `rules[].days` stay numeric for compatibility
+- [layout] Schedule evaluation normalizes weekday tokens (numbers or English names) to 0–6
+>>>>>>> 0abfb9db (Show weekday names in schedule day pickers)
 - [layout] Screen Background opacity uses a 0–1 range slider; picture source is a browse/pick gallery (built-in Wallpapers, media uploads, or custom path/URL)
 - [Wallpaper] `local:` sources may point at a single image file; `/media/…` URLs from the admin media library are supported as wallpaper sources
 - [admin] Support schema `range`/`slider` fields as range inputs with a live value readout; QR `backgroundOpacity` uses a 0–1 slider (default `1`)

@@ -283,6 +283,139 @@ function initThemePicker () {
 	});
 }
 
+/** Weekday indices in Mon→Sun display order (0=Sun … 6=Sat). */
+const WEEKDAY_MON_TO_SUN = [1, 2, 3, 4, 5, 6, 0];
+
+/**
+ * Locale-friendly short weekday label for a 0–6 index.
+ * @param {number} dayIndex
+ * @returns {string}
+ */
+function shortWeekdayLabel (dayIndex) {
+	// 2024-01-07 was a Sunday (UTC); offset by dayIndex stays on the same weekday.
+	const date = new Date(Date.UTC(2024, 0, 7 + dayIndex));
+	return new Intl.DateTimeFormat(undefined, { weekday: "short", timeZone: "UTC" }).format(date);
+}
+
+/**
+ * Map a saved day token (number or English name) to 0–6.
+ * @param {unknown} value
+ * @returns {number|null}
+ */
+function weekdayToIndex (value) {
+	if (typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 6) return value;
+	if (typeof value === "string") {
+		const trimmed = value.trim();
+		if ((/^[0-6]$/).test(trimmed)) return Number(trimmed);
+		const map = {
+			sun: 0,
+			sunday: 0,
+			mon: 1,
+			monday: 1,
+			tue: 2,
+			tues: 2,
+			tuesday: 2,
+			wed: 3,
+			wednesday: 3,
+			thu: 4,
+			thur: 4,
+			thurs: 4,
+			thursday: 4,
+			fri: 5,
+			friday: 5,
+			sat: 6,
+			saturday: 6
+		};
+		const key = trimmed.toLowerCase();
+		if (Object.hasOwn(map, key)) return map[key];
+	}
+	return null;
+}
+
+/**
+ * Build Mon–Sun day checkboxes once per container.
+ * @param {HTMLElement|null} container
+ */
+function mountDayPicker (container) {
+	if (!container || container.dataset.ready === "1") return;
+	container.replaceChildren();
+	for (const day of WEEKDAY_MON_TO_SUN) {
+		const inputId = `${container.id || "sched-days"}-${day}`;
+		const label = document.createElement("label");
+		label.className = "day-chip";
+		label.htmlFor = inputId;
+
+		const input = document.createElement("input");
+		input.type = "checkbox";
+		input.id = inputId;
+		input.dataset.day = String(day);
+		input.value = String(day);
+
+		const text = document.createElement("span");
+		text.textContent = shortWeekdayLabel(day);
+
+		label.append(input, text);
+		container.appendChild(label);
+	}
+	container.dataset.ready = "1";
+}
+
+/**
+ * Read selected weekdays from a day-picker (or legacy text input).
+ * Saved values remain numeric 0–6.
+ * @param {HTMLElement} daysEl
+ * @returns {number[]}
+ */
+function readScheduleDays (daysEl) {
+	const boxes = daysEl?.querySelectorAll?.("input[data-day]");
+	if (boxes && boxes.length) {
+		return [...boxes]
+			.filter((input) => input.checked)
+			.map((input) => Number(input.dataset.day))
+			.filter((n) => Number.isInteger(n) && n >= 0 && n <= 6)
+			.sort((a, b) => a - b);
+	}
+
+	// Legacy comma-separated numbers / names (compat if markup not upgraded).
+	return String(daysEl?.value || "")
+		.split(",")
+		.map((part) => weekdayToIndex(part))
+		.filter((n) => n !== null)
+		.filter((n, i, arr) => arr.indexOf(n) === i)
+		.sort((a, b) => a - b);
+}
+
+/**
+ * Apply saved days (numbers or names) onto a day-picker.
+ * @param {HTMLElement} daysEl
+ * @param {unknown} days
+ */
+function writeScheduleDays (daysEl, days) {
+	mountDayPicker(daysEl);
+	const boxes = daysEl?.querySelectorAll?.("input[data-day]");
+	if (boxes && boxes.length) {
+		const selected = new Set();
+		if (Array.isArray(days)) {
+			for (const raw of days) {
+				const day = weekdayToIndex(raw);
+				if (day !== null) selected.add(day);
+			}
+		}
+		for (const input of boxes) {
+			input.checked = selected.has(Number(input.dataset.day));
+		}
+		return;
+	}
+	if ("value" in daysEl) {
+		daysEl.value = Array.isArray(days)
+			? days
+				.map((d) => weekdayToIndex(d))
+				.filter((n) => n !== null)
+				.join(",")
+			: "";
+	}
+}
+
 /**
  *
  * @param enabledEl
@@ -293,10 +426,7 @@ function initThemePicker () {
  */
 function scheduleFromFields (enabledEl, daysEl, startEl, endEl, tzEl) {
 	if (!enabledEl.checked) return null;
-	const days = String(daysEl.value || "")
-		.split(",")
-		.map((d) => Number(d.trim()))
-		.filter((n) => Number.isInteger(n) && n >= 0 && n <= 6);
+	const days = readScheduleDays(daysEl);
 	return {
 		enabled: true,
 		timezone: tzEl ? tzEl.value || null : null,
@@ -322,7 +452,7 @@ function scheduleFromFields (enabledEl, daysEl, startEl, endEl, tzEl) {
 function fillScheduleFields (schedule, enabledEl, daysEl, startEl, endEl, tzEl) {
 	const rule = schedule?.rules?.[0];
 	enabledEl.checked = !!(schedule && schedule.enabled);
-	daysEl.value = rule?.days ? rule.days.join(",") : "";
+	writeScheduleDays(daysEl, rule?.days || []);
 	startEl.value = rule?.start || "08:00";
 	endEl.value = rule?.end || "18:00";
 	if (tzEl) tzEl.value = schedule?.timezone || "";
@@ -1035,6 +1165,8 @@ function initPanelNav () {
 
 initThemePicker();
 initPanelNav();
+mountDayPicker(el.screenSchedDays);
+mountDayPicker(el.blockSchedDays);
 loadAll()
 	.then(() => renderMedia())
 	.catch((err) => setStatus(err.message, "err"));

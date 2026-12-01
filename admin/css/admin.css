@@ -469,7 +469,8 @@ button.danger {
   margin-bottom: 0.65rem;
 }
 
-.field label {
+.field label,
+.field-label {
   font-size: 0.76rem;
   color: var(--muted);
 }
@@ -481,6 +482,50 @@ button.danger {
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 0.45rem 0.6rem;
+}
+
+.day-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.day-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  min-width: 2.6rem;
+  padding: 0.35rem 0.45rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--slot);
+  color: var(--text);
+  font-size: 0.78rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+.day-chip input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+}
+
+.day-chip:has(input:checked) {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 18%, var(--slot));
+  color: var(--text);
+}
+
+.day-chip:has(input:focus-visible) {
+  outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  outline-offset: 2px;
 }
 
 .field textarea {
