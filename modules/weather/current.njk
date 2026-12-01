@@ -22,7 +22,7 @@
           </sup>
         {% endif %}
       </span>
-      {% if config.showHumidity === "wind" %}
+      {% if config.showHumidity === "wind" or config.showHumidity === true %}
         {{ humidity() }}
       {% endif %}
       {% if config.showSun %}

@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- [weather] Admin `schema.json` / catalog selects for `weatherProvider` (all built-in providers) and `type` (`current` / `forecast` / `daily` / `hourly`), plus a Show humidity checkbox (`showHumidity`)
 - [rain-map] Admin `schema.json` exposes Zoom level (`defaultZoomLevel`, 1–7) plus common map options; map positions no longer expose a separate zoom
 - [internet-monitor] Admin `schema.json` for Tomi options (`maxTime`, `updateInterval`, `verbose`, `displayStrength`, `displaySpeed`, `strengthIconSize`, `maxGaugeScale`, optional `wifiSymbol`)
 - [layout] Screen-level `background` settings (enable, source, opacity, fit, filter, slideshow) in Admin → Layout → Screen settings
@@ -27,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- [weather] Treat boolean `showHumidity` as a supported admin checkbox (true → show beside wind, false → hide) instead of a deprecation warning
 - [rain-map] Deduplicate admin zoom to one `defaultZoomLevel` control (1–7); ignore per-position zoom and clamp runtime values
 - [admin] Layout slot modules can be reordered with ↑/↓ or by dragging onto another block; `order` persists and is applied on the mirror
 - [admin] Screen/block schedule day pickers show locale weekday names (Mon–Sun) instead of numeric 0–6; saved `rules[].days` stay numeric for compatibility

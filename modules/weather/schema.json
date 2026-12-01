@@ -1,0 +1,55 @@
+{
+	"fields": [
+		{
+			"key": "weatherProvider",
+			"label": "Provider",
+			"type": "select",
+			"options": [
+				{ "value": "openmeteo", "label": "Open-Meteo" },
+				{ "value": "openweathermap", "label": "OpenWeatherMap" },
+				{ "value": "weathergov", "label": "Weather.gov" },
+				{ "value": "weatherbit", "label": "Weatherbit" },
+				{ "value": "weatherflow", "label": "WeatherFlow" },
+				{ "value": "pirateweather", "label": "Pirate Weather" },
+				{ "value": "smhi", "label": "SMHI" },
+				{ "value": "yr", "label": "Yr" },
+				{ "value": "envcanada", "label": "Environment Canada" },
+				{ "value": "ukmetoffice", "label": "UK Met Office" },
+				{ "value": "ukmetofficedatahub", "label": "UK Met Office (DataHub)" }
+			]
+		},
+		{
+			"key": "type",
+			"label": "Type",
+			"type": "select",
+			"options": [
+				{ "value": "current", "label": "Current" },
+				{ "value": "forecast", "label": "Forecast" },
+				{ "value": "daily", "label": "Daily" },
+				{ "value": "hourly", "label": "Hourly" }
+			]
+		},
+		{
+			"key": "showHumidity",
+			"label": "Show humidity",
+			"type": "boolean",
+			"default": false,
+			"help": "When enabled, shows humidity next to wind on current weather (and in hourly when type is hourly)."
+		},
+		{
+			"key": "lat",
+			"label": "Lat",
+			"type": "number"
+		},
+		{
+			"key": "lon",
+			"label": "Lon",
+			"type": "number"
+		},
+		{
+			"key": "apiKey",
+			"label": "API key",
+			"type": "password"
+		}
+	]
+}

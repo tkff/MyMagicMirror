@@ -1249,14 +1249,22 @@
 				{
 					"key": "weatherProvider",
 					"label": "Provider",
-					"type": "string",
+					"type": "select",
+					"options": ["openmeteo", "openweathermap", "weathergov", "weatherbit", "weatherflow", "pirateweather", "smhi", "yr", "envcanada", "ukmetoffice", "ukmetofficedatahub"],
 					"default": "openmeteo"
 				},
 				{
 					"key": "type",
 					"label": "Type",
-					"type": "string",
+					"type": "select",
+					"options": ["current", "forecast", "daily", "hourly"],
 					"default": "current"
+				},
+				{
+					"key": "showHumidity",
+					"label": "Show humidity",
+					"type": "boolean",
+					"default": false
 				},
 				{
 					"key": "lat",
@@ -1286,13 +1294,15 @@
 				{
 					"key": "weatherProvider",
 					"label": "Provider",
-					"type": "string",
+					"type": "select",
+					"options": ["openmeteo", "openweathermap", "weathergov", "weatherbit", "weatherflow", "pirateweather", "smhi", "yr", "envcanada", "ukmetoffice", "ukmetofficedatahub"],
 					"default": "openmeteo"
 				},
 				{
 					"key": "type",
 					"label": "Type",
-					"type": "string",
+					"type": "select",
+					"options": ["current", "forecast", "daily", "hourly"],
 					"default": "forecast"
 				}
 			]

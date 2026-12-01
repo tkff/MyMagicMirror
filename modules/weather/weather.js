@@ -14,7 +14,7 @@ Module.register("weather", {
 		updateInterval: 10 * 60 * 1000, // every 10 minutes
 		animationSpeed: 1000,
 		showFeelsLike: true,
-		showHumidity: "none", // possible options for "current" weather are "none", "wind", "temp", "feelslike" or "below", for "hourly" weather "none" or "true"
+		showHumidity: "none", // boolean (admin checkbox) or "none"/"wind"/"temp"/"feelslike"/"below"; hourly also accepts "true"
 		hideZeroes: false, // hide zeroes (and empty columns) in hourly, currently only for precipitation
 		showIndoorHumidity: false,
 		showIndoorTemperature: false,
@@ -81,8 +81,8 @@ Module.register("weather", {
 			Log.warn("Your are using the deprecated config values 'useBeaufort'. Please switch to windUnits!");
 			this.windUnits = "beaufort";
 		}
+		// Admin checkbox (boolean) and legacy boolean configs map to placement tokens.
 		if (typeof this.config.showHumidity === "boolean") {
-			Log.warn("[weather] Deprecation warning: Please consider updating showHumidity to the new style (config string).");
 			this.config.showHumidity = this.config.showHumidity ? "wind" : "none";
 		}
 
