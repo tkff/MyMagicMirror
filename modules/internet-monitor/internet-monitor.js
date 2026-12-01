@@ -411,16 +411,10 @@
 	},
 
 	/**
-	 * Get required scripts with modern loading and optional Chart.js
+	 * Get required scripts. Chart.js is resolved via MagicMirror vendor map.
 	 */
 	getScripts () {
-		// Chart.js is optional - module will work without it
-		try {
-			return ["chart.js"];
-		} catch (error) {
-			Log.warn("Internet Monitor: Chart.js not available, continuing without charts");
-			return [];
-		}
+		return ["chart.js"];
 	},
 
 	/**

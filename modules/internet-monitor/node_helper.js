@@ -172,7 +172,7 @@ class InternetMonitorHelper extends NodeHelper {
 		}
 
 		if (this.state.isRunning && !this.state.isUpdating) {
-			this.performSpeedTest();
+			void this.performSpeedTest();
 		}
 	}
 
@@ -199,15 +199,12 @@ class InternetMonitorHelper extends NodeHelper {
 		this.state.selectedServer = null; // Reset selected server
 		this.state.servers = null; // Reset servers cache
 		this.checkSpeedtestAvailability();
-		
-		// Pre-fetch server if needed (non-blocking)
+
 		if (this.state.speedtestAvailable) {
-			this.fetchAndSelectServer().catch((error) => {
-				Log.warn("Internet Monitor: Failed to pre-fetch server, will fetch during test", error.message);
-			});
+			await this.performSpeedTest();
+		} else {
+			this.handleMissingSpeedtest();
 		}
-		
-		this.performSpeedTest();
 	}
 
 	/**
@@ -614,7 +611,7 @@ class InternetMonitorHelper extends NodeHelper {
 			Log.info(`Internet Monitor: Retrying in ${backoffDelay}ms (attempt ${this.state.retryCount + 1}/${this.config.retryAttempts})`);
 
 			setTimeout(() => {
-				this.performSpeedTest();
+				void this.performSpeedTest();
 			}, backoffDelay);
 		} else {
 			Log.error("Internet Monitor: Max retry attempts reached");
@@ -685,7 +682,7 @@ class InternetMonitorHelper extends NodeHelper {
 
 		this.state.interval = setTimeout(() => {
 			if (this.state.isRunning) {
-				this.performSpeedTest();
+				void this.performSpeedTest();
 			}
 		}, interval);
 	}
