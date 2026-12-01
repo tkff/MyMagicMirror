@@ -40,11 +40,11 @@ class InternetMonitorHelper extends NodeHelper {
 			servers: null
 		};
 
-		// Create speedtest instance
+		// Create speedtest instance (upload is off by default in universal-speedtest)
 		this.speedtestInstance = null;
 		if (UniversalSpeedTest) {
 			try {
-				this.speedtestInstance = new UniversalSpeedTest();
+				this.speedtestInstance = this.createSpeedtestInstance();
 			} catch (error) {
 				Log.error("Internet Monitor: Failed to create speedtest instance", error);
 			}
@@ -76,6 +76,27 @@ class InternetMonitorHelper extends NodeHelper {
 	start () {
 		Log.info("Internet Monitor: Modern helper started");
 		this.resetState();
+	}
+
+	/**
+	 * Build a UniversalSpeedTest instance with download + upload enabled.
+	 * Library default is measureUpload: false, which left the Upload gauge at 0.
+	 * @param {object} [config] Optional module config for testType filtering
+	 * @returns {InstanceType<typeof UniversalSpeedTest>|null}
+	 */
+	createSpeedtestInstance (config) {
+		if (!UniversalSpeedTest) return null;
+
+		const testType = config?.testType || "auto";
+		const measureDownload = testType === "auto" || testType === "download";
+		const measureUpload = testType === "auto" || testType === "upload";
+
+		return new UniversalSpeedTest({
+			tests: {
+				measureDownload,
+				measureUpload
+			}
+		});
 	}
 
 	/**
@@ -140,6 +161,7 @@ class InternetMonitorHelper extends NodeHelper {
 		this.state.error = null;
 		this.state.selectedServer = null; // Reset selected server
 		this.state.servers = null; // Reset servers cache
+		this.speedtestInstance = this.createSpeedtestInstance(this.config);
 		this.checkSpeedtestAvailability();
 
 		this.sendStatusUpdate({ isUpdating: false });
@@ -159,6 +181,8 @@ class InternetMonitorHelper extends NodeHelper {
 	handleCheck (config) {
 		if (config) {
 			this.config = this.validateAndMergeConfig(config);
+			this.speedtestInstance = this.createSpeedtestInstance(this.config);
+			this.checkSpeedtestAvailability();
 		}
 
 		if (!this.config) {
@@ -198,6 +222,7 @@ class InternetMonitorHelper extends NodeHelper {
 		this.state.error = null;
 		this.state.selectedServer = null; // Reset selected server
 		this.state.servers = null; // Reset servers cache
+		this.speedtestInstance = this.createSpeedtestInstance(this.config);
 		this.checkSpeedtestAvailability();
 
 		if (this.state.speedtestAvailable) {
@@ -216,11 +241,12 @@ class InternetMonitorHelper extends NodeHelper {
 		const next = { ...(config || {}) };
 
 		// Prefer explicit maxTime from admin schema over default testTimeout.
-		// Ookla tests often need >20s; keep a practical floor so load tests don't always time out.
+		// Ookla download+upload each run ~15s; keep a practical floor so tests don't time out mid-upload.
 		if (Object.hasOwn(next, "maxTime")) {
 			const maxTime = Number(next.maxTime);
 			if (Number.isFinite(maxTime) && maxTime > 0) {
-				const floor = 60000;
+				const testType = next.testType || "auto";
+				const floor = (!testType || testType === "auto") ? 90000 : 60000;
 				if (maxTime < floor) {
 					Log.warn(`Internet Monitor: maxTime ${maxTime}ms is short for Ookla; using ${floor}ms floor`);
 					next.testTimeout = floor;
@@ -242,13 +268,13 @@ class InternetMonitorHelper extends NodeHelper {
 			serverId: null, // null means auto-select (better than empty string)
 			testType: "auto",
 			updateInterval: 30 * 60 * 1000, // 30 minutes
-			testTimeout: 60 * 1000, // 60 seconds
+			testTimeout: 90 * 1000, // download+upload each ~15s plus setup
 			retryAttempts: 3,
 			retryDelay: 5000
 		};
 
 		const mergedConfig = { ...defaults, ...this.normalizeLegacyConfig(config) };
-		
+
 		// Normalize serverId: treat empty string, 0, or null as auto-select
 		if (mergedConfig.serverId === "" || mergedConfig.serverId === 0 || mergedConfig.serverId === null || mergedConfig.serverId === undefined) {
 			mergedConfig.serverId = null;
@@ -260,6 +286,14 @@ class InternetMonitorHelper extends NodeHelper {
 				Log.warn("Internet Monitor: Invalid serverId, will auto-select best server");
 				mergedConfig.serverId = null;
 			}
+		}
+
+		// Download (~15s) + upload (~15s) + ping/setup needs headroom beyond a single-leg test.
+		const measuresBoth = !mergedConfig.testType || mergedConfig.testType === "auto";
+		const timeoutFloor = measuresBoth ? 90000 : 60000;
+		if (!Number.isFinite(mergedConfig.testTimeout) || mergedConfig.testTimeout < timeoutFloor) {
+			Log.warn(`Internet Monitor: testTimeout too short for ${mergedConfig.testType || "auto"}; using ${timeoutFloor}ms floor`);
+			mergedConfig.testTimeout = timeoutFloor;
 		}
 
 		// 0 = no auto-reschedule (run on Start/Check only). Non-zero minimum 60s.

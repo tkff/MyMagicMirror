@@ -1,17 +1,21 @@
-/* Internet Monitor - MagicMirror² Standard Styling */
+/* Internet Monitor - side-by-side semicircle gauges (mock: Download orange / Upload green) */
 
-/* Use MagicMirror's standard module styling */
 .internet-monitor-module {
-  /* Keep this module from exploding absolute regions / covering siblings */
   max-width: 100%;
   overflow: hidden;
 }
 
-/* Status display - simple text */
+/* Status display - keep quiet so gauges dominate */
+.status-container {
+  margin: 0;
+  padding: 0;
+}
+
 .status-display {
-  font-size: var(--font-size-small);
-  color: var(--color-text);
-  margin-bottom: 10px;
+  font-size: var(--font-size-xsmall);
+  color: var(--color-text-dimmed);
+  margin-bottom: 4px;
+  text-align: center;
 }
 
 .status-display.ready {
@@ -22,29 +26,42 @@
   color: var(--color-text);
 }
 
-/* Speed displays - simple, clean text */
+/* Side-by-side gauges */
 .speed-container {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin: 10px 0;
+  flex-flow: row nowrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 18px;
+  margin: 4px 0 0;
+  max-width: 100%;
 }
 
 .speed-gauge {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
-  max-width: 100%;
+  gap: 2px;
+  flex: 0 0 auto;
+  max-width: 48%;
+}
+
+.speed-label {
+  font-size: var(--font-size-small);
+  color: var(--color-text);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-align: center;
+  line-height: 1.2;
+  margin-bottom: 2px;
 }
 
 .speed-canvas-wrap {
   position: relative;
-  width: 120px;
-  height: 120px;
+  width: 140px;
+  height: 70px;
   max-width: 100%;
-  max-height: 160px;
-  overflow: hidden;
+  overflow: visible;
   flex: 0 0 auto;
 }
 
@@ -53,27 +70,50 @@
   width: 100% !important;
   height: 100% !important;
   max-width: 100%;
-  max-height: 100%;
 }
 
+/* Value centered in the arc (mock: "83Mbps") */
 .speed-display {
-  font-size: var(--font-size-medium);
+  position: absolute;
+  left: 50%;
+  top: 62%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  padding: 0;
+  font-size: clamp(0.95rem, 2.8vw, 1.35rem);
+  line-height: 1;
   color: var(--color-text-bright);
-  font-weight: 300;
+  font-weight: 700;
+  font-family: "Roboto Condensed", "Arial Narrow", Arial, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+  text-align: center;
 }
 
 .speed-display.download-speed,
 .speed-display.upload-speed {
-  margin-top: 5px;
+  margin-top: 0;
 }
 
-/* Connection quality - simple indicator */
+.speed-scale {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0 2px;
+  box-sizing: border-box;
+  font-size: var(--font-size-xsmall);
+  color: var(--color-text-bright);
+  line-height: 1;
+  margin-top: -2px;
+}
+
+/* Connection quality */
 .quality-container {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 5px;
-  margin: 10px 0;
+  margin: 8px 0 0;
 }
 
 .connection-strength {
@@ -90,21 +130,17 @@
   color: var(--color-text);
 }
 
-.connection-strength.fair {
-  color: var(--color-text-dimmed);
-}
-
+.connection-strength.fair,
 .connection-strength.poor,
-.connection-strength.very-poor {
+.connection-strength.very-poor,
+.connection-strength.unknown {
   color: var(--color-text-dimmed);
 }
 
 .connection-strength.unknown {
-  color: var(--color-text-dimmed);
   opacity: 0.5;
 }
 
-/* Ping display */
 .ping-display {
   font-size: var(--font-size-small);
   color: var(--color-text);
@@ -119,57 +155,50 @@
   color: var(--color-text);
 }
 
-.ping-display.fair {
-  color: var(--color-text-dimmed);
-}
-
+.ping-display.fair,
 .ping-display.poor,
 .ping-display.very-poor {
   color: var(--color-text-dimmed);
 }
 
-/* Info container */
 .info-container {
-  margin-top: 10px;
+  margin-top: 6px;
   font-size: var(--font-size-xsmall);
   color: var(--color-text-dimmed);
+  text-align: center;
 }
 
-.server-info {
-  font-size: var(--font-size-xsmall);
-  color: var(--color-text-dimmed);
-  line-height: 1.4;
-}
-
+.server-info,
 .last-update {
   font-size: var(--font-size-xsmall);
   color: var(--color-text-dimmed);
-  margin-top: 5px;
+  line-height: 1.3;
 }
 
-/* Error display */
+.last-update {
+  margin-top: 2px;
+}
+
 .error-display {
   font-size: var(--font-size-small);
   color: var(--color-text-dimmed);
-  margin-top: 10px;
+  margin-top: 8px;
   display: none;
+  text-align: center;
 }
 
 .error-display.visible {
   display: block;
 }
 
-/* Error state */
 .internet-monitor-module.error-state {
   color: var(--color-text-dimmed);
 }
 
 .internet-monitor-module.error-state .error-display {
   display: block;
-  color: var(--color-text-dimmed);
 }
 
-/* Chart fallback */
 .chart-fallback {
   font-size: var(--font-size-xsmall);
   color: var(--color-text-dimmed);
@@ -177,25 +206,28 @@
   margin-top: 5px;
 }
 
-/* Remove all fancy styling - keep it minimal */
 .status-container,
 .speed-container,
 .quality-container,
 .info-container,
 .error-container {
-  /* Use default MagicMirror spacing */
-  margin: 0;
-  padding: 0;
   background: transparent;
   border: none;
   box-shadow: none;
 }
 
-/* Responsive - keep it simple */
 @media (width <= 480px) {
+  .speed-container {
+    gap: 10px;
+  }
+
   .speed-canvas-wrap {
-    width: 80px;
-    height: 80px;
+    width: 100px;
+    height: 50px;
+  }
+
+  .speed-display {
+    font-size: 0.95rem;
   }
 
   .connection-strength {
@@ -203,7 +235,6 @@
   }
 }
 
-/* Remove animations for reduced motion */
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;

@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- [internet-monitor] Enable Ookla upload measurement (`measureUpload: true`; library default was off) and raise the auto-test timeout floor so upload finishes
+- [internet-monitor] Side-by-side semicircle gauges matching the speed mock: Download orange / Upload green, `83Mbps`-style value centered in the arc, 0–scale end labels
 - [internet-monitor] Honor Tomi/admin schema keys (`displaySpeed`, `displayStrength`, `maxGaugeScale`, `maxTime`); treat `updateInterval: 0` as run-once; start a speed test on module load
 - [internet-monitor] Cap Chart.js gauge canvas size (`responsive: false` + fixed `gaugeSize`) so huge canvases no longer push sibling modules (e.g. `qrcode`) out of the same slot
 
