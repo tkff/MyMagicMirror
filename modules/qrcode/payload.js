@@ -160,7 +160,8 @@ function clampOpacity (value) {
  * @returns {string|null} Six hex digits, or null if unusable.
  */
 function expandRgbHex (hex) {
-	const raw = String(hex || "").trim().replace(/^#/, "");
+	if (typeof hex !== "string") return null;
+	const raw = hex.trim().replace(/^#/, "");
 	if ((/^[0-9a-f]{3}$/i).test(raw)) {
 		return raw.split("").map((ch) => `${ch}${ch}`).join("").toLowerCase();
 	}
