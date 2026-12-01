@@ -122,7 +122,7 @@ function demoModuleConfig (name, variant) {
 		qrcode: { text: "https://magicmirror.builders", label: "MagicMirror", width: 200 },
 		"rain-map": {
 			markers: [{ lat: 60.22, lng: 24.85, color: "red" }],
-			mapPositions: [{ lat: 60.16, lng: 24.93, zoom: 9, loops: 1 }],
+			mapPositions: [{ lat: 60.16, lng: 24.93, loops: 1 }],
 			mapHeight: "320px",
 			mapWidth: "320px"
 		},

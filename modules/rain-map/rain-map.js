@@ -6,7 +6,7 @@ Module.register("rain-map", {
 		animationSpeedMs: 400,
 		colorizeTime: true,
 		colorScheme: 2,
-		defaultZoomLevel: 8,
+		defaultZoomLevel: 7,
 		displayClockSymbol: true,
 		displayTime: true,
 		displayTimeline: true,
@@ -20,11 +20,11 @@ Module.register("rain-map", {
 			{ lat: 48.856, lng: 2.35, color: "green" }
 		],
 		mapPositions: [
-			{ lat: 49.41, lng: 8.717, zoom: 9, loops: 1 },
-			{ lat: 49.41, lng: 8.717, zoom: 6, loops: 2 },
-			{ lat: 48.856, lng: 2.35, zoom: 6, loops: 1 },
-			{ lat: 48.856, lng: 2.35, zoom: 9, loops: 2 },
-			{ lat: 49.15, lng: 6.154, zoom: 5, loops: 2 }
+			{ lat: 49.41, lng: 8.717, loops: 1 },
+			{ lat: 49.41, lng: 8.717, loops: 2 },
+			{ lat: 48.856, lng: 2.35, loops: 1 },
+			{ lat: 48.856, lng: 2.35, loops: 2 },
+			{ lat: 49.15, lng: 6.154, loops: 2 }
 		],
 		mapUrl: "https://a.tile.openstreetmap.de/${z}/${x}/${y}.png",
 		mapHeight: "420px",
@@ -76,22 +76,16 @@ Module.register("rain-map", {
 	},
 
 	/**
-	 * Resolve Leaflet zoom for a map position.
-	 * Single-position layouts treat admin `defaultZoomLevel` as the map zoom so
-	 * changing Zoom level in admin actually moves the view. Multi-position
-	 * layouts keep per-position zoom with defaultZoomLevel as fallback.
-	 * @param {{ zoom?: number }|null|undefined} position Map position entry (optional zoom).
+	 * Resolve Leaflet zoom from the single admin Zoom level control.
+	 * Supported range is 1–7; out-of-range values are clamped.
 	 * @returns {number} Leaflet zoom level to apply.
 	 */
-	resolveZoom (position) {
+	resolveZoom () {
+		const ZOOM_MIN = 1;
+		const ZOOM_MAX = 7;
 		const fallback = Number(this.config.defaultZoomLevel);
-		const defaultZoom = Number.isFinite(fallback) ? fallback : 8;
-		const positions = this.config.mapPositions;
-		if (Array.isArray(positions) && positions.length <= 1) {
-			return defaultZoom;
-		}
-		const explicit = position && Number(position.zoom);
-		return Number.isFinite(explicit) ? explicit : defaultZoom;
+		const zoom = Number.isFinite(fallback) ? fallback : ZOOM_MAX;
+		return Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(zoom)));
 	},
 
 	sanitizeAndFilterFrames (results, config) {
@@ -194,7 +188,7 @@ Module.register("rain-map", {
 			zoomControl: false,
 			trackResize: false,
 			attributionControl: false
-		}).setView([firstPosition.lat, firstPosition.lng], this.resolveZoom(firstPosition));
+		}).setView([firstPosition.lat, firstPosition.lng], this.resolveZoom());
 
 		// Sanitize map URL
 		L.tileLayer(this.config.mapUrl.split("$").join("")).addTo(this.runtimeData.map);
@@ -267,7 +261,7 @@ Module.register("rain-map", {
 				const nextPosition = this.config.mapPositions[nextMapPosition];
 				this.runtimeData.map.setView(
 					new L.LatLng(nextPosition.lat, nextPosition.lng),
-					this.resolveZoom(nextPosition),
+					this.resolveZoom(),
 					{
 						animation: false
 					}

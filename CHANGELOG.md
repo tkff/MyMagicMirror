@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- [rain-map] Admin `schema.json` exposes Zoom level (`defaultZoomLevel`, 1–18) plus common map options; single-position layouts apply that zoom to the map view
+- [rain-map] Admin `schema.json` exposes Zoom level (`defaultZoomLevel`, 1–7) plus common map options; map positions no longer expose a separate zoom
 - [internet-monitor] Admin `schema.json` for Tomi options (`maxTime`, `updateInterval`, `verbose`, `displayStrength`, `displaySpeed`, `strengthIconSize`, `maxGaugeScale`, optional `wifiSymbol`)
 - [layout] Screen-level `background` settings (enable, source, opacity, fit, filter, slideshow) in Admin → Layout → Screen settings
 - [Wallpaper] `opacity` config (0–1) for overall wallpaper layer alpha
@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- [rain-map] Deduplicate admin zoom to one `defaultZoomLevel` control (1–7); ignore per-position zoom and clamp runtime values
 - [admin] Layout slot modules can be reordered with ↑/↓ or by dragging onto another block; `order` persists and is applied on the mirror
 - [admin] Screen/block schedule day pickers show locale weekday names (Mon–Sun) instead of numeric 0–6; saved `rules[].days` stay numeric for compatibility
 - [layout] Schedule evaluation normalizes weekday tokens (numbers or English names) to 0–6
