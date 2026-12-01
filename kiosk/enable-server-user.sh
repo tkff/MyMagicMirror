@@ -34,7 +34,15 @@ echo "magicmirror-server: $(systemctl --user is-active magicmirror-server.servic
 systemctl --user --no-pager --full status magicmirror-server.service | sed -n '1,18p'
 echo
 
-if ! curl -sf -o /dev/null --max-time 10 http://127.0.0.1:8080/; then
+ready=0
+for _ in $(seq 1 30); do
+	if curl -sf -o /dev/null --max-time 2 http://127.0.0.1:8080/; then
+		ready=1
+		break
+	fi
+	sleep 1
+done
+if [[ "$ready" -ne 1 ]]; then
 	echo "WARNING: http://127.0.0.1:8080/ not ready yet; check:"
 	echo "  journalctl --user -u magicmirror-server -n 80 --no-pager"
 	exit 1
