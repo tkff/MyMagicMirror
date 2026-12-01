@@ -1293,15 +1293,7 @@
 		try {
 			const { displayMode, showSpeed, showStrength, showPing, showServer, showLastUpdate, showErrors } = this.config;
 
-			// Status container (always shown)
-			try {
-				const statusContainer = this.createStatusContainer();
-				if (statusContainer) containers.push(statusContainer);
-			} catch (error) {
-				Log.error("Internet Monitor: Error creating status container", error);
-			}
-
-			// Speed containers
+			// Speed gauges first — status (Ready/Testing) belongs under them.
 			if (showSpeed && (displayMode === "full" || displayMode === "gauge-only")) {
 				try {
 					const speedContainer = this.createSpeedContainer();
@@ -1309,6 +1301,14 @@
 				} catch (error) {
 					Log.error("Internet Monitor: Error creating speed container", error);
 				}
+			}
+
+			// Status sits directly under the gauges
+			try {
+				const statusContainer = this.createStatusContainer();
+				if (statusContainer) containers.push(statusContainer);
+			} catch (error) {
+				Log.error("Internet Monitor: Error creating status container", error);
 			}
 
 			// Connection quality container
