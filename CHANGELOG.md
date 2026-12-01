@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- [rain-map] Admin `schema.json` exposes Zoom level (`defaultZoomLevel`, 1–18) plus common map options; single-position layouts apply that zoom to the map view
 - [internet-monitor] Admin `schema.json` for Tomi options (`maxTime`, `updateInterval`, `verbose`, `displayStrength`, `displaySpeed`, `strengthIconSize`, `maxGaugeScale`, optional `wifiSymbol`)
 - [layout] Screen-level `background` settings (enable, source, opacity, fit, filter, slideshow) in Admin → Layout → Screen settings
 - [Wallpaper] `opacity` config (0–1) for overall wallpaper layer alpha

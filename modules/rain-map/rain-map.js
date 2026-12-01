@@ -1,4 +1,4 @@
-/* global Module, moment, Log, MM */
+/* global L */
 
 Module.register("rain-map", {
 	// Default module config.
@@ -56,26 +56,45 @@ Module.register("rain-map", {
 	supportedIconColors: ["black", "blue", "gold", "green", "grey", "orange", "red", "violet", "yellow"],
 	rainConditions: ["09d", "09n", "10d", "10n", "11d", "11n", "13d", "13n", "showers", "thunderstorm", "sleet", "rain", "snow"],
 
-	getStyles() {
+	getStyles () {
 		return ["font-awesome.css", "leaflet.css", "rain-map.css"];
 	},
 
-	getScripts() {
+	getScripts () {
 		return ["moment.js", "moment-timezone.js", "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"];
 	},
 
-	getTranslations() {
+	getTranslations () {
 		return {
 			en: "translations/en.json",
 			de: "translations/de.json"
 		};
 	},
 
-	getIconColor(marker) {
+	getIconColor (marker) {
 		return marker.color && this.supportedIconColors.includes(marker.color) ? marker.color : "red";
 	},
 
-	sanitizeAndFilterFrames(results, config) {
+	/**
+	 * Resolve Leaflet zoom for a map position.
+	 * Single-position layouts treat admin `defaultZoomLevel` as the map zoom so
+	 * changing Zoom level in admin actually moves the view. Multi-position
+	 * layouts keep per-position zoom with defaultZoomLevel as fallback.
+	 * @param {{ zoom?: number }|null|undefined} position Map position entry (optional zoom).
+	 * @returns {number} Leaflet zoom level to apply.
+	 */
+	resolveZoom (position) {
+		const fallback = Number(this.config.defaultZoomLevel);
+		const defaultZoom = Number.isFinite(fallback) ? fallback : 8;
+		const positions = this.config.mapPositions;
+		if (Array.isArray(positions) && positions.length <= 1) {
+			return defaultZoom;
+		}
+		const explicit = position && Number(position.zoom);
+		return Number.isFinite(explicit) ? explicit : defaultZoom;
+	},
+
+	sanitizeAndFilterFrames (results, config) {
 		let historyFrames = results.radar?.past || [];
 		let forecastFrames = results.radar?.nowcast || [];
 
@@ -98,7 +117,7 @@ Module.register("rain-map", {
 		return { historyFrames, forecastFrames };
 	},
 
-	changeSubstituteModuleVisibility(show, config) {
+	changeSubstituteModuleVisibility (show, config) {
 		if (config.substitudeModules) {
 			try {
 				for (const moduleName of config.substitudeModules) {
@@ -119,7 +138,7 @@ Module.register("rain-map", {
 		}
 	},
 
-	getDom() {
+	getDom () {
 		// Create app-wrapper
 		const app = document.createElement("div");
 		app.classList.add("rain-map-wrapper");
@@ -175,7 +194,7 @@ Module.register("rain-map", {
 			zoomControl: false,
 			trackResize: false,
 			attributionControl: false
-		}).setView([firstPosition.lat, firstPosition.lng], firstPosition.zoom);
+		}).setView([firstPosition.lat, firstPosition.lng], this.resolveZoom(firstPosition));
 
 		// Sanitize map URL
 		L.tileLayer(this.config.mapUrl.split("$").join("")).addTo(this.runtimeData.map);
@@ -197,7 +216,7 @@ Module.register("rain-map", {
 		return app;
 	},
 
-	start() {
+	start () {
 		if (this.config.displayOnlyOnRain) {
 			Log.warn("rain-map option 'displayOnlyOnRain' is deprecated. Use 'displayHoursBeforeRain' instead.");
 		}
@@ -205,14 +224,14 @@ Module.register("rain-map", {
 		this.play();
 	},
 
-	scheduleUpdate() {
+	scheduleUpdate () {
 		this.loadData();
 		setInterval(() => {
 			this.loadData();
 		}, this.config.updateIntervalInSeconds * 1000);
 	},
 
-	play() {
+	play () {
 		let extraDelay = 0;
 		if (this.runtimeData.animationPosition === this.runtimeData.timeframes.length - 1) {
 			extraDelay = this.config.extraDelayLastFrameMs;
@@ -226,13 +245,13 @@ Module.register("rain-map", {
 		}, this.config.animationSpeedMs + extraDelay);
 	},
 
-	tick() {
+	tick () {
 		if (!this.runtimeData.map || this.runtimeData.timeframes.length === 0) {
 			return;
 		}
 
-		const nextAnimationPosition =
-			this.runtimeData.animationPosition < this.runtimeData.timeframes.length - 1
+		const nextAnimationPosition
+			= this.runtimeData.animationPosition < this.runtimeData.timeframes.length - 1
 				? this.runtimeData.animationPosition + 1
 				: 0;
 
@@ -242,13 +261,13 @@ Module.register("rain-map", {
 
 			if (this.runtimeData.loopNumber === (currentMapPosition.loops || 1)) {
 				this.runtimeData.loopNumber = 1;
-				const nextMapPosition =
-					this.runtimeData.mapPosition === this.config.mapPositions.length - 1 ? 0 : this.runtimeData.mapPosition + 1;
+				const nextMapPosition
+					= this.runtimeData.mapPosition === this.config.mapPositions.length - 1 ? 0 : this.runtimeData.mapPosition + 1;
 				this.runtimeData.mapPosition = nextMapPosition;
 				const nextPosition = this.config.mapPositions[nextMapPosition];
 				this.runtimeData.map.setView(
 					new L.LatLng(nextPosition.lat, nextPosition.lng),
-					nextPosition.zoom || this.config.defaultZoomLevel,
+					this.resolveZoom(nextPosition),
 					{
 						animation: false
 					}
@@ -298,7 +317,7 @@ Module.register("rain-map", {
 		this.runtimeData.animationPosition = nextAnimationPosition;
 	},
 
-	loadData() {
+	loadData () {
 		fetch("https://api.rainviewer.com/public/weather-maps.json")
 			.then(async (response) => {
 				if (response.ok) {
@@ -340,15 +359,15 @@ Module.register("rain-map", {
 					// Prepare timeline
 					if (this.config.displayTimeline) {
 						try {
-							this.runtimeData.percentPerFrame =
-								100 / (this.runtimeData.numHistoryFrames + this.runtimeData.numForecastFrames);
+							this.runtimeData.percentPerFrame
+								= 100 / (this.runtimeData.numHistoryFrames + this.runtimeData.numForecastFrames);
 							const historyPart = (this.runtimeData.numHistoryFrames - 1) * this.runtimeData.percentPerFrame;
 							const forecastPart = this.runtimeData.numForecastFrames * this.runtimeData.percentPerFrame;
 							this.runtimeData.timelineDiv.style.background = `linear-gradient(to right, var(--color-history) 0% ${historyPart}%, var(--color-now) ${historyPart}% ${
 								historyPart + this.runtimeData.percentPerFrame
 							}%, var(--color-forecast) ${forecastPart}%)`;
 						} catch (err) {
-							Log.warn("Error rendering the map timeline: " + err);
+							Log.warn(`Error rendering the map timeline: ${err}`);
 						}
 					}
 
@@ -362,7 +381,7 @@ Module.register("rain-map", {
 			});
 	},
 
-	notificationReceived(notificationIdentifier, payload) {
+	notificationReceived (notificationIdentifier, payload) {
 		if (this.config.displayHoursBeforeRain >= 0) {
 			if (notificationIdentifier === "DOM_OBJECTS_CREATED") {
 				this.changeSubstituteModuleVisibility(false, this.config);
@@ -383,7 +402,7 @@ Module.register("rain-map", {
 		}
 	},
 
-	handleWeatherUpdate(update) {
+	handleWeatherUpdate (update) {
 		const hourlyData = update.hourlyArray;
 		let closestRain = Infinity;
 		const now = Date.now();
@@ -403,7 +422,7 @@ Module.register("rain-map", {
 		}
 	},
 
-	handleCurrentWeatherCondition(currentCondition) {
+	handleCurrentWeatherCondition (currentCondition) {
 		if (currentCondition && this.rainConditions.findIndex((condition) => currentCondition.includes(condition)) >= 0) {
 			if (!this.runtimeData.animationTimer) {
 				this.changeSubstituteModuleVisibility(false, this.config);
