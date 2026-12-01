@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- [internet-monitor] Admin `schema.json` for Tomi options (`maxTime`, `updateInterval`, `verbose`, `displayStrength`, `displaySpeed`, `strengthIconSize`, `maxGaugeScale`, optional `wifiSymbol`)
 - [layout] Screen-level `background` settings (enable, source, opacity, fit, filter, slideshow) in Admin → Layout → Screen settings
 - [Wallpaper] `opacity` config (0–1) for overall wallpaper layer alpha
 - [qrcode] Add `backgroundOpacity` (0–1, default `1`) admin control for the QR light/background color alpha
