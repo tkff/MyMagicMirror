@@ -593,6 +593,93 @@ button.danger {
   color: var(--muted);
 }
 
+.cfg-image-source {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.cfg-image-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+  gap: 0.45rem;
+}
+
+.cfg-image-pick {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-end;
+  min-height: 4.5rem;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  text-align: left;
+}
+
+.cfg-image-pick img {
+  display: block;
+  width: 100%;
+  height: 4.25rem;
+  object-fit: cover;
+}
+
+.cfg-image-pick-label,
+.cfg-image-folder-label {
+  display: block;
+  padding: 0.25rem 0.35rem;
+  font-size: 0.68rem;
+  line-height: 1.2;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cfg-image-pick.is-folder {
+  min-height: 4.5rem;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--accent) 10%, var(--panel-2));
+}
+
+.cfg-image-folder-label {
+  white-space: normal;
+  text-align: center;
+  color: var(--text);
+  font-size: 0.72rem;
+}
+
+.cfg-image-pick.is-selected {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.cfg-image-custom,
+.cfg-image-upload {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.cfg-image-upload {
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.cfg-image-file {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+
+.cfg-image-upload-btn {
+  flex: 0 0 auto;
+}
+
 .orient-toggle {
   display: flex;
   gap: 0.35rem;

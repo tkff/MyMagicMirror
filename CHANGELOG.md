@@ -18,7 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- [layout] Screen Background opacity uses a 0–1 range slider; picture source is a browse/pick gallery (built-in Wallpapers, media uploads, or custom path/URL)
+- [Wallpaper] `local:` sources may point at a single image file; `/media/…` URLs from the admin media library are supported as wallpaper sources
 - [admin] Support schema `range`/`slider` fields as range inputs with a live value readout; QR `backgroundOpacity` uses a 0–1 slider (default `1`)
+- [admin] Support schema `imageSource` fields (thumbnail picker + upload + custom path/URL)
 - [layout] Background is a layout/core screen setting; Wallpaper is no longer a placeable catalog module. Existing `plugin: "wallpaper"` blocks migrate into `screen.background`
 - [core] Mirror page loads live `/config/live.js` (in-memory config) so admin layout placements such as `qrcode` appear after apply/reload instead of the static `config/config.js` module list
 - Move background `Wallpaper` module to `modules/Wallpaper/` (out of `modules/default/`) with portrait-friendly defaults and relative `local:Wallpapers` support

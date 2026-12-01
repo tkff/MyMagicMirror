@@ -8,17 +8,18 @@
 	},
 	{
 		"key": "source",
-		"label": "Image source",
-		"type": "string",
+		"label": "Background picture",
+		"type": "imageSource",
 		"default": "local:Wallpapers",
-		"placeholder": "local:Wallpapers",
-		"help": "local:Wallpapers, local:/abs/path, or an http(s) image URL.",
+		"optionsUrl": "/api/layout/background-images",
+		"placeholder": "local:Wallpapers or https://…",
+		"help": "Pick a built-in wallpaper, an uploaded image, the Wallpapers folder slideshow, or enter a custom local:/http(s) source.",
 		"showIf": { "enabled": true }
 	},
 	{
 		"key": "opacity",
 		"label": "Opacity",
-		"type": "number",
+		"type": "range",
 		"default": 1,
 		"min": 0,
 		"max": 1,

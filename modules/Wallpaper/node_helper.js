@@ -157,6 +157,13 @@ module.exports = NodeHelper.create({
 			this.cacheResult(config, shuffle(this.chromecast));
 		} else if (source.startsWith("local:")) {
 			this.readdir(config);
+		} else if (source.startsWith("/media/")) {
+			this.cacheResult(config, [
+				{
+					url: config.source,
+					caption: config.source
+				}
+			]);
 		} else if (source.startsWith("http://") || source.startsWith("https://")) {
 			let url = config.source;
 			if (config.addCacheBuster) {
@@ -284,7 +291,30 @@ module.exports = NodeHelper.create({
 	},
 
 	/**
-	 * Reads local images from a directory and caches the result.
+	 * Serve a single local image file through the wallpaper static mount.
+	 * @param {object} config Wallpaper config.
+	 * @param {string} filePath Absolute image path.
+	 * @returns {void}
+	 */
+	cacheLocalFile (config, filePath) {
+		const result = this.getCacheEntry(config);
+		const dir = path.dirname(filePath);
+		const fileName = path.basename(filePath);
+		const urlPath = `/${this.name}/images/${result.key}/`;
+		if (!(result.key in this.handlers)) {
+			this.handlers[result.key] = express.static(dir);
+			this.expressApp.use(urlPath, this.handlers[result.key]);
+		}
+		this.cacheResult(config, [
+			{
+				url: `${urlPath}${fileName}`,
+				caption: filePath
+			}
+		]);
+	},
+
+	/**
+	 * Reads local images from a directory (or a single file) and caches the result.
 	 * @param {object} config - The configuration object.
 	 * @returns {void}
 	 */
@@ -295,6 +325,21 @@ module.exports = NodeHelper.create({
 			this.cacheResult(config, []);
 			return;
 		}
+
+		let sourceStat;
+		try {
+			sourceStat = fs.statSync(sourcePath);
+		} catch (err) {
+			Log.error(`MMM-Wallpaper: local source not found: ${sourcePath}`, err);
+			this.cacheResult(config, []);
+			return;
+		}
+
+		if (sourceStat.isFile()) {
+			this.cacheLocalFile(config, sourcePath);
+			return;
+		}
+
 		const urlPath = `/${this.name}/images/${result.key}/`;
 		const fileMatcher = /\.(?:a?png|avif|gif|p?jpe?g|jfif|pjp|svg|webp|bmp)$/;
 
