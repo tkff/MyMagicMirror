@@ -45,10 +45,9 @@ function wallpaperOrientationFromScreen (orientation) {
  * @param {object} block
  * @param {object} plugin
  * @param {object|null} template
- * @param {object|null} [screen]
  * @returns {object|null}
  */
-function blockToModule (block, plugin, template, screen = null) {
+function blockToModule (block, plugin, template) {
 	if (!plugin) {
 		Log.warn(`Layout: unknown plugin "${block.plugin}" — skipping block ${block.id}`);
 		return null;
@@ -116,7 +115,7 @@ function compileLayout (layout, options = {}) {
 			continue;
 		}
 		const plugin = pluginsById[block.plugin];
-		const entry = blockToModule(block, plugin, template, screen);
+		const entry = blockToModule(block, plugin, template);
 		if (entry) modules.push(entry);
 	}
 

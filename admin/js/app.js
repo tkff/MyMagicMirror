@@ -24,6 +24,8 @@ const state = {
 	layout: null,
 	templates: [],
 	modules: [],
+	backgroundFields: [],
+	backgroundDefaults: null,
 	selectedScreenId: null,
 	selectedModuleId: null,
 	selectedBlockId: null
@@ -59,95 +61,11 @@ const el = {
 	screenBackgroundForm: document.getElementById("screen-background-form")
 };
 
-/** Screen-level background fields (mirrors js/layout/background.js). */
-const BACKGROUND_ADMIN_FIELDS = [
-	{
-		key: "enabled",
-		label: "Enable background",
-		type: "boolean",
-		default: false,
-		help: "Shows a full-screen wallpaper behind modules on this screen."
-	},
-	{
-		key: "source",
-		label: "Image source",
-		type: "string",
-		default: "local:Wallpapers",
-		placeholder: "local:Wallpapers",
-		help: "local:Wallpapers, local:/abs/path, or an http(s) image URL.",
-		showIf: { enabled: true }
-	},
-	{
-		key: "opacity",
-		label: "Opacity",
-		type: "number",
-		default: 1,
-		min: 0,
-		max: 1,
-		step: 0.05,
-		help: "0 = invisible, 1 = fully visible.",
-		showIf: { enabled: true }
-	},
-	{
-		key: "size",
-		label: "Fit",
-		type: "select",
-		default: "cover",
-		options: [
-			{ value: "cover", label: "Cover" },
-			{ value: "contain", label: "Contain" },
-			{ value: "fill", label: "Fill" }
-		],
-		showIf: { enabled: true }
-	},
-	{
-		key: "filter",
-		label: "CSS filter",
-		type: "string",
-		default: "grayscale(0.35) brightness(0.45)",
-		help: "Dims/desaturates so overlays stay readable.",
-		showIf: { enabled: true }
-	},
-	{
-		key: "slideInterval",
-		label: "Slide interval (ms)",
-		type: "number",
-		default: 300000,
-		min: 0,
-		step: 1000,
-		help: "For folders with multiple images. 0 disables rotation.",
-		showIf: { enabled: true }
-	},
-	{
-		key: "crossfade",
-		label: "Crossfade slides",
-		type: "boolean",
-		default: true,
-		showIf: { enabled: true }
-	},
-	{
-		key: "shuffle",
-		label: "Shuffle",
-		type: "boolean",
-		default: true,
-		showIf: { enabled: true }
-	}
-];
-
 /**
  * @returns {object}
  */
 function defaultBackground () {
-	return {
-		enabled: false,
-		source: "local:Wallpapers",
-		opacity: 1,
-		size: "cover",
-		filter: "grayscale(0.35) brightness(0.45)",
-		slideInterval: 300000,
-		crossfade: true,
-		shuffle: true
-	};
+	return { ...(state.backgroundDefaults || { enabled: false, source: "local:Wallpapers", opacity: 1, size: "cover" }) };
 }
 
 /**
@@ -438,7 +356,11 @@ function syncBackgroundFormFromState () {
 	if (!screen.background || typeof screen.background !== "object") {
 		screen.background = defaultBackground();
 	}
-	window.ConfigForm.buildConfigForm(el.screenBackgroundForm, BACKGROUND_ADMIN_FIELDS, screen.background);
+	window.ConfigForm.buildConfigForm(
+		el.screenBackgroundForm,
+		state.backgroundFields || [],
+		screen.background
+	);
 }
 
 /**
@@ -862,14 +784,17 @@ function escapeAttr (str) {
  */
 async function loadAll () {
 	setStatus("Loading…");
-	const [layoutDoc, templates, catalog] = await Promise.all([
+	const [layoutDoc, templates, catalog, backgroundSchema] = await Promise.all([
 		api("/api/layout"),
 		api("/api/templates"),
-		api("/api/plugins")
+		api("/api/plugins"),
+		api("/api/layout/background-schema")
 	]);
 	state.layout = layoutDoc;
 	state.templates = templates;
 	state.modules = catalog.plugins || [];
+	state.backgroundFields = backgroundSchema.fields || [];
+	state.backgroundDefaults = backgroundSchema.defaults || null;
 	state.selectedScreenId = layoutDoc.activeScreenId || layoutDoc.screens?.[0]?.id || null;
 	for (const screen of state.layout.screens || []) {
 		if (screen.orientation !== "landscape" && screen.orientation !== "portrait") {

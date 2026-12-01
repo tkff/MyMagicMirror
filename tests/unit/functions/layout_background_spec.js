@@ -35,13 +35,11 @@ describe("layout background", () => {
 			slideInterval: 120000,
 			opacity: 0.4
 		});
-		expect(bg).toEqual(expect.objectContaining({
-			enabled: true,
-			source: "https://example.com/a.jpg",
-			size: "contain",
-			slideInterval: 120000,
-			opacity: 0.4
-		}));
+		expect(bg.enabled).toBe(true);
+		expect(bg.source).toBe("https://example.com/a.jpg");
+		expect(bg.size).toBe("contain");
+		expect(bg.slideInterval).toBe(120000);
+		expect(bg.opacity).toBeCloseTo(0.4, 5);
 	});
 
 	it("migrates wallpaper blocks off the screen into background", () => {
@@ -75,7 +73,7 @@ describe("layout background", () => {
 			position: "fullscreen_below"
 		}));
 		expect(entry.config.orientation).toBe("horizontal");
-		expect(entry.config.opacity).toBe(0.7);
+		expect(entry.config.opacity).toBeCloseTo(0.7, 5);
 		expect(wallpaperModuleFromBackground({ enabled: false }, "portrait")).toBeNull();
 	});
 
@@ -83,8 +81,7 @@ describe("layout background", () => {
 		const entry = blockToModule(
 			{ id: "x", plugin: "wallpaper", config: {} },
 			{ id: "wallpaper", module: "Wallpaper", status: "ready" },
-			null,
-			{ orientation: "portrait" }
+			null
 		);
 		expect(entry).toBeNull();
 	});

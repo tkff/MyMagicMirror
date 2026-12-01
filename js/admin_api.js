@@ -54,6 +54,9 @@ function registerAdminApi (app, options = {}) {
 		return compiled;
 	}
 
+	/**
+	 *
+	 */
 	function clearLoopTimer () {
 		if (loopTimer) {
 			clearTimeout(loopTimer);
@@ -86,6 +89,9 @@ function registerAdminApi (app, options = {}) {
 		Log.log(`Layout loop: next switch in ${durationMs / 1000}s → index ${loopIndex}`);
 	}
 
+	/**
+	 *
+	 */
 	function restartLoopFromLayout () {
 		loopIndex = 0;
 		const doc = layout.loadLayout();
@@ -166,6 +172,17 @@ function registerAdminApi (app, options = {}) {
 	app.get("/api/plugins", (_req, res) => {
 		try {
 			res.json(layout.loadCatalog());
+		} catch (err) {
+			res.status(500).json({ error: err.message });
+		}
+	});
+
+	app.get("/api/layout/background-schema", (_req, res) => {
+		try {
+			res.json({
+				fields: layout.BACKGROUND_ADMIN_FIELDS,
+				defaults: layout.defaultBackground()
+			});
 		} catch (err) {
 			res.status(500).json({ error: err.message });
 		}
