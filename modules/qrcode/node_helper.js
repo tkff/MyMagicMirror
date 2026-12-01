@@ -1,7 +1,7 @@
 const NodeHelper = require("node_helper");
 const QRCode = require("qrcode");
 const Log = require("logger");
-const { buildQrPayload } = require("./payload");
+const { buildQrPayload, hexWithOpacity } = require("./payload");
 
 module.exports = NodeHelper.create({
 	start () {
@@ -18,7 +18,7 @@ module.exports = NodeHelper.create({
 			width: payload.width || 180,
 			color: {
 				dark: payload.colorDark || "#000000",
-				light: payload.colorLight || "#ffffff"
+				light: hexWithOpacity(payload.colorLight || "#ffffff", payload.backgroundOpacity)
 			}
 		};
 

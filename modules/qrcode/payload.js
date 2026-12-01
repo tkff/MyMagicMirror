@@ -140,4 +140,47 @@ function buildQrPayload (config = {}) {
 	}
 }
 
-module.exports = { buildQrPayload, escapeWifi, escapeVcard, QR_TYPES, WIFI_SECURITY };
+/**
+ * Clamp a background opacity to 0–1. Missing/invalid values default to 1
+ * so existing configs keep an opaque light background.
+ * @param {unknown} value Raw opacity.
+ * @returns {number} Opacity in [0, 1].
+ */
+function clampOpacity (value) {
+	if (value === null || value === undefined || value === "") return 1;
+	const n = Number(value);
+	if (!Number.isFinite(n)) return 1;
+	return Math.min(1, Math.max(0, n));
+}
+
+/**
+ * Expand #RGB / #RRGGBB / #RRGGBBAA into RRGGBB (alpha from the hex is ignored;
+ * callers supply opacity separately).
+ * @param {unknown} hex Color string.
+ * @returns {string|null} Six hex digits, or null if unusable.
+ */
+function expandRgbHex (hex) {
+	if (typeof hex !== "string") return null;
+	const raw = hex.trim().replace(/^#/, "");
+	if ((/^[0-9a-f]{3}$/i).test(raw)) {
+		return raw.split("").map((ch) => `${ch}${ch}`).join("").toLowerCase();
+	}
+	if ((/^[0-9a-f]{6}([0-9a-f]{2})?$/i).test(raw)) {
+		return raw.slice(0, 6).toLowerCase();
+	}
+	return null;
+}
+
+/**
+ * Combine a light/background color with opacity into `#RRGGBBAA` for the qrcode library.
+ * @param {unknown} hex Light color (#RGB / #RRGGBB / #RRGGBBAA).
+ * @param {unknown} opacity Opacity 0–1 (default 1).
+ * @returns {string} Eight-digit hex color.
+ */
+function hexWithOpacity (hex, opacity) {
+	const rgb = expandRgbHex(hex) || "ffffff";
+	const alpha = Math.round(clampOpacity(opacity) * 255).toString(16).padStart(2, "0");
+	return `#${rgb}${alpha}`;
+}
+
+module.exports = { buildQrPayload, escapeWifi, escapeVcard, clampOpacity, hexWithOpacity, QR_TYPES, WIFI_SECURITY };
