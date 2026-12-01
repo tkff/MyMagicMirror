@@ -66,13 +66,17 @@ sudo -u "$USER_NAME" XDG_RUNTIME_DIR="/run/user/$(id -u "$USER_NAME")" \
 # Retire PM2 if present (best-effort as the mirror user).
 sudo -u "$USER_NAME" bash "$REPO/kiosk/disable-legacy-pm2.sh" 2>/dev/null || true
 
+# Persist GDM session (AccountsService; no root).
+sudo -u "$USER_NAME" bash "$REPO/kiosk/set-gdm-kiosk-session.sh" 2>/dev/null || true
+
 echo
 echo "Installed."
-echo "Next (on the graphical console):"
-echo "  1. Log out (or reboot)."
-echo "  2. At GDM, choose user '$USER_NAME', gear menu → 'Kiosk Script Session (Wayland Display Server)'."
-echo "  3. Portrait rotation uses ~/.config/monitors.xml (already 'right' / 270° on this mirror)."
-echo "  4. PM2 is not part of the stack; use ./kiosk/disable-legacy-pm2.sh if it reappears."
+echo "GDM autologin session set to gnome-kiosk-script-wayland when AccountsService allows."
+echo "Next:"
+echo "  1. Log out or reboot (autologin should enter Kiosk Script Session)."
+echo "  2. If still on Ubuntu desktop: ./kiosk/set-gdm-kiosk-session.sh then log out once."
+echo "  3. Portrait: ~/.config/monitors.xml (already 'right' / 270° on this mirror)."
+echo "  4. PM2 is not part of the stack; ./kiosk/disable-legacy-pm2.sh if it reappears."
 echo "  5. Logs: journalctl --user -u magicmirror-server -f"
 echo "           tail -f $USER_HOME/.local/state/magicmirror/mm-viewer.log"
 echo "           $REPO/kiosk/status.sh"

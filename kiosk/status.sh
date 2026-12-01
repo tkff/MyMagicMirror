@@ -46,6 +46,24 @@ echo
 
 echo "-- session / viewer --"
 echo "XDG_SESSION_TYPE=${XDG_SESSION_TYPE:-} WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-} DISPLAY=${DISPLAY:-}"
+python3 - <<'PY' 2>/dev/null || echo "AccountsService session: (unavailable)"
+import dbus
+bus = dbus.SystemBus()
+accounts = bus.get_object("org.freedesktop.Accounts", "/org/freedesktop/Accounts")
+path = accounts.FindUserByName("ucmedia", dbus_interface="org.freedesktop.Accounts")
+user = bus.get_object("org.freedesktop.Accounts", path)
+props = dbus.Interface(user, "org.freedesktop.DBus.Properties")
+iface = "org.freedesktop.Accounts.User"
+print(
+	"AccountsService Session=%s XSession=%s SessionType=%s"
+	% (props.Get(iface, "Session"), props.Get(iface, "XSession"), props.Get(iface, "SessionType"))
+)
+PY
+if pgrep -u "$(id -un)" -af 'gnome-session --session' 2>/dev/null | head -3; then
+	:
+else
+	echo "gnome-session: (none listed)"
+fi
 if pgrep -u "$(id -un)" -f 'mm-viewer\.py' >/dev/null 2>&1; then
 	echo "mm-viewer.py: running"
 else
@@ -61,6 +79,7 @@ if [[ -f "${XDG_STATE_HOME:-$HOME/.local/state}/magicmirror/mm-viewer.log" ]]; t
 	tail -n 3 "${XDG_STATE_HOME:-$HOME/.local/state}/magicmirror/mm-viewer.log" || true
 fi
 echo
+
 
 echo "-- useful commands --"
 echo "journalctl --user -u magicmirror-server -f"

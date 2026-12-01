@@ -20,7 +20,8 @@ systemd --user (linger)
 | `gnome-kiosk-script`                 | Crash-loop wrapper → `~/.local/bin/`             |
 | `window-config.ini`                  | GNOME Kiosk fullscreen rules                     |
 | `systemd/magicmirror-server.service` | `serveronly` under systemd --user                |
-| `enable-server-user.sh`              | Install/enable unit; retire PM2 (no sudo)        |
+| `enable-server-user.sh`              | Install/enable unit; retire PM2; set GDM kiosk   |
+| `set-gdm-kiosk-session.sh`           | AccountsService → Kiosk Script Session (no sudo) |
 | `disable-legacy-pm2.sh`              | Stop PM2 apps + kill daemon + empty dump         |
 | `status.sh`                          | Health report (unit, linger, :8080, PM2, viewer) |
 | `install-wayland-kiosk.sh`           | Host packages + linger (**needs sudo**)          |
@@ -51,15 +52,21 @@ curl -sf -o /dev/null http://127.0.0.1:8080/ && echo server-ok
 
 ### GDM session (display)
 
-Autologin may already be on (`/etc/gdm3/custom.conf`). The **session type** must
-still be **Kiosk Script Session (Wayland Display Server)** once:
+Autologin may already be on (`/etc/gdm3/custom.conf`). The empty Ubuntu
+desktop after reboot happens when AccountsService still has an empty/`ubuntu`
+session. Fix automatically (no sudo, no gear menu):
 
-1. At GDM (or after logout), select user `ucmedia`.
-2. Gear menu → **Kiosk Script Session (Wayland Display Server)**.
-3. Sign in. GDM remembers the choice for later autologins.
+```bash
+./kiosk/set-gdm-kiosk-session.sh
+# already invoked by enable-server-user.sh / install-wayland-kiosk.sh
+```
 
-Until that switch, the server still runs under systemd, but the panel stays on
-the normal Ubuntu GNOME session (Firefox/manual browser is not the long-run path).
+That sets `Session` / `XSession` = `gnome-kiosk-script-wayland`. Then **log out
+once** (or reboot); GDM autologin re-enters **Kiosk Script Session**, which
+runs `~/.local/bin/gnome-kiosk-script` → `mm-viewer.py`.
+
+Manual gear fallback (only if dbus set fails): at GDM select user → gear →
+**Kiosk Script Session (Wayland Display Server)** → sign in.
 
 Smoke viewer inside the current session (optional; may fail from SSH/agent):
 
