@@ -1,6 +1,7 @@
 const path = require("node:path");
 
 const {
+	BACKGROUND_ADMIN_FIELDS,
 	defaultBackground,
 	normalizeBackground,
 	backgroundFromBlockConfig,
@@ -14,6 +15,16 @@ const { compileLayout, blockToModule } = require("../../../js/layout/compiler");
 describe("layout background", () => {
 	beforeAll(() => {
 		global.root_path = path.resolve(__dirname, "../../..");
+	});
+
+	it("exposes opacity as a range field in the admin schema", () => {
+		const opacity = BACKGROUND_ADMIN_FIELDS.find((f) => f.key === "opacity");
+		const source = BACKGROUND_ADMIN_FIELDS.find((f) => f.key === "source");
+		expect(opacity?.type).toBe("range");
+		expect(opacity?.min).toBe(0);
+		expect(opacity?.max).toBe(1);
+		expect(source?.type).toBe("imageSource");
+		expect(source?.optionsUrl).toBe("/api/layout/background-images");
 	});
 
 	it("normalizes missing background to disabled defaults", () => {

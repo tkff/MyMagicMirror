@@ -15,18 +15,18 @@ Third-party clones (`internet-monitor`, `Hsl-stops`, `calendar_monthly`, …) st
 
 ## Background pictures (layout / screen setting)
 
-Background is a **screen setting**, not a placeable catalog module. Configure it in Admin → **Layout** → **Screen settings** → **Background**.
+Background is a **screen setting**, not a placeable catalog module. Configure it in Admin → **Layout** → **Screen settings** → **Background** (picture picker + opacity slider).
 
 Runtime still uses `modules/Wallpaper/` under the hood. Each screen stores a `background` object:
 
-| Field           | Meaning                                                 |
-| --------------- | ------------------------------------------------------- |
-| `enabled`       | Show wallpaper on this screen                           |
-| `source`        | `local:Wallpapers`, `local:/abs/path`, or `http(s)` URL |
-| `opacity`       | Layer opacity 0–1                                       |
-| `size`          | CSS `object-fit` (`cover` / `contain` / `fill`)         |
-| `filter`        | CSS filter (default dims for readable overlays)         |
-| `slideInterval` | Folder slideshow interval in ms                         |
+| Field           | Meaning                                                                                         |
+| --------------- | ----------------------------------------------------------------------------------------------- |
+| `enabled`       | Show wallpaper on this screen                                                                   |
+| `source`        | `local:Wallpapers` (folder), `local:Wallpapers/file.jpg`, `/media/…`, `local:/abs/path`, or URL |
+| `opacity`       | Layer opacity 0–1 (admin range slider)                                                          |
+| `size`          | CSS `object-fit` (`cover` / `contain` / `fill`)                                                 |
+| `filter`        | CSS filter (default dims for readable overlays)                                                 |
+| `slideInterval` | Folder slideshow interval in ms                                                                 |
 
 Orientation follows the screen (portrait → vertical, landscape → horizontal). Legacy layout blocks with `plugin: "wallpaper"` are migrated into `screen.background` on load/save.
 

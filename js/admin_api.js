@@ -188,6 +188,14 @@ function registerAdminApi (app, options = {}) {
 		}
 	});
 
+	app.get("/api/layout/background-images", (_req, res) => {
+		try {
+			res.json(layout.listBackgroundImages());
+		} catch (err) {
+			res.status(500).json({ error: err.message });
+		}
+	});
+
 	app.get("/api/layout/compiled", (_req, res) => {
 		try {
 			res.json(layout.compileLayout());

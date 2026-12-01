@@ -106,6 +106,178 @@
 	}
 
 	/**
+	 * Mark the selected thumbnail in an imageSource picker.
+	 * @param {HTMLElement} grid
+	 * @param {string} source
+	 */
+	function syncImageSourceSelection (grid, source) {
+		const selected = String(source ?? "");
+		for (const btn of grid.querySelectorAll(".cfg-image-pick")) {
+			const on = btn.dataset.source === selected;
+			btn.classList.toggle("is-selected", on);
+			btn.setAttribute("aria-pressed", on ? "true" : "false");
+		}
+	}
+
+	/**
+	 * Build an image-source picker (thumbnails + custom path/URL + optional upload).
+	 * @param {object} field
+	 * @param {unknown} current
+	 * @param {string} id
+	 * @param {string} labelText
+	 * @param {HTMLElement} wrap
+	 * @returns {HTMLElement}
+	 */
+	function renderImageSourceField (field, current, id, labelText, wrap) {
+		const label = document.createElement("label");
+		label.setAttribute("for", id);
+		label.textContent = labelText;
+		wrap.appendChild(label);
+
+		if (field.help) {
+			const help = document.createElement("p");
+			help.className = "hint";
+			help.textContent = field.help;
+			wrap.appendChild(help);
+		}
+
+		const picker = document.createElement("div");
+		picker.className = "cfg-image-source";
+
+		const grid = document.createElement("div");
+		grid.className = "cfg-image-grid";
+		grid.setAttribute("role", "group");
+		grid.setAttribute("aria-label", labelText);
+		picker.appendChild(grid);
+
+		const status = document.createElement("p");
+		status.className = "hint cfg-image-status";
+		status.textContent = "Loading pictures…";
+		picker.appendChild(status);
+
+		const customRow = document.createElement("div");
+		customRow.className = "cfg-image-custom";
+		const customLabel = document.createElement("label");
+		customLabel.setAttribute("for", id);
+		customLabel.textContent = "Or custom path / URL";
+		const input = document.createElement("input");
+		input.type = "text";
+		input.id = id;
+		input.className = "cfg-image-source-input";
+		input.value = current ?? field.default ?? "";
+		if (field.placeholder) input.placeholder = field.placeholder;
+		input.addEventListener("input", () => syncImageSourceSelection(grid, input.value));
+		customRow.appendChild(customLabel);
+		customRow.appendChild(input);
+		picker.appendChild(customRow);
+
+		const uploadRow = document.createElement("div");
+		uploadRow.className = "cfg-image-upload";
+		const fileInput = document.createElement("input");
+		fileInput.type = "file";
+		fileInput.accept = "image/*";
+		fileInput.className = "cfg-image-file";
+		const uploadBtn = document.createElement("button");
+		uploadBtn.type = "button";
+		uploadBtn.className = "cfg-image-upload-btn";
+		uploadBtn.textContent = "Upload image";
+		uploadRow.appendChild(fileInput);
+		uploadRow.appendChild(uploadBtn);
+		picker.appendChild(uploadRow);
+
+		/**
+		 * @param {object[]} items
+		 */
+		function fillGrid (items) {
+			grid.replaceChildren();
+			for (const item of items) {
+				const btn = document.createElement("button");
+				btn.type = "button";
+				btn.className = "cfg-image-pick";
+				btn.dataset.source = item.source;
+				btn.title = item.label || item.source;
+				btn.setAttribute("aria-label", item.label || item.source);
+				btn.setAttribute("aria-pressed", "false");
+				if (item.kind === "folder" || !item.thumbUrl) {
+					btn.classList.add("is-folder");
+					btn.innerHTML = `<span class="cfg-image-folder-label">${esc(item.label || "Folder")}</span>`;
+				} else {
+					btn.innerHTML = `<img src="${esc(item.thumbUrl)}" alt="" loading="lazy" /><span class="cfg-image-pick-label">${esc(item.label || "")}</span>`;
+				}
+				btn.addEventListener("click", () => {
+					input.value = item.source;
+					syncImageSourceSelection(grid, item.source);
+					input.dispatchEvent(new Event("input", { bubbles: true }));
+					input.dispatchEvent(new Event("change", { bubbles: true }));
+				});
+				grid.appendChild(btn);
+			}
+			syncImageSourceSelection(grid, input.value);
+		}
+
+		/**
+		 *
+		 */
+		async function loadOptions () {
+			const url = field.optionsUrl || "/api/layout/background-images";
+			try {
+				const res = await fetch(url, { headers: { Accept: "application/json" } });
+				const data = await res.json().catch(() => ({}));
+				if (!res.ok) throw new Error(data.error || res.statusText);
+				const items = Array.isArray(data.items) ? data.items : [];
+				fillGrid(items);
+				status.textContent = items.length
+					? "Click a picture to select it. Upload adds to the media library."
+					: "No pictures found yet — upload one below.";
+			} catch (err) {
+				status.textContent = `Could not load pictures: ${err.message}`;
+			}
+		}
+
+		uploadBtn.addEventListener("click", () => {
+			const file = fileInput.files?.[0];
+			if (!file) {
+				status.textContent = "Choose an image file first.";
+				return;
+			}
+			const reader = new FileReader();
+			reader.onload = async () => {
+				try {
+					uploadBtn.disabled = true;
+					status.textContent = "Uploading…";
+					const res = await fetch("/api/media", {
+						method: "POST",
+						headers: { "Content-Type": "application/json" },
+						body: JSON.stringify({
+							filename: file.name,
+							dataBase64: reader.result,
+							mime: file.type
+						})
+					});
+					const saved = await res.json().catch(() => ({}));
+					if (!res.ok) throw new Error(saved.error || res.statusText);
+					input.value = saved.url;
+					fileInput.value = "";
+					await loadOptions();
+					syncImageSourceSelection(grid, input.value);
+					input.dispatchEvent(new Event("input", { bubbles: true }));
+					input.dispatchEvent(new Event("change", { bubbles: true }));
+					status.textContent = `Selected upload: ${saved.id}`;
+				} catch (err) {
+					status.textContent = err.message;
+				} finally {
+					uploadBtn.disabled = false;
+				}
+			};
+			reader.readAsDataURL(file);
+		});
+
+		wrap.appendChild(picker);
+		loadOptions();
+		return wrap;
+	}
+
+	/**
 	 * @param {object} field
 	 * @param {unknown} value
 	 * @param {string} path
@@ -128,6 +300,10 @@
 		if (field.type === "boolean") {
 			wrap.innerHTML = `<label class="cfg-check"><input type="checkbox" id="${esc(id)}" ${current ? "checked" : ""} /> ${esc(labelText)}</label>`;
 			return wrap;
+		}
+
+		if (field.type === "imageSource") {
+			return renderImageSourceField(field, current, id, labelText, wrap);
 		}
 
 		if (field.type === "list") {
@@ -325,6 +501,9 @@
 		if (type === "select") return wrap.querySelector("select")?.value ?? "";
 		if (type === "text") return wrap.querySelector("textarea")?.value ?? "";
 		if (type === "password") return wrap.querySelector("input")?.value ?? "";
+		if (type === "imageSource") {
+			return wrap.querySelector(".cfg-image-source-input")?.value ?? "";
+		}
 		return wrap.querySelector("input")?.value ?? "";
 	}
 
