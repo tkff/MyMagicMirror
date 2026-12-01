@@ -1,9 +1,33 @@
 /**
  * Build / read admin config forms from adminSchema field descriptors.
- * No raw JSON editors — text, number, checkbox, select, color, list, object.
+ * No raw JSON editors — text, number, range/slider, checkbox, select, color, list, object.
  * @param global
  */
 (function (global) {
+
+	/**
+	 * @param {string} type
+	 * @returns {boolean}
+	 */
+	function isNumericType (type) {
+		return type === "number" || type === "range" || type === "slider";
+	}
+
+	/**
+	 * @param {unknown} value
+	 * @param {unknown} step
+	 * @returns {string}
+	 */
+	function formatRangeValue (value, step) {
+		const num = Number(value);
+		if (!Number.isFinite(num)) return "";
+		const stepNum = Number(step);
+		if (!Number.isFinite(stepNum) || stepNum <= 0) return String(num);
+		const decimals = String(stepNum).includes(".")
+			? String(stepNum).split(".")[1].length
+			: 0;
+		return num.toFixed(decimals);
+	}
 
 	/**
 	 * @param {string} str
@@ -157,8 +181,8 @@
 			items.forEach((item, i) => addRow(item, i));
 			addBtn.addEventListener("click", () => {
 				const blank = itemField.type === "object"
-					? Object.fromEntries((itemField.fields || []).map((f) => [f.key, f.default ?? (f.type === "boolean" ? false : f.type === "number" ? 0 : "")]))
-					: itemField.default ?? (itemField.type === "number" ? 0 : "");
+					? Object.fromEntries((itemField.fields || []).map((f) => [f.key, f.default ?? (f.type === "boolean" ? false : isNumericType(f.type) ? 0 : "")]))
+					: itemField.default ?? (isNumericType(itemField.type) ? 0 : "");
 				addRow(blank, rows.children.length);
 			});
 			return wrap;
@@ -212,6 +236,29 @@
 			if (field.step !== null && field.step !== undefined) input.step = field.step;
 			else input.step = "any";
 			input.value = current ?? "";
+		} else if (field.type === "range" || field.type === "slider") {
+			const row = document.createElement("div");
+			row.className = "cfg-range";
+			input = document.createElement("input");
+			input.type = "range";
+			input.id = id;
+			input.className = "cfg-range-input";
+			input.min = field.min !== null && field.min !== undefined ? field.min : 0;
+			input.max = field.max !== null && field.max !== undefined ? field.max : 1;
+			input.step = field.step !== null && field.step !== undefined ? field.step : 0.05;
+			const initial = current ?? field.default ?? input.min;
+			input.value = initial;
+			const valueOut = document.createElement("output");
+			valueOut.className = "cfg-range-value";
+			valueOut.htmlFor = id;
+			valueOut.textContent = formatRangeValue(input.value, input.step);
+			input.addEventListener("input", () => {
+				valueOut.textContent = formatRangeValue(input.value, input.step);
+			});
+			row.appendChild(input);
+			row.appendChild(valueOut);
+			wrap.appendChild(row);
+			return wrap;
 		} else if (field.type === "color") {
 			input = document.createElement("input");
 			input.type = "color";
@@ -268,7 +315,7 @@
 			}
 			return out;
 		}
-		if (type === "number") {
+		if (isNumericType(type)) {
 			const raw = wrap.querySelector("input")?.value;
 			if (raw === "" || raw === null || raw === undefined) return null;
 			const num = Number(raw);

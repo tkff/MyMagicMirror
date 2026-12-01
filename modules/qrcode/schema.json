@@ -134,7 +134,7 @@
 		{
 			"key": "backgroundOpacity",
 			"label": "Background opacity",
-			"type": "number",
+			"type": "range",
 			"default": 1,
 			"min": 0,
 			"max": 1,
