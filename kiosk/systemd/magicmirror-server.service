@@ -10,7 +10,7 @@ Type=simple
 WorkingDirectory=%h/MyMagicMirror
 # Prefer system Node; do not rely on interactive shell PATH (Cursor agent node).
 Environment=NODE_ENV=production
-Environment=PATH=/usr/local/bin:/usr/bin:/bin
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
 ExecStart=/usr/bin/node ./serveronly
 # Always restart for kiosk longevity (clean exits, crashes, OOM kills).
 Restart=always
