@@ -4,11 +4,11 @@
 			"key": "defaultZoomLevel",
 			"label": "Zoom level",
 			"type": "number",
-			"default": 8,
+			"default": 7,
 			"min": 1,
-			"max": 18,
+			"max": 7,
 			"step": 1,
-			"help": "Leaflet zoom for the rain map (1–18). With a single map position this is the map zoom; with multiple positions it is the fallback when a position omits zoom."
+			"help": "Map zoom (1–7). This is the only zoom control; map positions no longer expose a separate zoom."
 		},
 		{
 			"key": "mapHeight",
@@ -63,6 +63,21 @@
 			"default": 300,
 			"min": 30,
 			"step": 30
+		},
+		{
+			"key": "mapPositions",
+			"label": "Map positions",
+			"type": "list",
+			"default": [{ "lat": 49.41, "lng": 8.717, "loops": 1 }],
+			"item": {
+				"type": "object",
+				"fields": [
+					{ "key": "lat", "label": "Latitude", "type": "number", "default": 49.41 },
+					{ "key": "lng", "label": "Longitude", "type": "number", "default": 8.717 },
+					{ "key": "loops", "label": "Loops", "type": "number", "default": 1, "min": 1, "step": 1 }
+				]
+			},
+			"help": "Centers the map cycles through. Zoom comes from Zoom level above (not per position)."
 		}
 	]
 }
