@@ -1384,7 +1384,29 @@
 			"module": "rain-map",
 			"status": "ready",
 			"description": "Animated precip map",
-			"configSchema": []
+			"configSchema": [
+				{
+					"key": "defaultZoomLevel",
+					"label": "Zoom level",
+					"type": "number",
+					"default": 8,
+					"min": 1,
+					"max": 18,
+					"step": 1
+				},
+				{
+					"key": "mapHeight",
+					"label": "Map height",
+					"type": "string",
+					"default": "420px"
+				},
+				{
+					"key": "mapWidth",
+					"label": "Map width",
+					"type": "string",
+					"default": "420px"
+				}
+			]
 		},
 		{
 			"id": "tides",

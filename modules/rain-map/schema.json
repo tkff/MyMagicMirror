@@ -1,0 +1,68 @@
+{
+	"fields": [
+		{
+			"key": "defaultZoomLevel",
+			"label": "Zoom level",
+			"type": "number",
+			"default": 8,
+			"min": 1,
+			"max": 18,
+			"step": 1,
+			"help": "Leaflet zoom for the rain map (1–18). With a single map position this is the map zoom; with multiple positions it is the fallback when a position omits zoom."
+		},
+		{
+			"key": "mapHeight",
+			"label": "Map height",
+			"type": "string",
+			"default": "420px"
+		},
+		{
+			"key": "mapWidth",
+			"label": "Map width",
+			"type": "string",
+			"default": "420px"
+		},
+		{
+			"key": "colorScheme",
+			"label": "Color scheme",
+			"type": "number",
+			"default": 2,
+			"min": 0,
+			"max": 8,
+			"step": 1,
+			"help": "RainViewer radar color scheme (0–8)."
+		},
+		{
+			"key": "displayTime",
+			"label": "Display time",
+			"type": "boolean",
+			"default": true
+		},
+		{
+			"key": "displayTimeline",
+			"label": "Display timeline",
+			"type": "boolean",
+			"default": true
+		},
+		{
+			"key": "displayClockSymbol",
+			"label": "Display clock symbol",
+			"type": "boolean",
+			"default": true
+		},
+		{
+			"key": "invertColors",
+			"label": "Invert colors",
+			"type": "boolean",
+			"default": false
+		},
+		{
+			"key": "updateIntervalInSeconds",
+			"label": "Update interval (seconds)",
+			"type": "number",
+			"default": 300,
+			"min": 30,
+			"step": 30
+		}
+	]
+}
