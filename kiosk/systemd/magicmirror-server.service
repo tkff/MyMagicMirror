@@ -1,8 +1,9 @@
 [Unit]
 Description=MagicMirror² HTTP server (serveronly)
-Documentation=https://docs.magicmirror.builders/
-After=network-online.target
-Wants=network-online.target
+Documentation=file:%h/MyMagicMirror/kiosk/README.md
+# User systemd has no network-online.target; do not Wants= it (LoadState=not-found).
+# The app retries outbound APIs; local :8080 should come up as soon as the user manager starts.
+After=default.target
 
 [Service]
 Type=simple
@@ -11,9 +12,14 @@ WorkingDirectory=%h/MyMagicMirror
 Environment=NODE_ENV=production
 Environment=PATH=/usr/local/bin:/usr/bin:/bin
 ExecStart=/usr/bin/node ./serveronly
-Restart=on-failure
-RestartSec=3
-TimeoutStopSec=15
+# Always restart for kiosk longevity (clean exits, crashes, OOM kills).
+Restart=always
+RestartSec=5
+# Avoid tight crash loops; still recover within a minute.
+StartLimitIntervalSec=60
+StartLimitBurst=10
+TimeoutStopSec=20
+KillMode=mixed
 StandardOutput=journal
 StandardError=journal
 SyslogIdentifier=magicmirror-server

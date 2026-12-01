@@ -1,64 +1,95 @@
 # Wayland kiosk shell (GNOME Kiosk + WebKit viewer)
 
-Replaces Electron / Firefox-on-Ubuntu-desktop as the MagicMirror display path on
-Ubuntu Wayland (Raspberry Pi OK). The MM² Node server and modules stay unchanged.
+Long-run MagicMirror stack on Ubuntu Wayland (Raspberry Pi OK). The Node
+`serveronly` process and modules stay unchanged; **PM2 is not used**.
+
+```
+GDM (autologin optional)
+  └─ GNOME Kiosk Script Session (Wayland)
+        └─ ~/.local/bin/gnome-kiosk-script  →  kiosk/mm-viewer.py
+              └─ http://127.0.0.1:8080/
+systemd --user (linger)
+  └─ magicmirror-server.service  →  /usr/bin/node ./serveronly
+```
 
 ## Layout
 
-| Path                                 | Role                                                             |
-| ------------------------------------ | ---------------------------------------------------------------- |
-| `mm-viewer.py`                       | Fullscreen WebKit viewer (`http://127.0.0.1:8080/`)              |
-| `gnome-kiosk-script`                 | Crash-loop wrapper installed to `~/.local/bin/`                  |
-| `window-config.ini`                  | GNOME Kiosk fullscreen rules                                     |
-| `systemd/magicmirror-server.service` | `serveronly` under systemd --user                                |
-| `install-wayland-kiosk.sh`           | One-shot host install (**needs sudo**)                           |
-| `enable-server-user.sh`              | Phase 0 only: systemd server + stop PM2 browser/server (no sudo) |
+| Path                                 | Role                                             |
+| ------------------------------------ | ------------------------------------------------ |
+| `mm-viewer.py`                       | Fullscreen WebKit viewer                         |
+| `gnome-kiosk-script`                 | Crash-loop wrapper → `~/.local/bin/`             |
+| `window-config.ini`                  | GNOME Kiosk fullscreen rules                     |
+| `systemd/magicmirror-server.service` | `serveronly` under systemd --user                |
+| `enable-server-user.sh`              | Install/enable unit; retire PM2 (no sudo)        |
+| `disable-legacy-pm2.sh`              | Stop PM2 apps + kill daemon + empty dump         |
+| `status.sh`                          | Health report (unit, linger, :8080, PM2, viewer) |
+| `install-wayland-kiosk.sh`           | Host packages + linger (**needs sudo**)          |
 
-## Switch / test
-
-### Phase 0 (no sudo)
+## Enable / start (ucmedia on `mm`)
 
 ```bash
-cd ~/MyMagicMirror
+cd ~/MyMagicMirror   # or a worktree that contains these scripts
 ./kiosk/enable-server-user.sh
-curl -sf -o /dev/null http://127.0.0.1:8080/ && echo server-ok
+./kiosk/status.sh
 journalctl --user -u magicmirror-server -n 50 --no-pager
 ```
 
-Smoke-test the viewer inside the **current** Ubuntu session (temporary):
-
-```bash
-WAYLAND_DISPLAY=wayland-0 python3 kiosk/mm-viewer.py
-# Quit with Alt+F4 / close; does not switch GDM session.
-```
-
-### Phase 1 (sudo once)
+One-time host pieces (packages + linger):
 
 ```bash
 sudo ./kiosk/install-wayland-kiosk.sh
 ```
 
-Then on the attached display:
+Confirm linger and unit:
 
-1. Log out (or reboot).
-2. GDM gear menu → **Kiosk Script Session (Wayland Display Server)**.
-3. Sign in as the mirror user (`ucmedia` on this machine).
+```bash
+loginctl show-user "$USER" -p Linger    # Linger=yes
+systemctl --user is-enabled magicmirror-server
+systemctl --user is-active magicmirror-server
+curl -sf -o /dev/null http://127.0.0.1:8080/ && echo server-ok
+```
 
-Portrait: `~/.config/monitors.xml` already uses `<rotation>right</rotation>` (HDMI-1
-SyncMaster) — same as the previous Electron `rotation=270` panel.
+### GDM session (display)
 
-### Logs
+Autologin may already be on (`/etc/gdm3/custom.conf`). The **session type** must
+still be **Kiosk Script Session (Wayland Display Server)** once:
+
+1. At GDM (or after logout), select user `ucmedia`.
+2. Gear menu → **Kiosk Script Session (Wayland Display Server)**.
+3. Sign in. GDM remembers the choice for later autologins.
+
+Until that switch, the server still runs under systemd, but the panel stays on
+the normal Ubuntu GNOME session (Firefox/manual browser is not the long-run path).
+
+Smoke viewer inside the current session (optional; may fail from SSH/agent):
+
+```bash
+WAYLAND_DISPLAY=wayland-0 GDK_BACKEND=wayland python3 kiosk/mm-viewer.py
+```
+
+## Logs
 
 ```bash
 journalctl --user -u magicmirror-server -f
 tail -f ~/.local/state/magicmirror/mm-viewer.log
+./kiosk/status.sh
 ```
 
-### Roll back to Ubuntu desktop
+## Roll back display only
 
-At GDM, pick **Ubuntu** instead of Kiosk Script Session. Server can keep running.
+GDM → **Ubuntu** session. Leave `magicmirror-server` enabled.
+
+## Retire PM2
+
+```bash
+./kiosk/disable-legacy-pm2.sh
+# optional: sudo npm uninstall -g pm2
+```
+
+`enable-server-user.sh` already calls the disable script before restarting the unit.
 
 ## Dependencies
 
-- Runtime today: `python3-gi`, `gir1.2-gtk-3.0`, `gir1.2-webkit2-4.1` (fallback toolkit).
-- Preferred after install script: `gir1.2-webkit-6.0` + GTK4, `gnome-kiosk`, `gnome-kiosk-script-session`.
+- Runtime fallback: `python3-gi`, `gir1.2-gtk-3.0`, `gir1.2-webkit2-4.1`
+- Preferred after install script: `gir1.2-webkit-6.0` + GTK4, `gnome-kiosk`,
+  `gnome-kiosk-script-session`

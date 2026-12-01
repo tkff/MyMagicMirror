@@ -20,8 +20,7 @@ Day-to-day development happens on `develop`. Tagged releases are promoted to `ma
 ## Requirements
 
 - Node.js **≥ 22.18**
-- A browser for the display (recommended: Chromium in kiosk mode on a Pi or NUC)
-- Optional: [pm2](https://pm2.keymetrics.io/) for process management
+- A display client: **GNOME Kiosk + WebKit** on Ubuntu Wayland (see `kiosk/`), or any browser pointed at the server
 
 ## Quick start
 
@@ -51,20 +50,17 @@ http://localhost:8080/admin/
 
 On first run the layout manager seeds `data/layouts/active.json` from the sample. That layout drives which plugins appear on the display. Set `useLayoutManager: false` in `config.js` if you want classic `modules[]` config only.
 
-### Display on a screen (kiosk)
+### Long-run on a Pi / wall display
 
-Run the server on the device, then point a browser at it in kiosk mode, for example:
-
-```bash
-chromium-browser --kiosk --app=http://localhost:8080/
-```
-
-Or manage the server with pm2:
+Prefer **systemd --user** for the server and **GNOME Kiosk Script Session** for the viewer (not PM2):
 
 ```bash
-pm2 start ecosystem.config.js
-pm2 save
+./kiosk/enable-server-user.sh
+sudo ./kiosk/install-wayland-kiosk.sh   # once: packages + linger
+./kiosk/status.sh
 ```
+
+Then at GDM pick **Kiosk Script Session (Wayland Display Server)** once (gear menu). Details: `kiosk/README.md`.
 
 ## Layout & admin
 
