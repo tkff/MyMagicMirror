@@ -372,10 +372,13 @@ function enrichPlugin (plugin) {
 
 	const catalogFields = fieldsFromSchema(plugin.configSchema);
 	const fileFields = fieldsFromSchema(adminSchema);
-	const inferred = Object.keys(defaults).map((key) => {
-		const hint = [...fileFields, ...catalogFields].find((f) => f.key === key);
-		return inferField(key, defaults[key], hint);
-	});
+	const skipInferred = Boolean(adminSchema && adminSchema.includeDefaults === false);
+	const inferred = skipInferred
+		? []
+		: Object.keys(defaults).map((key) => {
+			const hint = [...fileFields, ...catalogFields].find((f) => f.key === key);
+			return inferField(key, defaults[key], hint);
+		});
 
 	let fields = mergeFields(inferred, catalogFields);
 	fields = mergeFields(fields, fileFields);
