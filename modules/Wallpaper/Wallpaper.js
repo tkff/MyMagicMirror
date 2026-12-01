@@ -22,6 +22,8 @@ Module.register("Wallpaper", {
 		maxHeight: Number.MAX_SAFE_INTEGER,
 		nsfw: true,
 		size: "cover",
+		// Overall layer opacity (0–1). Crossfade still animates image opacity 0→1.
+		opacity: 1,
 		shuffle: true,
 		addCacheBuster: true,
 		userPresenceAction: "none",
@@ -80,11 +82,23 @@ Module.register("Wallpaper", {
 			this.content.style.height = this.config.height;
 		}
 
+		this.applyLayerOpacity();
+
 		this.imageElement = null;
 		this.nextImageElement = null;
 
 		this.getData();
 		this.updateTimer = setInterval(() => this.getData(), this.config.updateInterval);
+	},
+
+	/**
+	 * Apply screen-level opacity to the wallpaper layer (not per-image crossfade).
+	 */
+	applyLayerOpacity () {
+		const opacity = Number(this.config.opacity);
+		this.wrapper.style.opacity = Number.isFinite(opacity)
+			? String(Math.min(1, Math.max(0, opacity)))
+			: "1";
 	},
 
 	/**
@@ -111,6 +125,7 @@ Module.register("Wallpaper", {
 			} else if (typeof payload === "object" && payload !== null) {
 				Object.assign(this.config, payload);
 			}
+			this.applyLayerOpacity();
 			clearInterval(this.updateTimer);
 			this.getData();
 			this.updateTimer = setInterval(() => this.getData(), this.config.updateInterval);

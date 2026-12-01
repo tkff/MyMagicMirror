@@ -350,6 +350,12 @@ main {
   font-size: 0.95rem;
 }
 
+.screen-background-box {
+  margin-top: 0.75rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--border);
+}
+
 .block-editor-box {
   margin-top: 0.85rem;
   padding-top: 0.75rem;
@@ -491,6 +497,10 @@ button.danger {
   margin: 0 0 0.45rem;
   font-size: 0.85rem;
   font-weight: 600;
+}
+
+.screen-background-box .cfg-section-title {
+  margin: 0 0 0.25rem;
 }
 
 .config-form {

@@ -13,18 +13,22 @@ All modules live under `modules/<ModuleName>/`. There is no `modules/default/` t
 
 Third-party clones (`internet-monitor`, `Hsl-stops`, `calendar_monthly`, …) stay gitignored unless allowlisted.
 
-## Background pictures (`Wallpaper`)
+## Background pictures (layout / screen setting)
 
-Lives at `modules/Wallpaper/`.
+Background is a **screen setting**, not a placeable catalog module. Configure it in Admin → **Layout** → **Screen settings** → **Background**.
 
-Configure `source`:
+Runtime still uses `modules/Wallpaper/` under the hood. Each screen stores a `background` object:
 
-- `local:Wallpapers` — images in `modules/Wallpaper/Wallpapers/` (default)
-- `local:/absolute/path/to/folder` — any local directory
-- `https://…` / `http://…` — single image URL
-- Remote catalogs still supported (`bing`, Reddit paths, Flickr, etc.)
+| Field           | Meaning                                                 |
+| --------------- | ------------------------------------------------------- |
+| `enabled`       | Show wallpaper on this screen                           |
+| `source`        | `local:Wallpapers`, `local:/abs/path`, or `http(s)` URL |
+| `opacity`       | Layer opacity 0–1                                       |
+| `size`          | CSS `object-fit` (`cover` / `contain` / `fill`)         |
+| `filter`        | CSS filter (default dims for readable overlays)         |
+| `slideInterval` | Folder slideshow interval in ms                         |
 
-Portrait mirror defaults: `orientation: "vertical"`, `size: "cover"`, dimming `filter` so overlays stay readable.
+Orientation follows the screen (portrait → vertical, landscape → horizontal). Legacy layout blocks with `plugin: "wallpaper"` are migrated into `screen.background` on load/save.
 
 ## Loader note
 

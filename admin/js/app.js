@@ -24,6 +24,8 @@ const state = {
 	layout: null,
 	templates: [],
 	modules: [],
+	backgroundFields: [],
+	backgroundDefaults: null,
 	selectedScreenId: null,
 	selectedModuleId: null,
 	selectedBlockId: null
@@ -55,8 +57,16 @@ const el = {
 	screenSchedTz: document.getElementById("screen-sched-tz"),
 	screenSchedDays: document.getElementById("screen-sched-days"),
 	screenSchedStart: document.getElementById("screen-sched-start"),
-	screenSchedEnd: document.getElementById("screen-sched-end")
+	screenSchedEnd: document.getElementById("screen-sched-end"),
+	screenBackgroundForm: document.getElementById("screen-background-form")
 };
+
+/**
+ * @returns {object}
+ */
+function defaultBackground () {
+	return { ...(state.backgroundDefaults || { enabled: false, source: "local:Wallpapers", opacity: 1, size: "cover" }) };
+}
 
 /**
  *
@@ -164,8 +174,9 @@ function addModuleToSlot (moduleId, slotId) {
 	for (const field of mod.configSchema || []) {
 		if (field.default !== undefined) config[field.key] = field.default;
 	}
-	if (mod.id === "wallpaper") {
-		config.orientation = screen.orientation === "landscape" ? "horizontal" : "vertical";
+	if (mod.id === "wallpaper" || mod.module === "Wallpaper") {
+		setStatus("Background is a screen setting — use Layout → Screen settings", "err");
+		return;
 	}
 
 	const block = {
@@ -319,20 +330,6 @@ function fillScheduleFields (schedule, enabledEl, daysEl, startEl, endEl, tzEl) 
 
 /**
  *
- * @param screen
- */
-function syncWallpaperBlocksToOrientation (screen) {
-	if (!screen) return;
-	const wallOrient = screen.orientation === "landscape" ? "horizontal" : "vertical";
-	for (const block of screen.blocks || []) {
-		if (block.plugin !== "wallpaper") continue;
-		block.config = block.config && typeof block.config === "object" ? { ...block.config } : {};
-		block.config.orientation = wallOrient;
-	}
-}
-
-/**
- *
  * @param orientation
  */
 function setScreenOrientation (orientation) {
@@ -340,11 +337,44 @@ function setScreenOrientation (orientation) {
 	if (!screen) return;
 	const next = orientation === "landscape" ? "landscape" : "portrait";
 	screen.orientation = next;
-	syncWallpaperBlocksToOrientation(screen);
 	if (el.orientationSelect) el.orientationSelect.value = next;
 	syncOrientToggle();
 	renderTemplateGallery();
 	renderScreens();
+}
+
+/**
+ * Render screen background form in Screen settings.
+ */
+function syncBackgroundFormFromState () {
+	const screen = currentScreen();
+	if (!el.screenBackgroundForm) return;
+	if (!screen) {
+		el.screenBackgroundForm.innerHTML = "";
+		return;
+	}
+	if (!screen.background || typeof screen.background !== "object") {
+		screen.background = defaultBackground();
+	}
+	window.ConfigForm.buildConfigForm(
+		el.screenBackgroundForm,
+		state.backgroundFields || [],
+		screen.background
+	);
+}
+
+/**
+ * Read background form into the current screen.
+ */
+function commitBackgroundForm () {
+	const screen = currentScreen();
+	if (!screen || !el.screenBackgroundForm) return;
+	// Hidden showIf fields are omitted from the form read — keep prior values.
+	screen.background = {
+		...defaultBackground(),
+		...(screen.background && typeof screen.background === "object" ? screen.background : {}),
+		...window.ConfigForm.readConfigForm(el.screenBackgroundForm)
+	};
 }
 
 /**
@@ -377,6 +407,7 @@ function syncScreenFieldsFromState () {
 		el.screenSchedEnd,
 		el.screenSchedTz
 	);
+	syncBackgroundFormFromState();
 }
 
 /**
@@ -388,7 +419,7 @@ function commitScreenFields () {
 	screen.name = el.screenName.value.trim() || screen.id;
 	screen.templateId = el.templateSelect.value;
 	screen.orientation = el.orientationSelect?.value === "landscape" ? "landscape" : "portrait";
-	syncWallpaperBlocksToOrientation(screen);
+	commitBackgroundForm();
 	screen.schedule = scheduleFromFields(
 		el.screenSchedEnabled,
 		el.screenSchedDays,
@@ -508,6 +539,8 @@ function renderModules () {
 	el.moduleList.innerHTML = "";
 	const groups = {};
 	for (const mod of state.modules) {
+		// Wallpaper is a screen setting, not placeable
+		if (mod.id === "wallpaper" || mod.module === "Wallpaper" || mod.placeable === false) continue;
 		groups[mod.category] = groups[mod.category] || [];
 		groups[mod.category].push(mod);
 	}
@@ -751,14 +784,17 @@ function escapeAttr (str) {
  */
 async function loadAll () {
 	setStatus("Loading…");
-	const [layoutDoc, templates, catalog] = await Promise.all([
+	const [layoutDoc, templates, catalog, backgroundSchema] = await Promise.all([
 		api("/api/layout"),
 		api("/api/templates"),
-		api("/api/plugins")
+		api("/api/plugins"),
+		api("/api/layout/background-schema")
 	]);
 	state.layout = layoutDoc;
 	state.templates = templates;
 	state.modules = catalog.plugins || [];
+	state.backgroundFields = backgroundSchema.fields || [];
+	state.backgroundDefaults = backgroundSchema.defaults || null;
 	state.selectedScreenId = layoutDoc.activeScreenId || layoutDoc.screens?.[0]?.id || null;
 	for (const screen of state.layout.screens || []) {
 		if (screen.orientation !== "landscape" && screen.orientation !== "portrait") {
@@ -804,6 +840,7 @@ document.getElementById("btn-add-screen").addEventListener("click", () => {
 		templateId: state.templates[0]?.id || "classic-mirror",
 		orientation: currentOrientation(),
 		schedule: null,
+		background: defaultBackground(),
 		blocks: [{ id: uid("alert"), plugin: "alert", slot: null, config: {}, schedule: null }]
 	});
 	state.selectedScreenId = id;
