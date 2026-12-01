@@ -1,7 +1,7 @@
 // cspell:words qrcode vcard SMSTO nopass
 const fs = require("node:fs");
 const path = require("node:path");
-const { buildQrPayload, escapeWifi, QR_TYPES, WIFI_SECURITY } = require("../../../../modules/qrcode/payload");
+const { buildQrPayload, escapeWifi, clampOpacity, hexWithOpacity, QR_TYPES, WIFI_SECURITY } = require("../../../../modules/qrcode/payload");
 
 const schema = JSON.parse(fs.readFileSync(path.join(__dirname, "../../../../modules/qrcode/schema.json"), "utf8"));
 
@@ -107,6 +107,24 @@ describe("qrcode payload", () => {
 		expect(() => buildQrPayload({ type: "bitcoin" })).toThrow("unknown type");
 	});
 
+	describe("background opacity", () => {
+		it("defaults missing opacity to fully opaque white", () => {
+			expect(clampOpacity(undefined)).toBe(1);
+			expect(clampOpacity(null)).toBe(1);
+			expect(clampOpacity("")).toBe(1);
+			expect(hexWithOpacity("#ffffff")).toBe("#ffffffff");
+			expect(hexWithOpacity(undefined, undefined)).toBe("#ffffffff");
+		});
+
+		it("clamps and encodes alpha as #RRGGBBAA", () => {
+			expect(clampOpacity(-1)).toBe(0);
+			expect(clampOpacity(2)).toBe(1);
+			expect(hexWithOpacity("#fff", 0.5)).toBe("#ffffff80");
+			expect(hexWithOpacity("#00ff00", 0)).toBe("#00ff0000");
+			expect(hexWithOpacity("#11223344", 1)).toBe("#112233ff");
+		});
+	});
+
 	describe("admin schema.json", () => {
 		const fields = new Map(schema.fields.map((f) => [f.key, f]));
 		const optionValues = (key) => fields.get(key).options.map((o) => o.value);
@@ -129,6 +147,16 @@ describe("qrcode payload", () => {
 			const qrModule = path.join(__dirname, "../../../../modules/qrcode/qrcode.js");
 			const source = fs.readFileSync(qrModule, "utf8");
 			for (const key of fields.keys()) expect(source).toContain(`${key}:`);
+		});
+
+		it("exposes backgroundOpacity as a 0–1 number field", () => {
+			const field = fields.get("backgroundOpacity");
+			expect(field).toEqual(expect.objectContaining({
+				type: "number",
+				default: 1,
+				min: 0,
+				max: 1
+			}));
 		});
 	});
 });
