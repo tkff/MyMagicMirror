@@ -1,12 +1,14 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const Log = require("logger");
+const { migrateLayoutBackgrounds, defaultBackground } = require("./background");
 
 const DATA_ROOT = () => path.join(global.root_path, "data");
 const LAYOUT_PATH = () => path.join(DATA_ROOT(), "layouts", "active.json");
 const LAYOUT_SAMPLE_PATH = () => path.join(DATA_ROOT(), "layouts", "active.json.sample");
 const TEMPLATES_DIR = () => path.join(DATA_ROOT(), "templates");
 const CATALOG_PATH = () => path.join(global.root_path, "modules", "plugin-catalog.json");
+const WALLPAPER_MODULE_NAMES = new Set(["Wallpaper", "wallpaper"]);
 
 /**
  * Ensure layout data dirs exist and seed active.json from sample if missing.
@@ -31,6 +33,7 @@ function ensureLayoutFiles () {
 						name: "Home",
 						templateId: "classic-mirror",
 						schedule: null,
+						background: defaultBackground(),
 						blocks: []
 					}
 				],
@@ -48,7 +51,9 @@ function ensureLayoutFiles () {
 function loadLayout () {
 	ensureLayoutFiles();
 	const raw = fs.readFileSync(LAYOUT_PATH(), "utf8");
-	return JSON.parse(raw);
+	const layout = JSON.parse(raw);
+	migrateLayoutBackgrounds(layout);
+	return layout;
 }
 
 /**
@@ -64,6 +69,8 @@ function saveLayout (layout) {
 	}
 	layout.version = layout.version || 1;
 	if (!Array.isArray(layout.loops)) layout.loops = [];
+
+	migrateLayoutBackgrounds(layout);
 
 	for (const screen of layout.screens) {
 		if (!screen || typeof screen !== "object") continue;
@@ -153,6 +160,8 @@ function discoverMissingPlugins (plugins) {
 		known.add(plugin.module);
 		known.add(plugin.module.split("/").pop());
 	}
+	// Wallpaper is a layout/core setting, not a placeable catalog module
+	for (const name of WALLPAPER_MODULE_NAMES) known.add(name);
 
 	let dirs;
 	try {

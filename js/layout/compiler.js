@@ -1,6 +1,11 @@
 const Log = require("logger");
 const store = require("./store");
 const { isBlockVisible, isScreenActive } = require("./schedule");
+const {
+	isWallpaperBlock,
+	migrateLayoutBackgrounds,
+	wallpaperModuleFromBackground
+} = require("./background");
 
 /**
  * Resolve which screen should be active.
@@ -53,6 +58,12 @@ function blockToModule (block, plugin, template, screen = null) {
 		return null;
 	}
 
+	// Wallpaper is a screen setting, not a placeable block
+	if (isWallpaperBlock(block) || plugin.id === "wallpaper" || plugin.module === "Wallpaper") {
+		Log.warn(`Layout: skipping placeable wallpaper block ${block.id} (use screen.background)`);
+		return null;
+	}
+
 	const entry = {
 		module: plugin.module,
 		config: block.config && typeof block.config === "object" ? { ...block.config } : {}
@@ -71,12 +82,6 @@ function blockToModule (block, plugin, template, screen = null) {
 		entry.position = slot?.mmPosition || block.slot;
 	}
 
-	// Keep Wallpaper in sync with the screen's landscape/portrait choice
-	const wallpaperOrient = wallpaperOrientationFromScreen(screen?.orientation);
-	if (wallpaperOrient && (plugin.id === "wallpaper" || plugin.module === "Wallpaper")) {
-		entry.config.orientation = wallpaperOrient;
-	}
-
 	return entry;
 }
 
@@ -89,7 +94,7 @@ function blockToModule (block, plugin, template, screen = null) {
  * @returns {{ modules: object[], screen: object|null, layout: object }}
  */
 function compileLayout (layout, options = {}) {
-	const doc = layout || store.loadLayout();
+	const doc = migrateLayoutBackgrounds(layout || store.loadLayout());
 	const now = options.now || new Date();
 	const applySchedules = options.applySchedules !== false;
 
@@ -103,6 +108,9 @@ function compileLayout (layout, options = {}) {
 	const pluginsById = Object.fromEntries((catalog.plugins || []).map((p) => [p.id, p]));
 
 	const modules = [];
+	const backgroundModule = wallpaperModuleFromBackground(screen.background, screen.orientation);
+	if (backgroundModule) modules.push(backgroundModule);
+
 	for (const block of screen.blocks || []) {
 		if (applySchedules && !isBlockVisible(block, now)) {
 			continue;

@@ -55,8 +55,100 @@ const el = {
 	screenSchedTz: document.getElementById("screen-sched-tz"),
 	screenSchedDays: document.getElementById("screen-sched-days"),
 	screenSchedStart: document.getElementById("screen-sched-start"),
-	screenSchedEnd: document.getElementById("screen-sched-end")
+	screenSchedEnd: document.getElementById("screen-sched-end"),
+	screenBackgroundForm: document.getElementById("screen-background-form")
 };
+
+/** Screen-level background fields (mirrors js/layout/background.js). */
+const BACKGROUND_ADMIN_FIELDS = [
+	{
+		key: "enabled",
+		label: "Enable background",
+		type: "boolean",
+		default: false,
+		help: "Shows a full-screen wallpaper behind modules on this screen."
+	},
+	{
+		key: "source",
+		label: "Image source",
+		type: "string",
+		default: "local:Wallpapers",
+		placeholder: "local:Wallpapers",
+		help: "local:Wallpapers, local:/abs/path, or an http(s) image URL.",
+		showIf: { enabled: true }
+	},
+	{
+		key: "opacity",
+		label: "Opacity",
+		type: "number",
+		default: 1,
+		min: 0,
+		max: 1,
+		step: 0.05,
+		help: "0 = invisible, 1 = fully visible.",
+		showIf: { enabled: true }
+	},
+	{
+		key: "size",
+		label: "Fit",
+		type: "select",
+		default: "cover",
+		options: [
+			{ value: "cover", label: "Cover" },
+			{ value: "contain", label: "Contain" },
+			{ value: "fill", label: "Fill" }
+		],
+		showIf: { enabled: true }
+	},
+	{
+		key: "filter",
+		label: "CSS filter",
+		type: "string",
+		default: "grayscale(0.35) brightness(0.45)",
+		help: "Dims/desaturates so overlays stay readable.",
+		showIf: { enabled: true }
+	},
+	{
+		key: "slideInterval",
+		label: "Slide interval (ms)",
+		type: "number",
+		default: 300000,
+		min: 0,
+		step: 1000,
+		help: "For folders with multiple images. 0 disables rotation.",
+		showIf: { enabled: true }
+	},
+	{
+		key: "crossfade",
+		label: "Crossfade slides",
+		type: "boolean",
+		default: true,
+		showIf: { enabled: true }
+	},
+	{
+		key: "shuffle",
+		label: "Shuffle",
+		type: "boolean",
+		default: true,
+		showIf: { enabled: true }
+	}
+];
+
+/**
+ * @returns {object}
+ */
+function defaultBackground () {
+	return {
+		enabled: false,
+		source: "local:Wallpapers",
+		opacity: 1,
+		size: "cover",
+		filter: "grayscale(0.35) brightness(0.45)",
+		slideInterval: 300000,
+		crossfade: true,
+		shuffle: true
+	};
+}
 
 /**
  *
@@ -164,8 +256,9 @@ function addModuleToSlot (moduleId, slotId) {
 	for (const field of mod.configSchema || []) {
 		if (field.default !== undefined) config[field.key] = field.default;
 	}
-	if (mod.id === "wallpaper") {
-		config.orientation = screen.orientation === "landscape" ? "horizontal" : "vertical";
+	if (mod.id === "wallpaper" || mod.module === "Wallpaper") {
+		setStatus("Background is a screen setting — use Layout → Screen settings", "err");
+		return;
 	}
 
 	const block = {
@@ -319,20 +412,6 @@ function fillScheduleFields (schedule, enabledEl, daysEl, startEl, endEl, tzEl) 
 
 /**
  *
- * @param screen
- */
-function syncWallpaperBlocksToOrientation (screen) {
-	if (!screen) return;
-	const wallOrient = screen.orientation === "landscape" ? "horizontal" : "vertical";
-	for (const block of screen.blocks || []) {
-		if (block.plugin !== "wallpaper") continue;
-		block.config = block.config && typeof block.config === "object" ? { ...block.config } : {};
-		block.config.orientation = wallOrient;
-	}
-}
-
-/**
- *
  * @param orientation
  */
 function setScreenOrientation (orientation) {
@@ -340,11 +419,40 @@ function setScreenOrientation (orientation) {
 	if (!screen) return;
 	const next = orientation === "landscape" ? "landscape" : "portrait";
 	screen.orientation = next;
-	syncWallpaperBlocksToOrientation(screen);
 	if (el.orientationSelect) el.orientationSelect.value = next;
 	syncOrientToggle();
 	renderTemplateGallery();
 	renderScreens();
+}
+
+/**
+ * Render screen background form in Screen settings.
+ */
+function syncBackgroundFormFromState () {
+	const screen = currentScreen();
+	if (!el.screenBackgroundForm) return;
+	if (!screen) {
+		el.screenBackgroundForm.innerHTML = "";
+		return;
+	}
+	if (!screen.background || typeof screen.background !== "object") {
+		screen.background = defaultBackground();
+	}
+	window.ConfigForm.buildConfigForm(el.screenBackgroundForm, BACKGROUND_ADMIN_FIELDS, screen.background);
+}
+
+/**
+ * Read background form into the current screen.
+ */
+function commitBackgroundForm () {
+	const screen = currentScreen();
+	if (!screen || !el.screenBackgroundForm) return;
+	// Hidden showIf fields are omitted from the form read — keep prior values.
+	screen.background = {
+		...defaultBackground(),
+		...(screen.background && typeof screen.background === "object" ? screen.background : {}),
+		...window.ConfigForm.readConfigForm(el.screenBackgroundForm)
+	};
 }
 
 /**
@@ -377,6 +485,7 @@ function syncScreenFieldsFromState () {
 		el.screenSchedEnd,
 		el.screenSchedTz
 	);
+	syncBackgroundFormFromState();
 }
 
 /**
@@ -388,7 +497,7 @@ function commitScreenFields () {
 	screen.name = el.screenName.value.trim() || screen.id;
 	screen.templateId = el.templateSelect.value;
 	screen.orientation = el.orientationSelect?.value === "landscape" ? "landscape" : "portrait";
-	syncWallpaperBlocksToOrientation(screen);
+	commitBackgroundForm();
 	screen.schedule = scheduleFromFields(
 		el.screenSchedEnabled,
 		el.screenSchedDays,
@@ -508,6 +617,8 @@ function renderModules () {
 	el.moduleList.innerHTML = "";
 	const groups = {};
 	for (const mod of state.modules) {
+		// Wallpaper is a screen setting, not placeable
+		if (mod.id === "wallpaper" || mod.module === "Wallpaper" || mod.placeable === false) continue;
 		groups[mod.category] = groups[mod.category] || [];
 		groups[mod.category].push(mod);
 	}
@@ -804,6 +915,7 @@ document.getElementById("btn-add-screen").addEventListener("click", () => {
 		templateId: state.templates[0]?.id || "classic-mirror",
 		orientation: currentOrientation(),
 		schedule: null,
+		background: defaultBackground(),
 		blocks: [{ id: uid("alert"), plugin: "alert", slot: null, config: {}, schedule: null }]
 	});
 	state.selectedScreenId = id;

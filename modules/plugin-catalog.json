@@ -623,31 +623,6 @@
 			"configSchema": []
 		},
 		{
-			"id": "wallpaper",
-			"name": "Wallpaper",
-			"category": "Photos & Backgrounds",
-			"module": "Wallpaper",
-			"status": "ready",
-			"description": "Background slideshow (modules/Wallpaper). source: local:Wallpapers, local:/abs/path, or http(s) URL",
-			"configSchema": [
-				{
-					"key": "source",
-					"label": "Source",
-					"type": "string"
-				},
-				{
-					"key": "orientation",
-					"label": "Orientation",
-					"type": "string"
-				},
-				{
-					"key": "size",
-					"label": "CSS size",
-					"type": "string"
-				}
-			]
-		},
-		{
 			"id": "photo-url",
 			"name": "Photo from URL",
 			"category": "Photos & Backgrounds",

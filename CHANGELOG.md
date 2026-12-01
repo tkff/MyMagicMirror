@@ -11,11 +11,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- [layout] Screen-level `background` settings (enable, source, opacity, fit, filter, slideshow) in Admin → Layout → Screen settings
+- [Wallpaper] `opacity` config (0–1) for overall wallpaper layer alpha
 - [qrcode] Add `backgroundOpacity` (0–1, default `1`) admin control for the QR light/background color alpha
 - [qrcode] Add `type` option (`text`, `url`, `wifi`, `contact`, `email`, `sms`, `phone`) with per-type fields, plus an admin `schema.json` that shows fields per type via `showIf`
 
 ### Changed
 
+- [layout] Background is a layout/core screen setting; Wallpaper is no longer a placeable catalog module. Existing `plugin: "wallpaper"` blocks migrate into `screen.background`
 - [core] Mirror page loads live `/config/live.js` (in-memory config) so admin layout placements such as `qrcode` appear after apply/reload instead of the static `config/config.js` module list
 - Move background `Wallpaper` module to `modules/Wallpaper/` (out of `modules/default/`) with portrait-friendly defaults and relative `local:Wallpapers` support
 - Document module layout rule: new/custom modules under `modules/<Name>/` only; add `npm run modules:check`

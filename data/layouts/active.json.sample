@@ -6,21 +6,19 @@
 			"id": "home",
 			"name": "Home",
 			"templateId": "classic-mirror",
+			"orientation": "portrait",
 			"schedule": null,
+			"background": {
+				"enabled": true,
+				"source": "local:Wallpapers",
+				"opacity": 1,
+				"size": "cover",
+				"filter": "grayscale(0.35) brightness(0.45)",
+				"slideInterval": 300000,
+				"crossfade": true,
+				"shuffle": true
+			},
 			"blocks": [
-				{
-					"id": "home-wallpaper",
-					"plugin": "wallpaper",
-					"slot": "fullscreen_below",
-					"header": "",
-					"config": {
-						"source": "local:Wallpapers",
-						"slideInterval": 300000,
-						"orientation": "vertical",
-						"size": "cover"
-					},
-					"schedule": null
-				},
 				{
 					"id": "home-alert",
 					"plugin": "alert",
@@ -123,13 +121,13 @@
 					},
 					"schedule": null
 				}
-			],
-			"orientation": "portrait"
+			]
 		},
 		{
 			"id": "office",
 			"name": "Office",
 			"templateId": "dashboard-split",
+			"orientation": "portrait",
 			"schedule": {
 				"enabled": true,
 				"timezone": "Europe/Helsinki",
@@ -146,6 +144,16 @@
 						"end": "18:00"
 					}
 				]
+			},
+			"background": {
+				"enabled": false,
+				"source": "local:Wallpapers",
+				"opacity": 1,
+				"size": "cover",
+				"filter": "grayscale(0.35) brightness(0.45)",
+				"slideInterval": 300000,
+				"crossfade": true,
+				"shuffle": true
 			},
 			"blocks": [
 				{
@@ -239,8 +247,7 @@
 					},
 					"schedule": null
 				}
-			],
-			"orientation": "portrait"
+			]
 		}
 	],
 	"loops": [
