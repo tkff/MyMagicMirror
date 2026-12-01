@@ -18,11 +18,18 @@ chmod +x "$REPO/kiosk/mm-viewer.py" \
 	"$REPO/kiosk/install-wayland-kiosk.sh" \
 	"$REPO/kiosk/enable-server-user.sh" \
 	"$REPO/kiosk/disable-legacy-pm2.sh" \
-	"$REPO/kiosk/status.sh"
+	"$REPO/kiosk/set-gdm-kiosk-session.sh" \
+	"$REPO/kiosk/status.sh" \
+	"$REPO/kiosk/boot-verify.sh"
 
 # Free :8080 and stop the idle PM2 daemon before claiming the port.
 if [[ -x "$DISABLE_PM2" ]]; then
 	bash "$DISABLE_PM2"
+fi
+
+# Persist GDM autologin → Kiosk Script Session (no sudo; AccountsService dbus).
+if [[ -x "$REPO/kiosk/set-gdm-kiosk-session.sh" ]]; then
+	bash "$REPO/kiosk/set-gdm-kiosk-session.sh" || echo "WARNING: could not set GDM kiosk session"
 fi
 
 systemctl --user daemon-reload
@@ -56,4 +63,7 @@ if [[ "$linger" != "yes" ]]; then
 	echo "Run: sudo ./kiosk/install-wayland-kiosk.sh"
 fi
 echo
-echo "Display path: GDM → Kiosk Script Session (Wayland). See kiosk/README.md"
+echo "Display: GDM Session/XSession should be gnome-kiosk-script-wayland (set above)."
+echo "If the panel is still Ubuntu desktop, log out once (autologin will re-enter kiosk),"
+echo "or: loginctl terminate-session <seat0-session-id>"
+echo "See kiosk/README.md"
