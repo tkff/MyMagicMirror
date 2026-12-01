@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- [qrcode] Add `backgroundOpacity` (0–1, default `1`) admin control for the QR light/background color alpha
 - [qrcode] Add `type` option (`text`, `url`, `wifi`, `contact`, `email`, `sms`, `phone`) with per-type fields, plus an admin `schema.json` that shows fields per type via `showIf`
 
 ### Changed
