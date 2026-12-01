@@ -149,13 +149,14 @@ describe("qrcode payload", () => {
 			for (const key of fields.keys()) expect(source).toContain(`${key}:`);
 		});
 
-		it("exposes backgroundOpacity as a 0–1 number field", () => {
+		it("exposes backgroundOpacity as a 0–1 range slider field", () => {
 			const field = fields.get("backgroundOpacity");
 			expect(field).toEqual(expect.objectContaining({
-				type: "number",
+				type: "range",
 				default: 1,
 				min: 0,
-				max: 1
+				max: 1,
+				step: 0.05
 			}));
 		});
 	});
