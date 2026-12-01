@@ -17,6 +17,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [qrcode] Add `backgroundOpacity` (0–1, default `1`) admin control for the QR light/background color alpha
 - [qrcode] Add `type` option (`text`, `url`, `wifi`, `contact`, `email`, `sms`, `phone`) with per-type fields, plus an admin `schema.json` that shows fields per type via `showIf`
 
+### Fixed
+
+- [internet-monitor] Honor Tomi/admin schema keys (`displaySpeed`, `displayStrength`, `maxGaugeScale`, `maxTime`); treat `updateInterval: 0` as run-once; start a speed test on module load
+- [internet-monitor] Cap Chart.js gauge canvas size (`responsive: false` + fixed `gaugeSize`) so huge canvases no longer push sibling modules (e.g. `qrcode`) out of the same slot
+
 ### Changed
 
 - [admin] Layout slot modules can be reordered with ↑/↓ or by dragging onto another block; `order` persists and is applied on the mirror

@@ -1,0 +1,212 @@
+/* Internet Monitor - MagicMirror² Standard Styling */
+
+/* Use MagicMirror's standard module styling */
+.internet-monitor-module {
+  /* Keep this module from exploding absolute regions / covering siblings */
+  max-width: 100%;
+  overflow: hidden;
+}
+
+/* Status display - simple text */
+.status-display {
+  font-size: var(--font-size-small);
+  color: var(--color-text);
+  margin-bottom: 10px;
+}
+
+.status-display.ready {
+  color: var(--color-text-dimmed);
+}
+
+.status-display.updating {
+  color: var(--color-text);
+}
+
+/* Speed displays - simple, clean text */
+.speed-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.speed-gauge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+}
+
+.speed-canvas-wrap {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  max-width: 100%;
+  max-height: 160px;
+  overflow: hidden;
+  flex: 0 0 auto;
+}
+
+.speed-canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.speed-display {
+  font-size: var(--font-size-medium);
+  color: var(--color-text-bright);
+  font-weight: 300;
+}
+
+.speed-display.download-speed,
+.speed-display.upload-speed {
+  margin-top: 5px;
+}
+
+/* Connection quality - simple indicator */
+.quality-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  margin: 10px 0;
+}
+
+.connection-strength {
+  font-size: var(--font-size-large);
+  color: var(--color-text);
+  transition: color 0.3s ease;
+}
+
+.connection-strength.excellent {
+  color: var(--color-text-bright);
+}
+
+.connection-strength.good {
+  color: var(--color-text);
+}
+
+.connection-strength.fair {
+  color: var(--color-text-dimmed);
+}
+
+.connection-strength.poor,
+.connection-strength.very-poor {
+  color: var(--color-text-dimmed);
+}
+
+.connection-strength.unknown {
+  color: var(--color-text-dimmed);
+  opacity: 0.5;
+}
+
+/* Ping display */
+.ping-display {
+  font-size: var(--font-size-small);
+  color: var(--color-text);
+  margin-top: 5px;
+}
+
+.ping-display.excellent {
+  color: var(--color-text-bright);
+}
+
+.ping-display.good {
+  color: var(--color-text);
+}
+
+.ping-display.fair {
+  color: var(--color-text-dimmed);
+}
+
+.ping-display.poor,
+.ping-display.very-poor {
+  color: var(--color-text-dimmed);
+}
+
+/* Info container */
+.info-container {
+  margin-top: 10px;
+  font-size: var(--font-size-xsmall);
+  color: var(--color-text-dimmed);
+}
+
+.server-info {
+  font-size: var(--font-size-xsmall);
+  color: var(--color-text-dimmed);
+  line-height: 1.4;
+}
+
+.last-update {
+  font-size: var(--font-size-xsmall);
+  color: var(--color-text-dimmed);
+  margin-top: 5px;
+}
+
+/* Error display */
+.error-display {
+  font-size: var(--font-size-small);
+  color: var(--color-text-dimmed);
+  margin-top: 10px;
+  display: none;
+}
+
+.error-display.visible {
+  display: block;
+}
+
+/* Error state */
+.internet-monitor-module.error-state {
+  color: var(--color-text-dimmed);
+}
+
+.internet-monitor-module.error-state .error-display {
+  display: block;
+  color: var(--color-text-dimmed);
+}
+
+/* Chart fallback */
+.chart-fallback {
+  font-size: var(--font-size-xsmall);
+  color: var(--color-text-dimmed);
+  text-align: center;
+  margin-top: 5px;
+}
+
+/* Remove all fancy styling - keep it minimal */
+.status-container,
+.speed-container,
+.quality-container,
+.info-container,
+.error-container {
+  /* Use default MagicMirror spacing */
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+/* Responsive - keep it simple */
+@media (width <= 480px) {
+  .speed-canvas-wrap {
+    width: 80px;
+    height: 80px;
+  }
+
+  .connection-strength {
+    font-size: var(--font-size-medium);
+  }
+}
+
+/* Remove animations for reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
