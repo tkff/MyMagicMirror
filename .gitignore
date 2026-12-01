@@ -101,6 +101,9 @@ Temporary Items
 !/modules/iframe/**
 !/modules/immichphotos
 !/modules/immichphotos/**
+# Third-party internet-monitor clone: track admin schema only.
+!/modules/internet-monitor/
+!/modules/internet-monitor/schema.json
 !/modules/jsondata
 !/modules/jsondata/**
 !/modules/mmbutton

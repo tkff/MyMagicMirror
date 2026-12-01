@@ -1,0 +1,96 @@
+{
+	"fields": [
+		{
+			"key": "maxTime",
+			"label": "Max test time (ms)",
+			"type": "number",
+			"default": 20000,
+			"min": 0,
+			"step": 1000,
+			"help": "Maximum duration for a single speed test in milliseconds."
+		},
+		{
+			"key": "updateInterval",
+			"label": "Update interval (ms)",
+			"type": "number",
+			"default": 0,
+			"min": 0,
+			"step": 1000,
+			"help": "Rerun interval in milliseconds. When non-zero, must be greater than maxTime."
+		},
+		{
+			"key": "verbose",
+			"label": "Verbose",
+			"type": "boolean",
+			"default": false
+		},
+		{
+			"key": "displayStrength",
+			"label": "Display strength",
+			"type": "boolean",
+			"default": true
+		},
+		{
+			"key": "displaySpeed",
+			"label": "Display speed",
+			"type": "boolean",
+			"default": true
+		},
+		{
+			"key": "strengthIconSize",
+			"label": "Strength icon size",
+			"type": "number",
+			"default": 80,
+			"min": 1,
+			"step": 1
+		},
+		{
+			"key": "maxGaugeScale",
+			"label": "Max gauge scale (Mbps)",
+			"type": "number",
+			"default": 100,
+			"min": 1,
+			"step": 1
+		},
+		{
+			"key": "wifiSymbol",
+			"label": "Wi‑Fi symbol (optional)",
+			"type": "object",
+			"help": "Optional override for the strength symbol size and colors.",
+			"fields": [
+				{
+					"key": "size",
+					"label": "Size",
+					"type": "number",
+					"default": 50,
+					"min": 1,
+					"step": 1
+				},
+				{
+					"key": "fullColor",
+					"label": "Full color",
+					"type": "color",
+					"default": "#3afc25"
+				},
+				{
+					"key": "almostColor",
+					"label": "Almost color",
+					"type": "color",
+					"default": "#ffff0c"
+				},
+				{
+					"key": "halfColor",
+					"label": "Half color",
+					"type": "color",
+					"default": "#ff8c00"
+				},
+				{
+					"key": "noneColor",
+					"label": "None color",
+					"type": "color",
+					"default": "#ff1111"
+				}
+			]
+		}
+	]
+}
