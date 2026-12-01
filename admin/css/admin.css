@@ -1109,8 +1109,9 @@ button.danger {
 
 .block-chip {
   display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 0.35rem;
   padding: 0.35rem 0.4rem;
   background: var(--panel-2);
   border-radius: 6px;
@@ -1127,6 +1128,19 @@ button.danger {
   border-color: var(--accent);
 }
 
+.block-chip.drop-before {
+  border-color: var(--accent-2);
+  box-shadow: inset 0 2px 0 var(--accent-2);
+}
+
+.block-chip-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
 .block-chip .title {
   font-size: 0.78rem;
   font-weight: 600;
@@ -1135,6 +1149,25 @@ button.danger {
 .block-chip .sub {
   font-size: 0.66rem;
   color: var(--muted);
+}
+
+.block-chip-actions {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.15rem;
+}
+
+.chip-order-btn {
+  min-width: 1.6rem;
+  padding: 0.1rem 0.25rem;
+  font-size: 0.7rem;
+  line-height: 1.1;
+}
+
+.chip-order-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 
 .module-list {

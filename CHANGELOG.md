@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- [admin] Layout slot modules can be reordered with ↑/↓ or by dragging onto another block; `order` persists and is applied on the mirror
 - [admin] Screen/block schedule day pickers show locale weekday names (Mon–Sun) instead of numeric 0–6; saved `rules[].days` stay numeric for compatibility
 - [layout] Schedule evaluation normalizes weekday tokens (numbers or English names) to 0–6
 - [admin] Background picture picker supports drag-and-drop upload and download; the custom path/URL field stays hidden until Custom path is selected
