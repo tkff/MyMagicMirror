@@ -63,12 +63,16 @@ sudo -u "$USER_NAME" XDG_RUNTIME_DIR="/run/user/$(id -u "$USER_NAME")" \
 sudo -u "$USER_NAME" XDG_RUNTIME_DIR="/run/user/$(id -u "$USER_NAME")" \
 	systemctl --user enable --now magicmirror-server.service
 
+# Retire PM2 if present (best-effort as the mirror user).
+sudo -u "$USER_NAME" bash "$REPO/kiosk/disable-legacy-pm2.sh" 2>/dev/null || true
+
 echo
 echo "Installed."
 echo "Next (on the graphical console):"
 echo "  1. Log out (or reboot)."
 echo "  2. At GDM, choose user '$USER_NAME', gear menu → 'Kiosk Script Session (Wayland Display Server)'."
 echo "  3. Portrait rotation uses ~/.config/monitors.xml (already 'right' / 270° on this mirror)."
-echo "  4. Optional: stop legacy PM2 server:  pm2 delete mm-server && pm2 save --force"
+echo "  4. PM2 is not part of the stack; use ./kiosk/disable-legacy-pm2.sh if it reappears."
 echo "  5. Logs: journalctl --user -u magicmirror-server -f"
 echo "           tail -f $USER_HOME/.local/state/magicmirror/mm-viewer.log"
+echo "           $REPO/kiosk/status.sh"

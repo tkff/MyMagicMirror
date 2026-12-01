@@ -85,7 +85,6 @@
 		"moment-timezone": "^0.6.0",
 		"node-ical": "^0.21.0",
 		"nunjucks": "^3.2.4",
-		"pm2": "^6.0.13",
 		"qrcode": "^1.5.4",
 		"socket.io": "^4.8.1",
 		"speedtest-net": "^2.2.0",

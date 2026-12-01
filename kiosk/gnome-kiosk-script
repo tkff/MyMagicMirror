@@ -14,7 +14,7 @@ LOG_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/magicmirror"
 mkdir -p "$LOG_DIR"
 LOG_FILE="$LOG_DIR/mm-viewer.log"
 
-# Wait briefly for the local server (systemd user unit or still-running PM2).
+# Wait briefly for the local server (systemd --user magicmirror-server).
 i=0
 while [ "$i" -lt 60 ]; do
 	if command -v nc >/dev/null 2>&1; then

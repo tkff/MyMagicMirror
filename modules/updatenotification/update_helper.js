@@ -133,17 +133,29 @@ class Updater {
 		});
 	}
 
-	// restart rules (pm2 or node --run start)
+	// restart rules: systemd (preferred) > legacy pm2 > detached node
 	restart () {
+		if (process.env.INVOCATION_ID) {
+			Log.info("updatenotification: Exiting so systemd --user can restart magicmirror-server...");
+			process.exit(0);
+			return;
+		}
 		if (this.usePM2) this.pm2Restart();
 		else this.nodeRestart();
 	}
 
-	// restart MagicMiror with "pm2": use PM2Id for restart it
+	// Legacy PM2 path (package no longer ships pm2; only if installed separately).
 	pm2Restart () {
 		Log.info("updatenotification: PM2 will restarting MagicMirror...");
-		const pm2 = require("pm2");
-		pm2.restart(this.PM2Id, (err, proc) => {
+		let pm2;
+		try {
+			pm2 = require("pm2");
+		} catch (err) {
+			Log.error("updatenotification:[PM2] module not installed", err);
+			this.nodeRestart();
+			return;
+		}
+		pm2.restart(this.PM2Id, (err) => {
 			if (err) {
 				Log.error("updatenotification:[PM2] restart Error", err);
 			}
@@ -160,12 +172,18 @@ class Updater {
 		process.exit();
 	}
 
-	// Check using pm2
+	// Check using pm2 (skipped under systemd / without pm2 env)
 	check_PM2_Process () {
 		Log.info("updatenotification: Checking PM2 using...");
 		return new Promise((resolve) => {
 			if (fs.existsSync("/.dockerenv")) {
 				Log.info("updatenotification: Running in docker container, not using PM2 ...");
+				resolve(false);
+				return;
+			}
+
+			if (process.env.INVOCATION_ID) {
+				Log.info("updatenotification: Running under systemd; not using PM2");
 				resolve(false);
 				return;
 			}
@@ -178,7 +196,14 @@ class Updater {
 
 			Log.debug(`updatenotification: [PM2] Search for pm2 id: ${process.env.pm_id} -- name: ${process.env.name} -- unique_id: ${process.env.unique_id}`);
 
-			const pm2 = require("pm2");
+			let pm2;
+			try {
+				pm2 = require("pm2");
+			} catch (err) {
+				Log.info("updatenotification: [PM2] module not installed; skipping");
+				resolve(false);
+				return;
+			}
 			pm2.connect((err) => {
 				if (err) {
 					Log.error("updatenotification: [PM2]", err);
