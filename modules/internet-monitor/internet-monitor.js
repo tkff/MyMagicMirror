@@ -59,7 +59,7 @@
 		serverId: null, // null = auto-select best server, or specify a server ID number
 		testType: "auto", // "auto", "download", "upload", "ping"
 		updateInterval: 30 * 60 * 1000, // 30 minutes
-		testTimeout: 60 * 1000, // 60 seconds
+		testTimeout: 90 * 1000, // download + upload need headroom
 
 		// Display settings
 		displayMode: "full", // "full", "minimal", "gauge-only"
@@ -70,11 +70,13 @@
 		showLastUpdate: true,
 
 		// Visual settings
-		gaugeSize: 120,
+		gaugeSize: 140,
 		strengthIconSize: 60,
 		maxSpeedScale: 100, // Mbps
 		animationDuration: 300,
 		showUnits: true,
+		downloadColor: "#FF8C00",
+		uploadColor: "#7CFC00",
 
 		// Error handling
 		retryAttempts: 3,
@@ -260,7 +262,9 @@
 			const maxTime = Number(next.maxTime);
 			if (Number.isFinite(maxTime) && maxTime > 0) {
 				// Match helper floor so client/server stay aligned for Ookla duration.
-				next.testTimeout = Math.max(maxTime, 60000);
+				const testType = next.testType || "auto";
+				const floor = (!testType || testType === "auto") ? 90000 : 60000;
+				next.testTimeout = Math.max(maxTime, floor);
 			}
 		}
 		if (next.type === "minimal" && (!next.displayMode || next.displayMode === "full")) {
@@ -870,14 +874,15 @@
 				return;
 			}
 
-			const normalizedValue = Math.min(value, this.config.maxSpeedScale || 100);
-			const remaining = (this.config.maxSpeedScale || 100) - normalizedValue;
-			const oldData = chart.data && chart.data.datasets && chart.data.datasets[0] 
-				? chart.data.datasets[0].data 
+			const scale = this.config.maxSpeedScale || 100;
+			const normalizedValue = Math.min(Math.max(value, 0), scale);
+			const remaining = scale - normalizedValue;
+			const oldData = chart.data && chart.data.datasets && chart.data.datasets[0]
+				? chart.data.datasets[0].data
 				: null;
 
 			if (chart.data && chart.data.datasets && chart.data.datasets[0]) {
-				const fill = this.getSpeedColor(normalizedValue);
+				const fill = this.getGaugeFillColor(type);
 				chart.data.datasets[0].data = [normalizedValue, remaining];
 				chart.data.datasets[0].backgroundColor = [fill, this.getGaugeTrackColor()];
 				chart.update("none");
@@ -1033,37 +1038,38 @@
 	},
 
 	/**
-	 * Format speed with units
+	 * Format speed like the mock: "83Mbps" (no space), rounded for readability.
 	 * @param speed
 	 */
 	formatSpeed (speed) {
-		if (!this.config.showUnits) return speed.toFixed(2);
+		const safe = Number.isFinite(speed) ? Math.max(speed, 0) : 0;
 
-		if (speed >= 1000) {
-			return `${(speed / 1000).toFixed(1)} Gbps`;
+		if (safe >= 1000) {
+			const gbps = safe / 1000;
+			const text = gbps >= 10 ? gbps.toFixed(0) : gbps.toFixed(1);
+			return this.config.showUnits ? `${text}Gbps` : text;
 		}
-		return `${speed.toFixed(2)} Mbps`;
+
+		const text = safe >= 10 ? Math.round(safe).toString() : safe.toFixed(1);
+		return this.config.showUnits ? `${text}Mbps` : text;
 	},
 
 	/**
-	 * Get speed color based on percentage - keep contrast vs the track color
-	 * @param speed
+	 * Fixed fill colors matching the speedtest mock (download orange / upload green).
+	 * @param {"download"|"upload"} type
 	 */
-	getSpeedColor (speed) {
-		const percentage = (speed / (this.config.maxSpeedScale || 100)) * 100;
-		const bright = (getComputedStyle(document.documentElement).getPropertyValue("--color-text-bright") || "#fff").trim() || "#fff";
-		const mid = (getComputedStyle(document.documentElement).getPropertyValue("--color-text") || "#999").trim() || "#999";
-
-		// Never use the track/dimmed color for the value arc — it made gauges look empty.
-		if (percentage >= 40) return bright;
-		return mid;
+	getGaugeFillColor (type) {
+		if (type === "upload") {
+			return this.config.uploadColor || "#7CFC00";
+		}
+		return this.config.downloadColor || "#FF8C00";
 	},
 
 	/**
 	 * Track / background color for gauge arcs
 	 */
 	getGaugeTrackColor () {
-		return "rgba(255, 255, 255, 0.15)";
+		return "rgba(255, 255, 255, 0.28)";
 	},
 
 	/**
@@ -1127,14 +1133,13 @@
 	/**
 	 * Create modern speed chart with fail-safe error handling
 	 * @param elementId
-	 * @param title
+	 * @param type download|upload
 	 */
-	createSpeedChart (elementId, title) {
+	createSpeedChart (elementId, type) {
 		try {
 			// Check if Chart.js is available
 			if (typeof Chart === "undefined" || !Chart) {
 				Log.warn("Internet Monitor: Chart.js not available, skipping chart creation");
-				// Create fallback display
 				const canvas = document.getElementById(elementId);
 				if (canvas) {
 					canvas.style.display = "none";
@@ -1142,7 +1147,7 @@
 					if (parent) {
 						const fallback = document.createElement("div");
 						fallback.className = "chart-fallback";
-						fallback.textContent = title;
+						fallback.textContent = type === "upload" ? "Upload Speed" : "Download Speed";
 						parent.insertBefore(fallback, canvas);
 					}
 				}
@@ -1161,23 +1166,22 @@
 				return null;
 			}
 
-			const { theme, maxSpeedScale, animationDuration, gaugeSize } = this.config;
+			const { maxSpeedScale, animationDuration, gaugeSize } = this.config;
 
-			// Validate config values
-			if (!theme || !maxSpeedScale || !animationDuration) {
+			if (!maxSpeedScale || !animationDuration) {
 				Log.error("Internet Monitor: Invalid configuration for chart");
 				return null;
 			}
 
-			// Bound canvas size — Chart.js responsive:true was inflating canvases to ~10k px
-			// in absolute bottom regions, which pushed sibling modules (e.g. qrcode) off-screen.
-			const size = Math.round(Number(gaugeSize) || 120);
+			// Semicircle fills a W x W/2 canvas; keep sizes bounded so bottom slots stay stable.
+			const size = Math.round(Number(gaugeSize) || 140);
+			const height = Math.round(size / 2);
 			canvas.width = size;
-			canvas.height = size;
+			canvas.height = height;
 			canvas.style.width = `${size}px`;
-			canvas.style.height = `${size}px`;
+			canvas.style.height = `${height}px`;
 
-			const chartColor = this.getSpeedColor(0);
+			const chartColor = this.getGaugeFillColor(type);
 			const chartBgColor = this.getGaugeTrackColor();
 
 			const chart = new Chart(ctx, {
@@ -1188,29 +1192,22 @@
 							data: [0, maxSpeedScale],
 							backgroundColor: [chartColor, chartBgColor],
 							borderWidth: 0,
-							cutout: "70%"
+							cutout: "72%"
 						}
 					]
 				},
 				options: {
 					responsive: false,
 					maintainAspectRatio: false,
-					rotation: -90,
+					rotation: 270,
 					circumference: 180,
+					layout: {
+						padding: 0
+					},
 					plugins: {
 						legend: { display: false },
 						tooltip: { enabled: false },
-						title: {
-							display: true,
-							text: title,
-							color: getComputedStyle(document.documentElement).getPropertyValue("--color-text") || "#999",
-							font: {
-								family: "Roboto Condensed, Arial, sans-serif",
-								size: 12,
-								weight: "normal"
-							},
-							padding: { top: 10, bottom: 10 }
-						}
+						title: { display: false }
 					},
 					animation: {
 						duration: animationDuration
@@ -1221,7 +1218,6 @@
 			return chart;
 		} catch (error) {
 			Log.error(`Internet Monitor: Error creating chart for ${elementId}`, error);
-			// Hide canvas on error
 			try {
 				const canvas = document.getElementById(elementId);
 				if (canvas) {
@@ -1402,34 +1398,53 @@
 	 * @param type
 	 */
 	createSpeedGauge (type) {
-		const size = Math.round(Number(this.config.gaugeSize) || 120);
+		const size = Math.round(Number(this.config.gaugeSize) || 140);
+		const height = Math.round(size / 2);
+		const scale = this.config.maxSpeedScale || 100;
+		const labelText = type === "upload" ? "Upload Speed" : "Download Speed";
+
 		const container = document.createElement("div");
 		container.className = `speed-gauge ${type}-gauge`;
 		container.style.width = `${size}px`;
 
+		const label = document.createElement("div");
+		label.className = "speed-label";
+		label.textContent = labelText;
+
 		const canvasWrap = document.createElement("div");
 		canvasWrap.className = "speed-canvas-wrap";
 		canvasWrap.style.width = `${size}px`;
-		canvasWrap.style.height = `${size}px`;
+		canvasWrap.style.height = `${height}px`;
 
 		const canvas = document.createElement("canvas");
 		canvas.id = `${type}SpeedGauge`;
 		canvas.className = "speed-canvas";
 		canvas.width = size;
-		canvas.height = size;
+		canvas.height = height;
 		canvas.style.width = `${size}px`;
-		canvas.style.height = `${size}px`;
+		canvas.style.height = `${height}px`;
 		canvas.setAttribute("role", "img");
 		canvas.setAttribute("aria-label", `${type} speed gauge`);
 
 		const display = document.createElement("div");
-		display.className = "speed-display";
-		display.textContent = "0.00 Mbps";
+		display.className = `speed-display ${type}-speed`;
+		display.textContent = this.formatSpeed(0);
 		this.safeSet(this.elements, `${type}SpeedDisplay`, display);
 
+		const scaleRow = document.createElement("div");
+		scaleRow.className = "speed-scale";
+		const minLabel = document.createElement("span");
+		minLabel.textContent = "0";
+		const maxLabel = document.createElement("span");
+		maxLabel.textContent = String(scale);
+		scaleRow.appendChild(minLabel);
+		scaleRow.appendChild(maxLabel);
+
 		canvasWrap.appendChild(canvas);
+		canvasWrap.appendChild(display);
+		container.appendChild(label);
 		container.appendChild(canvasWrap);
-		container.appendChild(display);
+		container.appendChild(scaleRow);
 
 		return container;
 	},
@@ -1514,7 +1529,7 @@
 
 			if (this.config && this.config.showSpeed) {
 				try {
-					const downloadChart = this.createSpeedChart("downloadSpeedGauge", "Download");
+					const downloadChart = this.createSpeedChart("downloadSpeedGauge", "download");
 					if (downloadChart) {
 						this.safeSet(this.charts, "download", downloadChart);
 					}
@@ -1523,7 +1538,7 @@
 				}
 
 				try {
-					const uploadChart = this.createSpeedChart("uploadSpeedGauge", "Upload");
+					const uploadChart = this.createSpeedChart("uploadSpeedGauge", "upload");
 					if (uploadChart) {
 						this.safeSet(this.charts, "upload", uploadChart);
 					}
