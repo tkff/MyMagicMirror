@@ -161,6 +161,13 @@ function slotsInLayoutOrder (slots) {
 }
 
 /**
+ * @returns {typeof window.BlockOrder}
+ */
+function blockOrderApi () {
+	return window.BlockOrder;
+}
+
+/**
  * Create a block from a catalog module into a slot (or system).
  * @param {string} moduleId
  * @param {string|null} slotId
@@ -168,7 +175,8 @@ function slotsInLayoutOrder (slots) {
 function addModuleToSlot (moduleId, slotId) {
 	const screen = currentScreen();
 	const mod = moduleById(moduleId);
-	if (!screen || !mod || mod.status === "planned") return;
+	const Order = blockOrderApi();
+	if (!screen || !mod || mod.status === "planned" || !Order) return;
 
 	const config = {};
 	for (const field of mod.configSchema || []) {
@@ -179,16 +187,18 @@ function addModuleToSlot (moduleId, slotId) {
 		return;
 	}
 
+	screen.blocks = screen.blocks || [];
 	const block = {
 		id: uid(mod.id),
 		plugin: mod.id,
 		slot: slotId || null,
 		header: "",
 		config,
-		schedule: null
+		schedule: null,
+		order: Order.nextOrderInSlot(screen.blocks, slotId || null)
 	};
-	screen.blocks = screen.blocks || [];
 	screen.blocks.push(block);
+	Order.renumberBlockOrders(Order.blocksInSlotOrder(screen.blocks, slotId || null));
 	state.selectedModuleId = mod.id;
 	state.selectedBlockId = block.id;
 	renderSlots();
@@ -201,19 +211,51 @@ function addModuleToSlot (moduleId, slotId) {
 }
 
 /**
- * Move an existing block to another slot (or system).
+ * Move an existing block to another slot (or system), appending at the end.
  * @param {string} blockId
  * @param {string|null} slotId
  */
 function moveBlockToSlot (blockId, slotId) {
 	const screen = currentScreen();
-	const block = (screen?.blocks || []).find((b) => b.id === blockId);
-	if (!block) return;
-	block.slot = slotId || null;
-	state.selectedBlockId = block.id;
+	const Order = blockOrderApi();
+	if (!screen?.blocks || !Order) return;
+	if (!Order.moveBlockToSlotEnd(screen.blocks, blockId, slotId || null)) return;
+	state.selectedBlockId = blockId;
 	renderSlots();
 	renderBlockEditor();
 	setStatus(`Moved block → ${slotId || "system"}`, "ok");
+}
+
+/**
+ * Insert a dragged block before another block (may change slot).
+ * @param {string} blockId
+ * @param {string} beforeBlockId
+ */
+function placeBlockBeforeInUi (blockId, beforeBlockId) {
+	const screen = currentScreen();
+	const Order = blockOrderApi();
+	if (!screen?.blocks || !Order) return;
+	if (!Order.placeBlockBefore(screen.blocks, blockId, beforeBlockId)) return;
+	state.selectedBlockId = blockId;
+	renderSlots();
+	renderBlockEditor();
+	setStatus("Block order updated", "ok");
+}
+
+/**
+ * Nudge selected/chip block up or down within its slot.
+ * @param {string} blockId
+ * @param {-1|1} direction
+ */
+function nudgeBlockInUi (blockId, direction) {
+	const screen = currentScreen();
+	const Order = blockOrderApi();
+	if (!screen?.blocks || !Order) return;
+	if (!Order.nudgeBlockOrder(screen.blocks, blockId, direction)) return;
+	state.selectedBlockId = blockId;
+	renderSlots();
+	renderBlockEditor();
+	setStatus(direction < 0 ? "Moved up" : "Moved down", "ok");
 }
 
 /**
@@ -785,7 +827,10 @@ function renderSlots () {
 			);
 			continue;
 		}
-		const blocks = (screen.blocks || []).filter((b) => b.slot === slot.id);
+		const Order = blockOrderApi();
+		const blocks = Order
+			? Order.blocksInSlotOrder(screen.blocks || [], slot.id)
+			: (screen.blocks || []).filter((b) => b.slot === slot.id);
 		el.slotGrid.appendChild(
 			createSlotCard({
 				area: areaToken(pos),
@@ -796,7 +841,10 @@ function renderSlots () {
 		);
 	}
 
-	const systemBlocks = (screen.blocks || []).filter((b) => !b.slot);
+	const Order = blockOrderApi();
+	const systemBlocks = Order
+		? Order.blocksInSlotOrder(screen.blocks || [], null)
+		: (screen.blocks || []).filter((b) => !b.slot);
 	el.slotGrid.appendChild(
 		createSlotCard({
 			area: "system",
@@ -813,14 +861,23 @@ function renderSlots () {
  */
 function renderBlockChip (block) {
 	const mod = moduleById(block.plugin);
+	const Order = blockOrderApi();
+	const siblings = Order ? Order.blocksInSlotOrder(currentScreen()?.blocks || [], block.slot) : [block];
+	const index = siblings.findIndex((b) => b.id === block.id);
 	const chip = document.createElement("div");
 	chip.className = `block-chip${state.selectedBlockId === block.id ? " selected" : ""}`;
 	chip.draggable = true;
-	chip.title = "Drag to another slot";
+	chip.title = "Drag onto another block to reorder, or onto another slot";
 	const sched = block.schedule?.enabled ? " · scheduled" : "";
 	chip.innerHTML = `
-		<div class="title">${escapeHtml(mod?.name || block.plugin)}</div>
-		<div class="sub">${escapeHtml(block.header || block.id)}${sched}</div>
+		<div class="block-chip-main">
+			<div class="title">${escapeHtml(mod?.name || block.plugin)}</div>
+			<div class="sub">${escapeHtml(block.header || block.id)}${sched}</div>
+		</div>
+		<div class="block-chip-actions" role="group" aria-label="Reorder">
+			<button type="button" class="chip-order-btn" data-dir="-1" title="Move up" aria-label="Move up" ${index <= 0 ? "disabled" : ""}>↑</button>
+			<button type="button" class="chip-order-btn" data-dir="1" title="Move down" aria-label="Move down" ${index < 0 || index >= siblings.length - 1 ? "disabled" : ""}>↓</button>
+		</div>
 	`;
 	chip.addEventListener("dragstart", (ev) => {
 		ev.stopPropagation();
@@ -828,7 +885,33 @@ function renderBlockChip (block) {
 		ev.dataTransfer.effectAllowed = "move";
 		state.selectedBlockId = block.id;
 	});
+	chip.addEventListener("dragover", (ev) => {
+		const types = [...ev.dataTransfer.types];
+		if (!types.includes(DND_BLOCK)) return;
+		ev.preventDefault();
+		ev.stopPropagation();
+		ev.dataTransfer.dropEffect = "move";
+		chip.classList.add("drop-before");
+	});
+	chip.addEventListener("dragleave", (ev) => {
+		if (ev.relatedTarget && chip.contains(ev.relatedTarget)) return;
+		chip.classList.remove("drop-before");
+	});
+	chip.addEventListener("drop", (ev) => {
+		ev.preventDefault();
+		ev.stopPropagation();
+		chip.classList.remove("drop-before");
+		const draggedId = ev.dataTransfer.getData(DND_BLOCK);
+		if (draggedId) placeBlockBeforeInUi(draggedId, block.id);
+	});
 	chip.addEventListener("click", (e) => {
+		const btn = e.target.closest(".chip-order-btn");
+		if (btn) {
+			e.stopPropagation();
+			if (btn.disabled) return;
+			nudgeBlockInUi(block.id, Number(btn.dataset.dir));
+			return;
+		}
 		e.stopPropagation();
 		state.selectedBlockId = block.id;
 		renderBlockEditor();
@@ -1037,8 +1120,12 @@ document.getElementById("btn-save-block").addEventListener("click", () => {
 
 document.getElementById("btn-delete-block").addEventListener("click", () => {
 	const screen = currentScreen();
+	const Order = blockOrderApi();
 	if (!screen) return;
+	const removed = (screen.blocks || []).find((b) => b.id === state.selectedBlockId);
+	const slotId = removed?.slot || null;
 	screen.blocks = (screen.blocks || []).filter((b) => b.id !== state.selectedBlockId);
+	if (Order) Order.renumberBlockOrders(Order.blocksInSlotOrder(screen.blocks, slotId));
 	state.selectedBlockId = null;
 	renderSlots();
 	renderBlockEditor();

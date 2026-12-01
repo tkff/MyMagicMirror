@@ -6,6 +6,7 @@ const {
 	migrateLayoutBackgrounds,
 	wallpaperModuleFromBackground
 } = require("./background");
+const { blocksInSlotOrder, slotOrderByBlockId } = require("./block-order");
 
 /**
  * Resolve which screen should be active.
@@ -70,7 +71,7 @@ function blockToModule (block, plugin, template) {
 
 	if (block.header) entry.header = block.header;
 	if (block.classes) entry.classes = block.classes;
-	if (typeof block.order === "number") entry.order = block.order;
+	if (typeof block.order === "number" && Number.isFinite(block.order)) entry.order = block.order;
 	if (block.disabled === true) entry.disabled = true;
 
 	// Free-layout frame reserved for later; ignored by MM region renderer today
@@ -110,13 +111,31 @@ function compileLayout (layout, options = {}) {
 	const backgroundModule = wallpaperModuleFromBackground(screen.background, screen.orientation);
 	if (backgroundModule) modules.push(backgroundModule);
 
-	for (const block of screen.blocks || []) {
-		if (applySchedules && !isBlockVisible(block, now)) {
-			continue;
+	const blocks = screen.blocks || [];
+	const orderById = slotOrderByBlockId(blocks);
+
+	// Emit each slot's blocks in display order so DOM order matches when CSS order ties.
+	const seenSlots = new Set();
+	const slotSequence = [];
+	for (const block of blocks) {
+		const key = block?.slot || "";
+		if (seenSlots.has(key)) continue;
+		seenSlots.add(key);
+		slotSequence.push(block?.slot || null);
+	}
+
+	for (const slotId of slotSequence) {
+		for (const block of blocksInSlotOrder(blocks, slotId)) {
+			if (applySchedules && !isBlockVisible(block, now)) {
+				continue;
+			}
+			const plugin = pluginsById[block.plugin];
+			const entry = blockToModule(block, plugin, template);
+			if (!entry) continue;
+			const slotOrder = orderById.get(block.id);
+			if (typeof slotOrder === "number") entry.order = slotOrder;
+			modules.push(entry);
 		}
-		const plugin = pluginsById[block.plugin];
-		const entry = blockToModule(block, plugin, template);
-		if (entry) modules.push(entry);
 	}
 
 	return { modules, screen, layout: doc };
