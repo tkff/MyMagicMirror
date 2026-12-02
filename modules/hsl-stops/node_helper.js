@@ -3,7 +3,8 @@ const NodeHelper = require("node_helper");
 const { fetchJson } = require("../../js/services/fetch_json");
 const { processStoptimes, bumpStoptimesToNow } = require("./departures");
 
-const DIGITRANSIT_URL = "https://api.digitransit.fi/routing/v1/routers/hsl/index/graphql";
+/** Digitransit Routing API (HSL) — POST + digitransit-subscription-key header. */
+const DIGITRANSIT_URL = "https://api.digitransit.fi/routing/v2/hsl/gtfs/v1";
 
 /**
  * @param {object} payload

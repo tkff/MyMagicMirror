@@ -39,4 +39,13 @@ describe("hsl-stops admin schema", () => {
 			})
 		);
 	});
+
+	it("uses the Digitransit Routing API v2 HSL endpoint", () => {
+		const helper = require("node:fs").readFileSync(
+			require("node:path").join(__dirname, "../../../../modules/hsl-stops/node_helper.js"),
+			"utf8"
+		);
+		expect(helper).toContain("https://api.digitransit.fi/routing/v2/hsl/gtfs/v1");
+		expect(helper).toContain("digitransit-subscription-key");
+	});
 });
