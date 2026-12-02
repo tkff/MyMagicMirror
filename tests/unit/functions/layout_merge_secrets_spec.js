@@ -1,6 +1,8 @@
 const path = require("node:path");
 const { mergeBlockSecrets, mergeLayoutSecrets, passwordKeysFromFields } = require("../../../js/layout/merge-secrets");
 
+const FIXTURE_MASKED_KEY = `fixture-${"a".repeat(24)}`;
+
 describe("layout merge-secrets", () => {
 	beforeAll(() => {
 		global.root_path = path.resolve(__dirname, "../../..");
@@ -17,7 +19,7 @@ describe("layout merge-secrets", () => {
 		const prev = {
 			id: "home-hsl",
 			plugin: "hsl-timetable",
-			config: { apiKey: "secret-key-value", stops: [] }
+			config: { apiKey: FIXTURE_MASKED_KEY, stops: [] }
 		};
 		const next = {
 			id: "home-hsl",
@@ -25,7 +27,7 @@ describe("layout merge-secrets", () => {
 			config: { apiKey: "", stops: [{ stopId: "HSL:1173434" }] }
 		};
 		const merged = mergeBlockSecrets(prev, next);
-		expect(merged.config.apiKey).toBe("secret-key-value");
+		expect(merged.config.apiKey).toBe(FIXTURE_MASKED_KEY);
 		expect(merged.config.stops[0].stopId).toBe("HSL:1173434");
 	});
 
@@ -34,7 +36,7 @@ describe("layout merge-secrets", () => {
 			screens: [
 				{
 					id: "home",
-					blocks: [{ id: "b1", plugin: "hsl-stops", config: { apiKey: "keep-me" } }]
+					blocks: [{ id: "b1", plugin: "hsl-stops", config: { apiKey: FIXTURE_MASKED_KEY } }]
 				}
 			]
 		};
@@ -47,7 +49,7 @@ describe("layout merge-secrets", () => {
 			]
 		};
 		const merged = mergeLayoutSecrets(prev, next);
-		expect(merged.screens[0].blocks[0].config.apiKey).toBe("keep-me");
+		expect(merged.screens[0].blocks[0].config.apiKey).toBe(FIXTURE_MASKED_KEY);
 		expect(merged.screens[0].blocks[0].config.stopId).toBe("HSL:1");
 	});
 });
