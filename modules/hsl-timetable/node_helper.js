@@ -86,6 +86,14 @@ module.exports = NodeHelper.create({
 			});
 		}
 
+		if (!tables.length) {
+			this.sendSocketNotification("HSL_TIMETABLE_RESULT", {
+				identifier,
+				error: "Configure at least one stop ID"
+			});
+			return;
+		}
+
 		this.sendSocketNotification("HSL_TIMETABLE_RESULT", {
 			identifier,
 			tables

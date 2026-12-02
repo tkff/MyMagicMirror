@@ -64,6 +64,20 @@ function saveLayout (layout) {
 	if (!layout || typeof layout !== "object") {
 		throw new Error("Invalid layout document");
 	}
+
+	let previous = null;
+	try {
+		if (fs.existsSync(LAYOUT_PATH())) {
+			previous = JSON.parse(fs.readFileSync(LAYOUT_PATH(), "utf8"));
+		}
+	} catch (err) {
+		Log.debug?.(`Layout: could not read previous layout for secret merge: ${err.message}`);
+	}
+	let layoutToSave = layout;
+	if (previous) {
+		const { mergeLayoutSecrets } = require("./merge-secrets");
+		layoutToSave = mergeLayoutSecrets(previous, layout);
+	}
 	if (!Array.isArray(layout.screens)) {
 		throw new Error("Layout must include screens[]");
 	}
@@ -80,9 +94,9 @@ function saveLayout (layout) {
 	}
 
 	const tmp = `${LAYOUT_PATH()}.tmp`;
-	fs.writeFileSync(tmp, `${JSON.stringify(layout, null, "\t")}\n`, "utf8");
+	fs.writeFileSync(tmp, `${JSON.stringify(layoutToSave, null, "\t")}\n`, "utf8");
 	fs.renameSync(tmp, LAYOUT_PATH());
-	return layout;
+	return layoutToSave;
 }
 
 /**

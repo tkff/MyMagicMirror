@@ -56,6 +56,8 @@ process.on("uncaughtException", function (err) {
 function App () {
 	let nodeHelpers = [];
 	let httpServer;
+	let runtimeApp = null;
+	let runtimeIo = null;
 
 	/**
 	 * Loads the config file. Combines it with the defaults and returns the config
@@ -341,7 +343,16 @@ function App () {
 
 		httpServer = new Server(config);
 		const { app, io } = await httpServer.open();
+		runtimeApp = app;
+		runtimeIo = io;
 		Log.log("Server started ...");
+
+		try {
+			const { setModuleHelperSync } = require("./admin_api");
+			setModuleHelperSync(() => this.syncModuleHelpers(config.modules));
+		} catch (err) {
+			Log.debug?.(`Module helper sync not registered: ${err.message}`);
+		}
 
 		const nodePromises = [];
 		for (let nodeHelper of nodeHelpers) {
@@ -368,6 +379,49 @@ function App () {
 		Log.log("Sockets connected & modules started ...");
 
 		return config;
+	};
+
+	/**
+	 * Load node_helpers for modules that were added to the layout after server start.
+	 * @param {object[]} configModules
+	 * @returns {Promise<void>}
+	 */
+	this.syncModuleHelpers = async function (configModules) {
+		if (!runtimeIo || !runtimeApp || !Array.isArray(configModules)) {
+			return;
+		}
+
+		const modulePaths = [];
+		for (const entry of configModules) {
+			if (entry?.disabled || !entry?.module) continue;
+			if (!modulePaths.includes(entry.module)) {
+				modulePaths.push(entry.module);
+			}
+		}
+
+		const loadedNames = new Set(nodeHelpers.map((helper) => helper.name));
+		for (const modulePath of modulePaths) {
+			const moduleName = modulePath.split("/").pop();
+			if (loadedNames.has(moduleName)) continue;
+
+			await loadModule(modulePath);
+			const helper = nodeHelpers.find((h) => h.name === moduleName);
+			if (!helper) continue;
+
+			helper.setExpressApp(runtimeApp);
+			helper.setSocketIO(runtimeIo);
+
+			if (typeof helper.start === "function") {
+				try {
+					await helper.start();
+				} catch (error) {
+					Log.error(`Error when starting node_helper for module ${moduleName}:`, error);
+				}
+			}
+
+			loadedNames.add(moduleName);
+			Log.log(`Module helper loaded (runtime sync): ${moduleName}`);
+		}
 	};
 
 	/**

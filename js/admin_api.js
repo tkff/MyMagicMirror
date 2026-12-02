@@ -4,6 +4,17 @@ const Log = require("logger");
 const layout = require("./layout");
 const media = require("./media_library");
 
+/** @type {(() => Promise<void>)|null} */
+let syncModuleHelpers = null;
+
+/**
+ * Register a callback to load node_helpers when layout apply adds new modules.
+ * @param {() => Promise<void>} fn
+ */
+function setModuleHelperSync (fn) {
+	syncModuleHelpers = typeof fn === "function" ? fn : null;
+}
+
 /**
  * Attach admin static UI + layout REST API.
  * @param {import("express").Express} app
@@ -48,6 +59,12 @@ function registerAdminApi (app, options = {}) {
 
 		if (io) {
 			io.emit("admin", { action: "reload", screenId: compiled.screen?.id || null });
+		}
+
+		if (syncModuleHelpers) {
+			syncModuleHelpers().catch((err) => {
+				Log.error("Layout apply: module helper sync failed", err);
+			});
 		}
 
 		Log.log(`Layout applied: screen="${compiled.screen?.id || "none"}" modules=${compiled.modules.length}`);
@@ -244,4 +261,4 @@ function registerAdminApi (app, options = {}) {
 	};
 }
 
-module.exports = { registerAdminApi };
+module.exports = { registerAdminApi, setModuleHelperSync };
