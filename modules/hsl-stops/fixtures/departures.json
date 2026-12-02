@@ -1,0 +1,48 @@
+{
+	"data": {
+		"stop": {
+			"gtfsId": "HSL:2222225",
+			"name": "Test stop",
+			"code": "2222",
+			"routes": [
+				{ "shortName": "24", "mode": "TRAM" },
+				{ "shortName": "62", "mode": "BUS" }
+			],
+			"stoptimesWithoutPatterns": [
+				{
+					"scheduledArrival": 28800,
+					"realtimeArrival": 28830,
+					"realtime": true,
+					"serviceDay": 0,
+					"trip": {
+						"tripHeadsign": "Kamppi",
+						"route": { "shortName": "24", "mode": "TRAM" },
+						"alerts": []
+					}
+				},
+				{
+					"scheduledArrival": 29400,
+					"realtimeArrival": 29400,
+					"realtime": false,
+					"serviceDay": 0,
+					"trip": {
+						"tripHeadsign": "Kamppi",
+						"route": { "shortName": "24", "mode": "TRAM" },
+						"alerts": []
+					}
+				},
+				{
+					"scheduledArrival": 29100,
+					"realtimeArrival": 29100,
+					"realtime": false,
+					"serviceDay": 0,
+					"trip": {
+						"tripHeadsign": "Itäkeskus",
+						"route": { "shortName": "62", "mode": "BUS" },
+						"alerts": []
+					}
+				}
+			]
+		}
+	}
+}

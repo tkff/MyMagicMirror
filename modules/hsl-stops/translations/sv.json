@@ -1,0 +1,13 @@
+{
+	"LOADING": "Laddar …",
+	"NOW": "Nu",
+	"1MIN": "En minut",
+	"MINUTES": "min",
+	"LINEHEADER": "Linje",
+	"DESTINATIONHEADER": "Destination",
+	"TIMECURRENT": "Avgår",
+	"TIMENEXT": "Nästa",
+	"ALERT": "Obs",
+	"SETSTOPID": "Ange hållplatsens GTFS-id för ",
+	"NODATA": "Inga avgångar"
+}

@@ -95,6 +95,8 @@ Temporary Items
 !/modules/helloworld/**
 !/modules/homeassistant
 !/modules/homeassistant/**
+!/modules/hsl-stops
+!/modules/hsl-stops/**
 !/modules/icons
 !/modules/icons/**
 !/modules/iframe

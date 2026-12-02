@@ -1,0 +1,59 @@
+.hsl-stops table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.hsl-stops th,
+.hsl-stops td {
+  padding: 0.2em 0.4em;
+  text-align: left;
+}
+
+.hsl-stops th.time,
+.hsl-stops td.time {
+  text-align: right;
+}
+
+.hsl-stops tr.realtime td {
+  color: #46b32a;
+}
+
+.hsl-stops tr.hurry td {
+  color: #ffb300;
+}
+
+.hsl-stops tr.outatime td {
+  opacity: 0.6;
+}
+
+.hsl-stops tr.alert td {
+  color: #ffb300;
+  font-size: 0.8em;
+}
+
+.hsl-stops .stop-name {
+  font-weight: 700;
+}
+
+.hsl-stops .stop-code {
+  margin-left: 0.5em;
+  opacity: 0.7;
+}
+
+.hsl-stops .to-stop,
+.hsl-stops .routes {
+  margin: 0.4em 0;
+}
+
+.hsl-stops .route {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  margin-right: 0.6em;
+}
+
+.hsl-stops .icon {
+  width: 1.1em;
+  height: 1.1em;
+  vertical-align: middle;
+}
