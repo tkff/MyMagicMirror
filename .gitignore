@@ -97,6 +97,8 @@ Temporary Items
 !/modules/homeassistant/**
 !/modules/hsl-stops
 !/modules/hsl-stops/**
+!/modules/hsl-timetable
+!/modules/hsl-timetable/**
 !/modules/icons
 !/modules/icons/**
 !/modules/iframe

@@ -968,6 +968,15 @@
 			"status": "ready",
 			"description": "Helsinki region transit departures (Digitransit)",
 			"configSchema": []
+		},
+		{
+			"id": "hsl-timetable",
+			"name": "HSL Timetable",
+			"category": "Transportation & Maps",
+			"module": "hsl-timetable",
+			"status": "ready",
+			"description": "Compact per-stop bus timetables (Digitransit v2)",
+			"configSchema": []
 		}
 	]
 }
