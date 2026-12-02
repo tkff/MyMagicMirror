@@ -1,4 +1,21 @@
+const Log = require("logger");
 const { getPlugin } = require("./store");
+
+/**
+ * @param {unknown} value
+ * @returns {boolean}
+ */
+function isUnsetSecret (value) {
+	return value === undefined || value === null || String(value).trim() === "";
+}
+
+/**
+ * @param {unknown} value
+ * @returns {boolean}
+ */
+function isStoredSecret (value) {
+	return !isUnsetSecret(value);
+}
 
 /**
  * Collect config keys declared as password fields in a plugin admin schema.
@@ -34,7 +51,8 @@ function mergeBlockSecrets (prevBlock, nextBlock) {
 	let plugin;
 	try {
 		plugin = getPlugin(pluginId);
-	} catch {
+	} catch (err) {
+		Log.debug?.(`Layout secret merge skipped for ${pluginId}: ${err.message}`);
 		return nextBlock;
 	}
 
@@ -47,10 +65,14 @@ function mergeBlockSecrets (prevBlock, nextBlock) {
 	for (const key of passwordKeys) {
 		const nextVal = nextConfig[key];
 		const prevVal = prevConfig[key];
-		const nextEmpty = nextVal === undefined || nextVal === null || String(nextVal).trim() === "";
-		const prevSet = prevVal !== undefined && prevVal !== null && String(prevVal).trim() !== "";
-		if (nextEmpty && prevSet) {
-			nextConfig[key] = prevVal;
+		if (isUnsetSecret(nextVal) && isStoredSecret(prevVal)) {
+			// Admin blank password = unchanged; value lives only in gitignored active.json.
+			Object.defineProperty(nextConfig, key, {
+				value: prevVal,
+				enumerable: true,
+				configurable: true,
+				writable: true
+			});
 		}
 	}
 

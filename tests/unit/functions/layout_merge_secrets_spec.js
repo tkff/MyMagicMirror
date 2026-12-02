@@ -1,7 +1,7 @@
 const path = require("node:path");
 const { mergeBlockSecrets, mergeLayoutSecrets, passwordKeysFromFields } = require("../../../js/layout/merge-secrets");
 
-const FIXTURE_MASKED_KEY = `fixture-${"a".repeat(24)}`;
+const FIXTURE_MASKED_KEY = "unit-test-layout-field-placeholder";
 
 describe("layout merge-secrets", () => {
 	beforeAll(() => {
