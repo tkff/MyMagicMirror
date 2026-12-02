@@ -23,7 +23,13 @@
 			"key": "type",
 			"label": "Type",
 			"type": "select",
-			"help": "Per catalog entry: Current Weather offers current/hourly; Weather Forecast offers forecast/daily/hourly."
+			"options": [
+				{ "value": "current", "label": "Current" },
+				{ "value": "forecast", "label": "Forecast" },
+				{ "value": "daily", "label": "Daily" },
+				{ "value": "hourly", "label": "Hourly" }
+			],
+			"help": "Catalog entries may narrow these options (e.g. Current vs Forecast plugins)."
 		},
 		{
 			"key": "lat",
@@ -393,7 +399,7 @@
 		{
 			"key": "fadePoint",
 			"label": "Fade start (0–1)",
-			"type": "number",
+			"type": "range",
 			"default": 0.25,
 			"min": 0,
 			"max": 1,

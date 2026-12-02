@@ -1,0 +1,45 @@
+{
+	"includeDefaults": false,
+	"fields": [
+		{
+			"key": "source",
+			"label": "Image source",
+			"type": "imageSource",
+			"default": "local:Wallpapers",
+			"help": "local: folder under modules/Wallpaper, remote provider prefix, or a direct URL."
+		},
+		{ "key": "updateInterval", "label": "Scan source every (ms)", "type": "number", "default": 3600000, "min": 60000, "step": 60000 },
+		{ "key": "slideInterval", "label": "Change slide every (ms)", "type": "number", "default": 300000, "min": 1000, "step": 1000 },
+		{ "key": "maximumEntries", "label": "Max slides in rotation", "type": "number", "default": 10, "min": 1, "step": 1 },
+		{
+			"key": "orientation",
+			"label": "Orientation",
+			"type": "select",
+			"options": [
+				{ "value": "auto", "label": "Auto" },
+				{ "value": "vertical", "label": "Vertical (portrait)" },
+				{ "value": "horizontal", "label": "Horizontal (landscape)" }
+			],
+			"default": "vertical"
+		},
+		{
+			"key": "size",
+			"label": "Background size",
+			"type": "select",
+			"options": [
+				{ "value": "cover", "label": "cover" },
+				{ "value": "contain", "label": "contain" },
+				{ "value": "auto", "label": "auto" }
+			],
+			"default": "cover"
+		},
+		{ "key": "opacity", "label": "Opacity", "type": "range", "default": 1, "min": 0, "max": 1, "step": 0.05 },
+		{ "key": "filter", "label": "CSS filter", "type": "string", "default": "grayscale(0.35) brightness(0.45)", "placeholder": "grayscale(0.2)" },
+		{ "key": "crossfade", "label": "Crossfade slides", "type": "boolean", "default": true },
+		{ "key": "shuffle", "label": "Shuffle order", "type": "boolean", "default": true },
+		{ "key": "caption", "label": "Show caption", "type": "boolean", "default": false },
+		{ "key": "fillRegion", "label": "Fill region", "type": "boolean", "default": true },
+		{ "key": "fadeEdges", "label": "Fade edges", "type": "boolean", "default": false },
+		{ "key": "nsfw", "label": "Allow NSFW remote images", "type": "boolean", "default": true }
+	]
+}

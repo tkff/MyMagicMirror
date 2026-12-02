@@ -1,14 +1,15 @@
 {
+	"includeDefaults": false,
 	"fields": [
 		{
 			"key": "defaultZoomLevel",
 			"label": "Zoom level",
-			"type": "number",
+			"type": "range",
 			"default": 7,
 			"min": 1,
 			"max": 7,
 			"step": 1,
-			"help": "Map zoom (1–7). This is the only zoom control; map positions no longer expose a separate zoom."
+			"help": "1 shows a continent, 7 a city region."
 		},
 		{
 			"key": "mapHeight",
@@ -25,40 +26,83 @@
 		{
 			"key": "colorScheme",
 			"label": "Color scheme",
-			"type": "number",
+			"type": "select",
 			"default": 2,
-			"min": 0,
-			"max": 8,
-			"step": 1,
-			"help": "RainViewer radar color scheme (0–8)."
+			"options": [
+				{
+					"value": 0,
+					"label": "Black and white"
+				},
+				{
+					"value": 1,
+					"label": "Original"
+				},
+				{
+					"value": 2,
+					"label": "Universal Blue"
+				},
+				{
+					"value": 3,
+					"label": "TITAN"
+				},
+				{
+					"value": 4,
+					"label": "The Weather Channel"
+				},
+				{
+					"value": 5,
+					"label": "Meteored"
+				},
+				{
+					"value": 6,
+					"label": "NEXRAD Level III"
+				},
+				{
+					"value": 7,
+					"label": "Rainbow (SELEX-IS)"
+				},
+				{
+					"value": 8,
+					"label": "Dark Sky"
+				}
+			]
 		},
 		{
 			"key": "displayTime",
-			"label": "Display time",
+			"label": "Show frame time",
 			"type": "boolean",
 			"default": true
 		},
 		{
 			"key": "displayTimeline",
-			"label": "Display timeline",
+			"label": "Show timeline",
 			"type": "boolean",
 			"default": true
 		},
 		{
 			"key": "displayClockSymbol",
-			"label": "Display clock symbol",
+			"label": "Show clock icon",
 			"type": "boolean",
 			"default": true
 		},
 		{
 			"key": "invertColors",
-			"label": "Invert colors",
+			"label": "Invert map colors",
 			"type": "boolean",
 			"default": false
 		},
 		{
+			"key": "animationSpeedMs",
+			"label": "Frame duration (ms)",
+			"type": "range",
+			"default": 400,
+			"min": 100,
+			"max": 2000,
+			"step": 50
+		},
+		{
 			"key": "updateIntervalInSeconds",
-			"label": "Update interval (seconds)",
+			"label": "Refresh radar every (seconds)",
 			"type": "number",
 			"default": 300,
 			"min": 30,
@@ -68,16 +112,117 @@
 			"key": "mapPositions",
 			"label": "Map positions",
 			"type": "list",
-			"default": [{ "lat": 49.41, "lng": 8.717, "loops": 1 }],
+			"default": [
+				{
+					"lat": 49.41,
+					"lng": 8.717,
+					"loops": 1
+				}
+			],
 			"item": {
 				"type": "object",
 				"fields": [
-					{ "key": "lat", "label": "Latitude", "type": "number", "default": 49.41 },
-					{ "key": "lng", "label": "Longitude", "type": "number", "default": 8.717 },
-					{ "key": "loops", "label": "Loops", "type": "number", "default": 1, "min": 1, "step": 1 }
+					{
+						"key": "lat",
+						"label": "Latitude",
+						"type": "number",
+						"default": 49.41
+					},
+					{
+						"key": "lng",
+						"label": "Longitude",
+						"type": "number",
+						"default": 8.717
+					},
+					{
+						"key": "loops",
+						"label": "Loops",
+						"type": "number",
+						"default": 1,
+						"min": 1,
+						"step": 1
+					}
 				]
 			},
 			"help": "Centers the map cycles through. Zoom comes from Zoom level above (not per position)."
+		},
+		{
+			"key": "markers",
+			"label": "Markers",
+			"type": "list",
+			"default": [],
+			"item": {
+				"type": "object",
+				"fields": [
+					{
+						"key": "lat",
+						"label": "Latitude",
+						"type": "number",
+						"default": 60.17,
+						"step": 0.0001
+					},
+					{
+						"key": "lng",
+						"label": "Longitude",
+						"type": "number",
+						"default": 24.94,
+						"step": 0.0001
+					},
+					{
+						"key": "color",
+						"label": "Color",
+						"type": "select",
+						"options": [
+							{
+								"value": "red",
+								"label": "Red"
+							},
+							{
+								"value": "green",
+								"label": "Green"
+							},
+							{
+								"value": "blue",
+								"label": "Blue"
+							},
+							{
+								"value": "yellow",
+								"label": "Yellow"
+							},
+							{
+								"value": "orange",
+								"label": "Orange"
+							},
+							{
+								"value": "violet",
+								"label": "Violet"
+							},
+							{
+								"value": "grey",
+								"label": "Grey"
+							},
+							{
+								"value": "black",
+								"label": "Black"
+							},
+							{
+								"value": "gold",
+								"label": "Gold"
+							}
+						],
+						"default": "red"
+					}
+				]
+			},
+			"help": "Pins drawn on the map, e.g. your home."
+		},
+		{
+			"key": "timezone",
+			"label": "Timezone for frame times",
+			"type": "string",
+			"default": "",
+			"placeholder": "Europe/Helsinki",
+			"help": "Leave empty for the mirror's local time."
 		}
 	]
 }

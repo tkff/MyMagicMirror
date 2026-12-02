@@ -1,0 +1,21 @@
+{
+	"includeDefaults": false,
+	"fields": [
+		{
+			"key": "icao",
+			"label": "ICAO code",
+			"type": "string",
+			"default": "EFHK",
+			"placeholder": "EFHK"
+		},
+		{
+			"key": "updateInterval",
+			"label": "Refresh every (ms)",
+			"type": "number",
+			"default": 300000,
+			"min": 0,
+			"step": 60000,
+			"help": "0 disables automatic refresh."
+		}
+	]
+}

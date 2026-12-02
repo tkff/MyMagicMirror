@@ -1,0 +1,61 @@
+{
+	"includeDefaults": false,
+	"fields": [
+		{
+			"key": "position",
+			"label": "Notification position",
+			"type": "select",
+			"options": [
+				{ "value": "center", "label": "Center" },
+				{ "value": "left", "label": "Left" },
+				{ "value": "right", "label": "Right" }
+			],
+			"default": "center"
+		},
+		{
+			"key": "effect",
+			"label": "Notification animation",
+			"type": "select",
+			"options": [
+				{ "value": "slide", "label": "Slide" },
+				{ "value": "scale", "label": "Scale" },
+				{ "value": "genie", "label": "Genie" },
+				{ "value": "jelly", "label": "Jelly" },
+				{ "value": "flip", "label": "Flip" },
+				{ "value": "bouncyflip", "label": "Bouncy flip" },
+				{ "value": "exploader", "label": "Exploader" }
+			],
+			"default": "slide"
+		},
+		{
+			"key": "alert_effect",
+			"label": "Alert animation",
+			"type": "select",
+			"options": [
+				{ "value": "jelly", "label": "Jelly" },
+				{ "value": "scale", "label": "Scale" },
+				{ "value": "genie", "label": "Genie" },
+				{ "value": "flip", "label": "Flip" },
+				{ "value": "bouncyflip", "label": "Bouncy flip" },
+				{ "value": "exploader", "label": "Exploader" }
+			],
+			"default": "jelly",
+			"help": "Used for full-screen alerts."
+		},
+		{
+			"key": "display_time",
+			"label": "Notification display time (ms)",
+			"type": "range",
+			"default": 3500,
+			"min": 1000,
+			"max": 20000,
+			"step": 500
+		},
+		{
+			"key": "welcome_message",
+			"label": "Show welcome message at startup",
+			"type": "boolean",
+			"default": false
+		}
+	]
+}

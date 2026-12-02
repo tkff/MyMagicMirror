@@ -27,19 +27,7 @@
 			"module": "clock",
 			"status": "ready",
 			"description": "Customizable date and time",
-			"configSchema": [
-				{
-					"key": "timezone",
-					"label": "Timezone",
-					"type": "string"
-				},
-				{
-					"key": "displaySeconds",
-					"label": "Show seconds",
-					"type": "boolean",
-					"default": true
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "text",
@@ -48,20 +36,7 @@
 			"module": "textblock",
 			"status": "ready",
 			"description": "Markdown text block",
-			"configSchema": [
-				{
-					"key": "text",
-					"label": "Text",
-					"type": "string",
-					"default": "Hello, Mirror!"
-				},
-				{
-					"key": "markdown",
-					"label": "Markdown",
-					"type": "boolean",
-					"default": true
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "scheduled-text",
@@ -70,20 +45,7 @@
 			"module": "scheduledtext",
 			"status": "ready",
 			"description": "Text by daily windows",
-			"configSchema": [
-				{
-					"key": "items",
-					"label": "Items (JSON)",
-					"type": "json",
-					"default": []
-				},
-				{
-					"key": "fallback",
-					"label": "Fallback",
-					"type": "string",
-					"default": ""
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "countdown",
@@ -92,21 +54,7 @@
 			"module": "countdown",
 			"status": "ready",
 			"description": "Timer to/from a date",
-			"configSchema": [
-				{
-					"key": "datetime",
-					"label": "Target",
-					"type": "string",
-					"default": "2027-01-01T00:00:00"
-				},
-				{
-					"key": "mode",
-					"label": "Mode",
-					"type": "select",
-					"options": ["auto", "countdown", "countup"],
-					"default": "auto"
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "shape",
@@ -115,27 +63,7 @@
 			"module": "shape",
 			"status": "ready",
 			"description": "Rectangle, oval or line",
-			"configSchema": [
-				{
-					"key": "type",
-					"label": "Type",
-					"type": "select",
-					"options": ["rectangle", "oval", "line"],
-					"default": "rectangle"
-				},
-				{
-					"key": "color",
-					"label": "Color",
-					"type": "string",
-					"default": "#ffffff"
-				},
-				{
-					"key": "opacity",
-					"label": "Opacity",
-					"type": "number",
-					"default": 0.35
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "icons",
@@ -144,14 +72,7 @@
 			"module": "icons",
 			"status": "ready",
 			"description": "Font Awesome icons",
-			"configSchema": [
-				{
-					"key": "icon",
-					"label": "Icon class",
-					"type": "string",
-					"default": "fa-solid fa-house"
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "qrcode",
@@ -160,14 +81,7 @@
 			"module": "qrcode",
 			"status": "ready",
 			"description": "QR code for text, URL, Wi‑Fi, contact, email, SMS or phone",
-			"configSchema": [
-				{
-					"key": "text",
-					"label": "Content",
-					"type": "string",
-					"default": "https://magicmirror.builders"
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "button",
@@ -176,27 +90,7 @@
 			"module": "mmbutton",
 			"status": "ready",
 			"description": "Switch screens or open URL",
-			"configSchema": [
-				{
-					"key": "label",
-					"label": "Label",
-					"type": "string",
-					"default": "Switch screen"
-				},
-				{
-					"key": "action",
-					"label": "Action",
-					"type": "select",
-					"options": ["screen", "url", "notification"],
-					"default": "screen"
-				},
-				{
-					"key": "screenId",
-					"label": "Screen id",
-					"type": "string",
-					"default": "home"
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "widget",
@@ -205,26 +99,7 @@
 			"module": "widget",
 			"status": "ready",
 			"description": "Paste HTML/CSS/JS widget",
-			"configSchema": [
-				{
-					"key": "html",
-					"label": "HTML",
-					"type": "string",
-					"default": "<div>Widget</div>"
-				},
-				{
-					"key": "css",
-					"label": "CSS",
-					"type": "string",
-					"default": ""
-				},
-				{
-					"key": "js",
-					"label": "JS",
-					"type": "string",
-					"default": ""
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "calendar-agenda",
@@ -233,14 +108,7 @@
 			"module": "calendar",
 			"status": "ready",
 			"description": "Agenda from ICS",
-			"configSchema": [
-				{
-					"key": "calendars",
-					"label": "Calendars (JSON)",
-					"type": "json",
-					"default": []
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "calendar-monthly",
@@ -274,14 +142,7 @@
 			"module": "upnext",
 			"status": "ready",
 			"description": "Large up-next + upcoming list",
-			"configSchema": [
-				{
-					"key": "calendars",
-					"label": "Calendars (JSON)",
-					"type": "json",
-					"default": []
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "calendar-weekly",
@@ -290,14 +151,7 @@
 			"module": "weeklycal",
 			"status": "ready",
 			"description": "7-day week view",
-			"configSchema": [
-				{
-					"key": "calendars",
-					"label": "Calendars (JSON)",
-					"type": "json",
-					"default": []
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "calendar-availability",
@@ -306,14 +160,7 @@
 			"module": "upnext",
 			"status": "ready",
 			"description": "Room availability style via upcoming events",
-			"configSchema": [
-				{
-					"key": "calendars",
-					"label": "Calendars (JSON)",
-					"type": "json",
-					"default": []
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "ics-calendar",
@@ -322,14 +169,7 @@
 			"module": "calendar",
 			"status": "ready",
 			"description": "Any ICS/ical URL",
-			"configSchema": [
-				{
-					"key": "calendars",
-					"label": "Calendars (JSON)",
-					"type": "json",
-					"default": []
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "google-calendar",
@@ -338,14 +178,7 @@
 			"module": "calendar",
 			"status": "ready",
 			"description": "Add Google calendar secret ICS URL",
-			"configSchema": [
-				{
-					"key": "calendars",
-					"label": "Calendars (JSON)",
-					"type": "json",
-					"default": []
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "apple-calendar",
@@ -354,14 +187,7 @@
 			"module": "calendar",
 			"status": "ready",
 			"description": "Add public/shared iCloud ICS URL",
-			"configSchema": [
-				{
-					"key": "calendars",
-					"label": "Calendars (JSON)",
-					"type": "json",
-					"default": []
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "microsoft-calendar",
@@ -370,14 +196,7 @@
 			"module": "calendar",
 			"status": "ready",
 			"description": "Add Outlook.com ICS publish URL",
-			"configSchema": [
-				{
-					"key": "calendars",
-					"label": "Calendars (JSON)",
-					"type": "json",
-					"default": []
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "facebook-events",
@@ -386,14 +205,7 @@
 			"module": "calendar",
 			"status": "ready",
 			"description": "Facebook events via ICS export URL when available",
-			"configSchema": [
-				{
-					"key": "calendars",
-					"label": "Calendars (JSON)",
-					"type": "json",
-					"default": []
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "json-data",
@@ -402,24 +214,7 @@
 			"module": "jsondata",
 			"status": "ready",
 			"description": "Fetch JSON/text from URL",
-			"configSchema": [
-				{
-					"key": "url",
-					"label": "URL",
-					"type": "string"
-				},
-				{
-					"key": "path",
-					"label": "JSON path",
-					"type": "string"
-				},
-				{
-					"key": "template",
-					"label": "Template",
-					"type": "string",
-					"default": "{{value}}"
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "iframe",
@@ -428,19 +223,7 @@
 			"module": "iframe",
 			"status": "ready",
 			"description": "Embed website",
-			"configSchema": [
-				{
-					"key": "url",
-					"label": "URL",
-					"type": "string"
-				},
-				{
-					"key": "height",
-					"label": "Height",
-					"type": "string",
-					"default": "400px"
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "gauge",
@@ -449,25 +232,7 @@
 			"module": "gauge",
 			"status": "ready",
 			"description": "Gauge/meter",
-			"configSchema": [
-				{
-					"key": "value",
-					"label": "Value",
-					"type": "number",
-					"default": 50
-				},
-				{
-					"key": "url",
-					"label": "JSON URL",
-					"type": "string"
-				},
-				{
-					"key": "path",
-					"label": "Path",
-					"type": "string",
-					"default": "value"
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "stocks",
@@ -476,14 +241,7 @@
 			"module": "stocks",
 			"status": "ready",
 			"description": "Live-ish quotes via Stooq",
-			"configSchema": [
-				{
-					"key": "symbols",
-					"label": "Symbols (JSON)",
-					"type": "json",
-					"default": ["AAPL", "MSFT"]
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "forex",
@@ -492,20 +250,7 @@
 			"module": "forex",
 			"status": "ready",
 			"description": "Fiat FX via Frankfurter",
-			"configSchema": [
-				{
-					"key": "base",
-					"label": "Base",
-					"type": "string",
-					"default": "EUR"
-				},
-				{
-					"key": "symbols",
-					"label": "Symbols (JSON)",
-					"type": "json",
-					"default": ["USD", "GBP"]
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "crypto",
@@ -514,20 +259,7 @@
 			"module": "crypto",
 			"status": "ready",
 			"description": "CoinGecko prices",
-			"configSchema": [
-				{
-					"key": "ids",
-					"label": "Coin ids (JSON)",
-					"type": "json",
-					"default": ["bitcoin", "ethereum"]
-				},
-				{
-					"key": "vsCurrency",
-					"label": "VS",
-					"type": "string",
-					"default": "eur"
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "fitbit",
@@ -536,26 +268,7 @@
 			"module": "jsondata",
 			"status": "ready",
 			"description": "Use JSON plugin with Fitbit Web API + bearer token headers",
-			"configSchema": [
-				{
-					"key": "url",
-					"label": "Fitbit API URL",
-					"type": "string"
-				},
-				{
-					"key": "headers",
-					"label": "Headers (JSON)",
-					"type": "json",
-					"default": {
-						"Authorization": "Bearer TOKEN"
-					}
-				},
-				{
-					"key": "path",
-					"label": "Path",
-					"type": "string"
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "nutrislice",
@@ -564,18 +277,7 @@
 			"module": "jsondata",
 			"status": "ready",
 			"description": "Menus via Nutrislice JSON endpoints",
-			"configSchema": [
-				{
-					"key": "url",
-					"label": "Nutrislice JSON URL",
-					"type": "string"
-				},
-				{
-					"key": "path",
-					"label": "Path",
-					"type": "string"
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "slack",
@@ -584,18 +286,7 @@
 			"module": "slackmessages",
 			"status": "ready",
 			"description": "Channel messages",
-			"configSchema": [
-				{
-					"key": "token",
-					"label": "Bot token",
-					"type": "password"
-				},
-				{
-					"key": "channel",
-					"label": "Channel id",
-					"type": "string"
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "news-rss",
@@ -604,14 +295,7 @@
 			"module": "newsfeed",
 			"status": "ready",
 			"description": "RSS headlines",
-			"configSchema": [
-				{
-					"key": "feeds",
-					"label": "Feeds (JSON)",
-					"type": "json",
-					"default": []
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "compliments",
@@ -629,13 +313,7 @@
 			"module": "photourl",
 			"status": "ready",
 			"description": "Image from URL",
-			"configSchema": [
-				{
-					"key": "url",
-					"label": "URL",
-					"type": "string"
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "media-library",
@@ -644,13 +322,7 @@
 			"module": "photourl",
 			"status": "ready",
 			"description": "Uploaded media",
-			"configSchema": [
-				{
-					"key": "mediaId",
-					"label": "Media id",
-					"type": "string"
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "bing-photo",
@@ -659,14 +331,7 @@
 			"module": "bingphoto",
 			"status": "ready",
 			"description": "Bing daily image",
-			"configSchema": [
-				{
-					"key": "market",
-					"label": "Market",
-					"type": "string",
-					"default": "en-US"
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "reddit-photos",
@@ -675,14 +340,7 @@
 			"module": "redditphotos",
 			"status": "ready",
 			"description": "Images from a subreddit",
-			"configSchema": [
-				{
-					"key": "subreddit",
-					"label": "Subreddit",
-					"type": "string",
-					"default": "EarthPorn"
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "flickr",
@@ -691,23 +349,7 @@
 			"module": "flickrphotos",
 			"status": "ready",
 			"description": "Flickr photos",
-			"configSchema": [
-				{
-					"key": "apiKey",
-					"label": "API key",
-					"type": "password"
-				},
-				{
-					"key": "userId",
-					"label": "User id",
-					"type": "string"
-				},
-				{
-					"key": "tags",
-					"label": "Tags",
-					"type": "string"
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "immich",
@@ -716,23 +358,7 @@
 			"module": "immichphotos",
 			"status": "ready",
 			"description": "Immich album",
-			"configSchema": [
-				{
-					"key": "baseUrl",
-					"label": "Base URL",
-					"type": "string"
-				},
-				{
-					"key": "apiKey",
-					"label": "API key",
-					"type": "password"
-				},
-				{
-					"key": "albumId",
-					"label": "Album id",
-					"type": "string"
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "nature-photos",
@@ -741,14 +367,7 @@
 			"module": "redditphotos",
 			"status": "ready",
 			"description": "Nature photos via EarthPorn",
-			"configSchema": [
-				{
-					"key": "subreddit",
-					"label": "Subreddit",
-					"type": "string",
-					"default": "EarthPorn"
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "google-photos",
@@ -757,13 +376,7 @@
 			"module": "photourl",
 			"status": "ready",
 			"description": "Use shared album image URLs or Immich/media library",
-			"configSchema": [
-				{
-					"key": "url",
-					"label": "Image URL",
-					"type": "string"
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "apple-photos",
@@ -772,13 +385,7 @@
 			"module": "photourl",
 			"status": "ready",
 			"description": "Use iCloud shared album image URL",
-			"configSchema": [
-				{
-					"key": "url",
-					"label": "Image URL",
-					"type": "string"
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "box-photos",
@@ -787,13 +394,7 @@
 			"module": "photourl",
 			"status": "ready",
 			"description": "Direct Box shared image URL",
-			"configSchema": [
-				{
-					"key": "url",
-					"label": "Image URL",
-					"type": "string"
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "dropbox-photos",
@@ -802,13 +403,7 @@
 			"module": "photourl",
 			"status": "ready",
 			"description": "Dropbox shared image URL (?raw=1)",
-			"configSchema": [
-				{
-					"key": "url",
-					"label": "Image URL",
-					"type": "string"
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "onedrive-photos",
@@ -817,13 +412,7 @@
 			"module": "photourl",
 			"status": "ready",
 			"description": "OneDrive shared image URL",
-			"configSchema": [
-				{
-					"key": "url",
-					"label": "Image URL",
-					"type": "string"
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "smugmug",
@@ -832,13 +421,7 @@
 			"module": "photourl",
 			"status": "ready",
 			"description": "SmugMug image URL",
-			"configSchema": [
-				{
-					"key": "url",
-					"label": "Image URL",
-					"type": "string"
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "weather-photos",
@@ -847,13 +430,7 @@
 			"module": "Wallpaper",
 			"status": "ready",
 			"description": "Point Wallpaper source folders by condition manually",
-			"configSchema": [
-				{
-					"key": "source",
-					"label": "Source",
-					"type": "string"
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "homeassistant",
@@ -862,24 +439,7 @@
 			"module": "homeassistant",
 			"status": "ready",
 			"description": "HA entity states",
-			"configSchema": [
-				{
-					"key": "baseUrl",
-					"label": "Base URL",
-					"type": "string"
-				},
-				{
-					"key": "token",
-					"label": "Long-lived token",
-					"type": "password"
-				},
-				{
-					"key": "entities",
-					"label": "Entities (JSON)",
-					"type": "json",
-					"default": []
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "smartthings",
@@ -888,21 +448,7 @@
 			"module": "jsondata",
 			"status": "ready",
 			"description": "SmartThings REST via JSON plugin + PAT",
-			"configSchema": [
-				{
-					"key": "url",
-					"label": "API URL",
-					"type": "string"
-				},
-				{
-					"key": "headers",
-					"label": "Headers (JSON)",
-					"type": "json",
-					"default": {
-						"Authorization": "Bearer TOKEN"
-					}
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "google-nest",
@@ -911,18 +457,7 @@
 			"module": "jsondata",
 			"status": "ready",
 			"description": "Nest via Device Access / HA bridge JSON",
-			"configSchema": [
-				{
-					"key": "url",
-					"label": "JSON URL",
-					"type": "string"
-				},
-				{
-					"key": "path",
-					"label": "Path",
-					"type": "string"
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "ecobee",
@@ -931,19 +466,7 @@
 			"module": "jsondata",
 			"status": "ready",
 			"description": "Ecobee via API token or HA bridge",
-			"configSchema": [
-				{
-					"key": "url",
-					"label": "JSON URL",
-					"type": "string"
-				},
-				{
-					"key": "headers",
-					"label": "Headers (JSON)",
-					"type": "json",
-					"default": {}
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "todoist",
@@ -952,18 +475,7 @@
 			"module": "todoist",
 			"status": "ready",
 			"description": "Todoist tasks",
-			"configSchema": [
-				{
-					"key": "token",
-					"label": "API token",
-					"type": "password"
-				},
-				{
-					"key": "projectId",
-					"label": "Project id",
-					"type": "string"
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "microsoft-todo",
@@ -972,22 +484,7 @@
 			"module": "jsondata",
 			"status": "ready",
 			"description": "Graph API tasks via JSON + bearer token",
-			"configSchema": [
-				{
-					"key": "url",
-					"label": "Graph URL",
-					"type": "string",
-					"default": "https://graph.microsoft.com/v1.0/me/todo/lists"
-				},
-				{
-					"key": "headers",
-					"label": "Headers (JSON)",
-					"type": "json",
-					"default": {
-						"Authorization": "Bearer TOKEN"
-					}
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "google-tasks",
@@ -996,21 +493,7 @@
 			"module": "jsondata",
 			"status": "ready",
 			"description": "Google Tasks API via JSON + OAuth token",
-			"configSchema": [
-				{
-					"key": "url",
-					"label": "Tasks API URL",
-					"type": "string"
-				},
-				{
-					"key": "headers",
-					"label": "Headers (JSON)",
-					"type": "json",
-					"default": {
-						"Authorization": "Bearer TOKEN"
-					}
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "trello",
@@ -1019,23 +502,7 @@
 			"module": "trello",
 			"status": "ready",
 			"description": "Trello list cards",
-			"configSchema": [
-				{
-					"key": "apiKey",
-					"label": "API key",
-					"type": "password"
-				},
-				{
-					"key": "token",
-					"label": "Token",
-					"type": "password"
-				},
-				{
-					"key": "listId",
-					"label": "List id",
-					"type": "string"
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "asana",
@@ -1044,18 +511,7 @@
 			"module": "asana",
 			"status": "ready",
 			"description": "Asana project tasks",
-			"configSchema": [
-				{
-					"key": "token",
-					"label": "PAT",
-					"type": "password"
-				},
-				{
-					"key": "projectGid",
-					"label": "Project GID",
-					"type": "string"
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "traffic",
@@ -1064,23 +520,7 @@
 			"module": "traffic",
 			"status": "ready",
 			"description": "Google Distance Matrix",
-			"configSchema": [
-				{
-					"key": "apiKey",
-					"label": "Google API key",
-					"type": "password"
-				},
-				{
-					"key": "origin",
-					"label": "Origin",
-					"type": "string"
-				},
-				{
-					"key": "destination",
-					"label": "Destination",
-					"type": "string"
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "packages",
@@ -1089,19 +529,7 @@
 			"module": "packages",
 			"status": "ready",
 			"description": "Shipments (17track optional)",
-			"configSchema": [
-				{
-					"key": "shipments",
-					"label": "Shipments (JSON)",
-					"type": "json",
-					"default": []
-				},
-				{
-					"key": "apiKey",
-					"label": "17track token",
-					"type": "password"
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "airports",
@@ -1110,14 +538,7 @@
 			"module": "airports",
 			"status": "ready",
 			"description": "Airport METAR conditions",
-			"configSchema": [
-				{
-					"key": "icao",
-					"label": "ICAO",
-					"type": "string",
-					"default": "EFHK"
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "google-map",
@@ -1126,25 +547,7 @@
 			"module": "googlemap",
 			"status": "ready",
 			"description": "Map embed (Google key or OSM fallback)",
-			"configSchema": [
-				{
-					"key": "lat",
-					"label": "Lat",
-					"type": "number",
-					"default": 60.17
-				},
-				{
-					"key": "lon",
-					"label": "Lon",
-					"type": "number",
-					"default": 24.94
-				},
-				{
-					"key": "apiKey",
-					"label": "Google Embed key",
-					"type": "password"
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "youtube",
@@ -1153,19 +556,7 @@
 			"module": "videoembed",
 			"status": "ready",
 			"description": "YouTube embed",
-			"configSchema": [
-				{
-					"key": "url",
-					"label": "YouTube URL",
-					"type": "string"
-				},
-				{
-					"key": "provider",
-					"label": "Provider",
-					"type": "string",
-					"default": "youtube"
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "vimeo",
@@ -1174,19 +565,7 @@
 			"module": "videoembed",
 			"status": "ready",
 			"description": "Vimeo embed",
-			"configSchema": [
-				{
-					"key": "url",
-					"label": "Vimeo URL",
-					"type": "string"
-				},
-				{
-					"key": "provider",
-					"label": "Provider",
-					"type": "string",
-					"default": "vimeo"
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "video-url",
@@ -1195,13 +574,7 @@
 			"module": "videoembed",
 			"status": "ready",
 			"description": "Generic video embed URL",
-			"configSchema": [
-				{
-					"key": "url",
-					"label": "Embed URL",
-					"type": "string"
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "spotify",
@@ -1210,13 +583,7 @@
 			"module": "spotify",
 			"status": "ready",
 			"description": "Currently playing (access token)",
-			"configSchema": [
-				{
-					"key": "accessToken",
-					"label": "Access token",
-					"type": "password"
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "sonos",
@@ -1225,18 +592,7 @@
 			"module": "jsondata",
 			"status": "ready",
 			"description": "Sonos via local node-sonos-http-api / HA JSON",
-			"configSchema": [
-				{
-					"key": "url",
-					"label": "JSON URL",
-					"type": "string"
-				},
-				{
-					"key": "path",
-					"label": "Path",
-					"type": "string"
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "weather-current",
@@ -1250,65 +606,69 @@
 					"key": "weatherProvider",
 					"label": "Provider",
 					"type": "select",
-					"options": ["openmeteo", "openweathermap", "weathergov", "weatherbit", "weatherflow", "pirateweather", "smhi", "yr", "envcanada", "ukmetoffice", "ukmetofficedatahub"],
+					"options": [
+						{
+							"value": "openmeteo",
+							"label": "openmeteo"
+						},
+						{
+							"value": "openweathermap",
+							"label": "openweathermap"
+						},
+						{
+							"value": "weathergov",
+							"label": "weathergov"
+						},
+						{
+							"value": "weatherbit",
+							"label": "weatherbit"
+						},
+						{
+							"value": "weatherflow",
+							"label": "weatherflow"
+						},
+						{
+							"value": "pirateweather",
+							"label": "pirateweather"
+						},
+						{
+							"value": "smhi",
+							"label": "smhi"
+						},
+						{
+							"value": "yr",
+							"label": "yr"
+						},
+						{
+							"value": "envcanada",
+							"label": "envcanada"
+						},
+						{
+							"value": "ukmetoffice",
+							"label": "ukmetoffice"
+						},
+						{
+							"value": "ukmetofficedatahub",
+							"label": "ukmetofficedatahub"
+						}
+					],
 					"default": "openmeteo"
 				},
 				{
 					"key": "type",
 					"label": "Type",
 					"type": "select",
-					"options": ["current", "hourly"],
+					"options": [
+						{
+							"value": "current",
+							"label": "Current"
+						},
+						{
+							"value": "hourly",
+							"label": "Hourly"
+						}
+					],
 					"default": "current"
-				},
-				{
-					"key": "showHumidity",
-					"label": "Show humidity",
-					"type": "select",
-					"options": ["none", "wind", "temp", "feelslike", "below"],
-					"default": "none"
-				},
-				{
-					"key": "showFeelsLike",
-					"label": "Show feels-like",
-					"type": "boolean",
-					"default": true
-				},
-				{
-					"key": "showSun",
-					"label": "Show sunrise/sunset",
-					"type": "boolean",
-					"default": true
-				},
-				{
-					"key": "showWindDirection",
-					"label": "Show wind direction",
-					"type": "boolean",
-					"default": true
-				},
-				{
-					"key": "units",
-					"label": "Units",
-					"type": "select",
-					"options": ["metric", "imperial"],
-					"default": "metric"
-				},
-				{
-					"key": "lat",
-					"label": "Latitude",
-					"type": "number",
-					"default": 0
-				},
-				{
-					"key": "lon",
-					"label": "Longitude",
-					"type": "number",
-					"default": 0
-				},
-				{
-					"key": "apiKey",
-					"label": "API key",
-					"type": "password",
-					"default": ""
 				}
 			]
 		},
@@ -1324,64 +684,73 @@
 					"key": "weatherProvider",
 					"label": "Provider",
 					"type": "select",
-					"options": ["openmeteo", "openweathermap", "weathergov", "weatherbit", "weatherflow", "pirateweather", "smhi", "yr", "envcanada", "ukmetoffice", "ukmetofficedatahub"],
+					"options": [
+						{
+							"value": "openmeteo",
+							"label": "openmeteo"
+						},
+						{
+							"value": "openweathermap",
+							"label": "openweathermap"
+						},
+						{
+							"value": "weathergov",
+							"label": "weathergov"
+						},
+						{
+							"value": "weatherbit",
+							"label": "weatherbit"
+						},
+						{
+							"value": "weatherflow",
+							"label": "weatherflow"
+						},
+						{
+							"value": "pirateweather",
+							"label": "pirateweather"
+						},
+						{
+							"value": "smhi",
+							"label": "smhi"
+						},
+						{
+							"value": "yr",
+							"label": "yr"
+						},
+						{
+							"value": "envcanada",
+							"label": "envcanada"
+						},
+						{
+							"value": "ukmetoffice",
+							"label": "ukmetoffice"
+						},
+						{
+							"value": "ukmetofficedatahub",
+							"label": "ukmetofficedatahub"
+						}
+					],
 					"default": "openmeteo"
 				},
 				{
 					"key": "type",
 					"label": "Type",
 					"type": "select",
-					"options": ["forecast", "daily", "hourly"],
+					"options": [
+						{
+							"value": "forecast",
+							"label": "Forecast"
+						},
+						{
+							"value": "daily",
+							"label": "Daily"
+						},
+						{
+							"value": "hourly",
+							"label": "Hourly"
+						}
+					],
 					"default": "forecast"
-				},
-				{
-					"key": "maxNumberOfDays",
-					"label": "Max number of days",
-					"type": "number",
-					"default": 5
-				},
-				{
-					"key": "ignoreToday",
-					"label": "Ignore today",
-					"type": "boolean",
-					"default": false
-				},
-				{
-					"key": "showPrecipitationAmount",
-					"label": "Show precipitation amount",
-					"type": "boolean",
-					"default": false
-				},
-				{
-					"key": "showPrecipitationProbability",
-					"label": "Show precipitation probability",
-					"type": "boolean",
-					"default": false
-				},
-				{
-					"key": "units",
-					"label": "Units",
-					"type": "select",
-					"options": ["metric", "imperial"],
-					"default": "metric"
-				},
-				{
-					"key": "lat",
-					"label": "Latitude",
-					"type": "number",
-					"default": 0
-				},
-				{
-					"key": "lon",
-					"label": "Longitude",
-					"type": "number",
-					"default": 0
-				},
-				{
-					"key": "apiKey",
-					"label": "API key",
-					"type": "password",
-					"default": ""
 				}
 			]
 		},
@@ -1396,18 +765,29 @@
 				{
 					"key": "weatherProvider",
 					"label": "Provider",
-					"type": "string",
+					"type": "select",
+					"options": [
+						{
+							"value": "weatherbit",
+							"label": "weatherbit"
+						}
+					],
 					"default": "weatherbit"
-				},
-				{
-					"key": "apiKey",
-					"label": "API key",
-					"type": "password"
 				},
 				{
 					"key": "type",
 					"label": "Type",
-					"type": "string",
+					"type": "select",
+					"options": [
+						{
+							"value": "current",
+							"label": "Current"
+						},
+						{
+							"value": "forecast",
+							"label": "Forecast"
+						}
+					],
 					"default": "current"
 				}
 			]
@@ -1423,13 +803,34 @@
 				{
 					"key": "weatherProvider",
 					"label": "Provider",
-					"type": "string",
+					"type": "select",
+					"options": [
+						{
+							"value": "openweathermap",
+							"label": "openweathermap"
+						}
+					],
 					"default": "openweathermap"
 				},
 				{
-					"key": "apiKey",
-					"label": "API key",
-					"type": "password"
+					"key": "type",
+					"label": "Type",
+					"type": "select",
+					"options": [
+						{
+							"value": "current",
+							"label": "Current"
+						},
+						{
+							"value": "forecast",
+							"label": "Forecast"
+						},
+						{
+							"value": "hourly",
+							"label": "Hourly"
+						}
+					],
+					"default": "current"
 				}
 			]
 		},
@@ -1444,8 +845,30 @@
 				{
 					"key": "weatherProvider",
 					"label": "Provider",
-					"type": "string",
+					"type": "select",
+					"options": [
+						{
+							"value": "openmeteo",
+							"label": "openmeteo"
+						}
+					],
 					"default": "openmeteo"
+				},
+				{
+					"key": "type",
+					"label": "Type",
+					"type": "select",
+					"options": [
+						{
+							"value": "current",
+							"label": "Current"
+						},
+						{
+							"value": "hourly",
+							"label": "Hourly"
+						}
+					],
+					"default": "current"
 				}
 			]
 		},
@@ -1460,8 +883,26 @@
 				{
 					"key": "weatherProvider",
 					"label": "Provider",
-					"type": "string",
+					"type": "select",
+					"options": [
+						{
+							"value": "openweathermap",
+							"label": "openweathermap"
+						}
+					],
 					"default": "openweathermap"
+				},
+				{
+					"key": "type",
+					"label": "Type",
+					"type": "select",
+					"options": [
+						{
+							"value": "current",
+							"label": "Current"
+						}
+					],
+					"default": "current"
 				}
 			]
 		},
@@ -1472,29 +913,7 @@
 			"module": "rain-map",
 			"status": "ready",
 			"description": "Animated precip map",
-			"configSchema": [
-				{
-					"key": "defaultZoomLevel",
-					"label": "Zoom level",
-					"type": "number",
-					"default": 7,
-					"min": 1,
-					"max": 7,
-					"step": 1
-				},
-				{
-					"key": "mapHeight",
-					"label": "Map height",
-					"type": "string",
-					"default": "420px"
-				},
-				{
-					"key": "mapWidth",
-					"label": "Map width",
-					"type": "string",
-					"default": "420px"
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "tides",
@@ -1503,14 +922,7 @@
 			"module": "tides",
 			"status": "ready",
 			"description": "NOAA high/low tides",
-			"configSchema": [
-				{
-					"key": "stationId",
-					"label": "NOAA station id",
-					"type": "string",
-					"default": "9414290"
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "weather-alerts",
@@ -1519,20 +931,7 @@
 			"module": "weatheralerts",
 			"status": "ready",
 			"description": "Active alerts (NWS when available)",
-			"configSchema": [
-				{
-					"key": "lat",
-					"label": "Lat",
-					"type": "number",
-					"default": 60.17
-				},
-				{
-					"key": "lon",
-					"label": "Lon",
-					"type": "number",
-					"default": 24.94
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "air-quality",
@@ -1541,20 +940,7 @@
 			"module": "airquality",
 			"status": "ready",
 			"description": "Open-Meteo European AQI",
-			"configSchema": [
-				{
-					"key": "lat",
-					"label": "Lat",
-					"type": "number",
-					"default": 60.17
-				},
-				{
-					"key": "lon",
-					"label": "Lon",
-					"type": "number",
-					"default": 24.94
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "helloworld",
@@ -1563,14 +949,7 @@
 			"module": "helloworld",
 			"status": "ready",
 			"description": "Sample / demo module",
-			"configSchema": [
-				{
-					"key": "text",
-					"label": "Text",
-					"type": "string",
-					"default": "Hello world!"
-				}
-			]
+			"configSchema": []
 		},
 		{
 			"id": "internet-monitor",

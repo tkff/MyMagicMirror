@@ -1,4 +1,5 @@
 {
+	"includeDefaults": false,
 	"fields": [
 		{
 			"key": "items",
@@ -22,8 +23,8 @@
 				]
 			}
 		},
-		{ "key": "fallback", "label": "Fallback text", "type": "text", "default": "" },
-		{ "key": "markdown", "label": "Markdown", "type": "boolean", "default": true },
-		{ "key": "updateInterval", "label": "Refresh (ms)", "type": "number", "default": 30000, "min": 1000, "step": 1000 }
+		{ "key": "fallback", "label": "Text outside scheduled windows", "type": "text", "default": "" },
+		{ "key": "markdown", "label": "Format with Markdown", "type": "boolean", "default": true },
+		{ "key": "updateInterval", "label": "Re-check schedule every (ms)", "type": "number", "default": 30000, "min": 1000, "step": 1000 }
 	]
 }

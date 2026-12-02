@@ -1,0 +1,86 @@
+{
+	"includeDefaults": false,
+	"fields": [
+		{
+			"key": "value",
+			"label": "Static value",
+			"type": "number",
+			"default": 0,
+			"help": "Used when URL is empty."
+		},
+		{
+			"key": "min",
+			"label": "Minimum",
+			"type": "number",
+			"default": 0
+		},
+		{
+			"key": "max",
+			"label": "Maximum",
+			"type": "number",
+			"default": 100
+		},
+		{
+			"key": "label",
+			"label": "Label",
+			"type": "string",
+			"default": ""
+		},
+		{
+			"key": "unit",
+			"label": "Unit",
+			"type": "string",
+			"default": ""
+		},
+		{
+			"key": "url",
+			"label": "JSON URL (optional)",
+			"type": "string",
+			"default": ""
+		},
+		{
+			"key": "path",
+			"label": "Value path",
+			"type": "string",
+			"default": "value",
+			"help": "Dot path when loading from URL."
+		},
+		{
+			"key": "color",
+			"label": "Gauge color",
+			"type": "color",
+			"default": "#3d9cf0"
+		},
+		{
+			"key": "trackColor",
+			"label": "Track color",
+			"type": "string",
+			"default": "rgba(255,255,255,0.15)",
+			"placeholder": "rgba(255,255,255,0.15)"
+		},
+		{
+			"key": "size",
+			"label": "Size (px)",
+			"type": "number",
+			"default": 180,
+			"min": 40,
+			"max": 600,
+			"step": 10
+		},
+		{
+			"key": "showValue",
+			"label": "Show numeric value",
+			"type": "boolean",
+			"default": true
+		},
+		{
+			"key": "updateInterval",
+			"label": "Refresh every (ms)",
+			"type": "number",
+			"default": 300000,
+			"min": 0,
+			"step": 60000,
+			"help": "0 disables automatic refresh."
+		}
+	]
+}

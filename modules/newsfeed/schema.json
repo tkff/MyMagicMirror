@@ -1,0 +1,65 @@
+{
+	"includeDefaults": false,
+	"fields": [
+		{
+			"key": "feeds",
+			"label": "RSS feeds",
+			"type": "list",
+			"default": [
+				{
+					"title": "New York Times",
+					"url": "https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml",
+					"encoding": "UTF-8"
+				}
+			],
+			"item": {
+				"type": "object",
+				"fields": [
+					{ "key": "title", "label": "Title", "type": "string", "default": "" },
+					{ "key": "url", "label": "Feed URL", "type": "string", "default": "" },
+					{
+						"key": "encoding",
+						"label": "Encoding",
+						"type": "select",
+						"options": [
+							{ "value": "UTF-8", "label": "UTF-8" },
+							{ "value": "ISO-8859-1", "label": "ISO-8859-1" }
+						],
+						"default": "UTF-8"
+					}
+				]
+			}
+		},
+		{ "key": "maxNewsItems", "label": "Max items (0 = unlimited)", "type": "number", "default": 0, "min": 0, "step": 1 },
+		{ "key": "reloadInterval", "label": "Reload feeds every (ms)", "type": "number", "default": 300000, "min": 60000, "step": 60000 },
+		{ "key": "updateInterval", "label": "Rotate items every (ms)", "type": "number", "default": 10000, "min": 1000, "step": 1000 },
+		{ "key": "animationSpeed", "label": "Animation duration (ms)", "type": "number", "default": 2500, "min": 0, "step": 250 },
+		{ "key": "showAsList", "label": "Show as vertical list", "type": "boolean", "default": false },
+		{ "key": "showSourceTitle", "label": "Show source name", "type": "boolean", "default": true },
+		{ "key": "showPublishDate", "label": "Show publish date", "type": "boolean", "default": true },
+		{ "key": "showDescription", "label": "Show description", "type": "boolean", "default": false },
+		{ "key": "showTitleAsUrl", "label": "Title links to article", "type": "boolean", "default": false },
+		{ "key": "wrapTitle", "label": "Wrap titles", "type": "boolean", "default": true },
+		{ "key": "wrapDescription", "label": "Wrap descriptions", "type": "boolean", "default": true },
+		{ "key": "truncDescription", "label": "Truncate descriptions", "type": "boolean", "default": true },
+		{ "key": "lengthDescription", "label": "Description length", "type": "number", "default": 400, "min": 0, "step": 50 },
+		{ "key": "hideLoading", "label": "Hide loading message", "type": "boolean", "default": false },
+		{ "key": "ignoreOldItems", "label": "Ignore old items", "type": "boolean", "default": false },
+		{
+			"key": "ignoreOlderThan",
+			"label": "Ignore older than (ms)",
+			"type": "number",
+			"default": 86400000,
+			"min": 0,
+			"step": 3600000,
+			"showIf": { "ignoreOldItems": [true] }
+		},
+		{
+			"key": "prohibitedWords",
+			"label": "Prohibited words",
+			"type": "list",
+			"default": [],
+			"item": { "type": "string" }
+		}
+	]
+}

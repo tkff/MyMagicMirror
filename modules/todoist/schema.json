@@ -1,0 +1,35 @@
+{
+	"includeDefaults": false,
+	"fields": [
+		{
+			"key": "token",
+			"label": "API token",
+			"type": "password",
+			"default": ""
+		},
+		{
+			"key": "projectId",
+			"label": "Project ID",
+			"type": "string",
+			"default": "",
+			"placeholder": "Optional"
+		},
+		{
+			"key": "maxTasks",
+			"label": "Max tasks",
+			"type": "number",
+			"default": 8,
+			"min": 1,
+			"step": 1
+		},
+		{
+			"key": "updateInterval",
+			"label": "Refresh every (ms)",
+			"type": "number",
+			"default": 300000,
+			"min": 0,
+			"step": 60000,
+			"help": "0 disables automatic refresh."
+		}
+	]
+}

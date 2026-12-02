@@ -1,0 +1,56 @@
+{
+	"includeDefaults": false,
+	"fields": [
+		{
+			"key": "text",
+			"label": "Text",
+			"type": "text",
+			"default": "Hello, Mirror!"
+		},
+		{
+			"key": "markdown",
+			"label": "Format with Markdown",
+			"type": "boolean",
+			"default": true,
+			"help": "Supports **bold**, *italic*, `code`, [links](https://…) and line breaks."
+		},
+		{
+			"key": "size",
+			"label": "Text size",
+			"type": "select",
+			"options": [
+				{ "value": "small", "label": "Small" },
+				{ "value": "normal", "label": "Normal" },
+				{ "value": "large", "label": "Large" },
+				{ "value": "xlarge", "label": "Extra large" }
+			],
+			"default": "normal"
+		},
+		{
+			"key": "align",
+			"label": "Alignment",
+			"type": "select",
+			"options": [
+				{ "value": "left", "label": "Left" },
+				{ "value": "center", "label": "Center" },
+				{ "value": "right", "label": "Right" }
+			],
+			"default": "left"
+		},
+		{
+			"key": "color",
+			"label": "Text color",
+			"type": "string",
+			"default": "",
+			"placeholder": "#ffffff",
+			"help": "Any CSS color. Leave empty to use the theme color."
+		},
+		{
+			"key": "classes",
+			"label": "Extra CSS classes",
+			"type": "string",
+			"default": "",
+			"placeholder": "bright thin"
+		}
+	]
+}

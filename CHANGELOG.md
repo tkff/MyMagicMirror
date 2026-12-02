@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- [admin] `schema.json` for catalog modules (tools, calendar, news, data, finance, media, integrations, maps, Wallpaper): curated fields, `includeDefaults: false`, range/checkbox/select types, and `showIf` where needed; plugin catalog `configSchema` stubs cleared so schemas win
+- [admin] Unit tests (`admin_schemas_spec.js`) validate schemas and enriched catalog forms (no empty selects, keyed defaults, readable fields)
+- [admin] Config form preserves extra keys on nested objects (e.g. compliments date/cron groups) and keeps boolean/number select values typed
 - [weather] Admin `schema.json` for current + forecast: provider/`type` selects, humidity placement (`none`/`wind`/`temp`/`feelslike`/`below`), units, and provider-specific keys with `showIf` (lat/lon, apiKey, WeatherFlow token/station, EC site/prov, Yr altitude, SMHI precipitation, OWM endpoint)
 - [weather] Admin `schema.json` / catalog selects for `weatherProvider` (all built-in providers) and `type` (`current` / `forecast` / `daily` / `hourly`), plus a Show humidity checkbox (`showHumidity`)
 - [rain-map] Admin `schema.json` exposes Zoom level (`defaultZoomLevel`, 1–7) plus common map options; map positions no longer expose a separate zoom
@@ -29,6 +32,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- [internet-monitor] Admin schema aligned to live module keys (`displayMode`, `testType`, `gaugeSize`, …); drops unused `verbose` / `wifiSymbol` fields; Tomi legacy aliases still mapped at runtime
+- [rain-map] Admin schema uses `includeDefaults: false`, range zoom, color scheme select, markers, and timezone
+- [qrcode] Admin schema opts out of inferred defaults (`includeDefaults: false`)
+- [compliments] Treat empty `remoteFile` like unset so admin saves do not trigger bad fetches
 - [weather] Admin forms use `includeDefaults: false` so only curated schema/catalog fields appear; Show humidity is a placement select defaulting to `none` (weather.js); Current vs Forecast catalog entries keep distinct non-empty `type` options
 - [admin] Honor `includeDefaults: false` on module `schema.json` so enrichment skips dumping every `Module.defaults` key into the form
 - [weather] Treat boolean `showHumidity` as a supported admin checkbox (true → show beside wind, false → hide) instead of a deprecation warning

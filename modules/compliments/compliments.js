@@ -41,7 +41,7 @@ Module.register("compliments", {
 
 		this.lastComplimentIndex = -1;
 
-		if (this.config.remoteFile !== null) {
+		if (this.config.remoteFile) {
 			const response = await this.loadComplimentFile();
 			this.config.compliments = JSON.parse(response);
 			this.updateDom();
@@ -287,7 +287,7 @@ Module.register("compliments", {
 		// only in test mode
 		if (window.mmTestMode === "true") {
 			// check for (undocumented) remoteFile2 to test new file load
-			if (this.config.remoteFile2 !== null && this.config.remoteFileRefreshInterval !== 0) {
+			if (this.config.remoteFile2 && this.config.remoteFileRefreshInterval !== 0) {
 				// switch the file so that next time it will be loaded from a changed file
 				this.config.remoteFile = this.config.remoteFile2;
 			}

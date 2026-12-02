@@ -1,0 +1,34 @@
+{
+	"includeDefaults": false,
+	"fields": [
+		{
+			"key": "token",
+			"label": "Bot token",
+			"type": "password",
+			"default": ""
+		},
+		{
+			"key": "channel",
+			"label": "Channel ID or name",
+			"type": "string",
+			"default": ""
+		},
+		{
+			"key": "maxMessages",
+			"label": "Max messages",
+			"type": "number",
+			"default": 5,
+			"min": 1,
+			"step": 1
+		},
+		{
+			"key": "updateInterval",
+			"label": "Refresh every (ms)",
+			"type": "number",
+			"default": 60000,
+			"min": 0,
+			"step": 60000,
+			"help": "0 disables automatic refresh."
+		}
+	]
+}

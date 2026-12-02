@@ -1,0 +1,60 @@
+{
+	"includeDefaults": false,
+	"fields": [
+		{
+			"key": "lat",
+			"label": "Latitude",
+			"type": "number",
+			"default": 60.17,
+			"step": 0.0001
+		},
+		{
+			"key": "lon",
+			"label": "Longitude",
+			"type": "number",
+			"default": 24.94,
+			"step": 0.0001
+		},
+		{
+			"key": "zoom",
+			"label": "Zoom",
+			"type": "range",
+			"default": 12,
+			"min": 1,
+			"max": 20,
+			"step": 1
+		},
+		{
+			"key": "query",
+			"label": "Place query",
+			"type": "string",
+			"default": "",
+			"placeholder": "Optional label / search"
+		},
+		{
+			"key": "mode",
+			"label": "Map mode",
+			"type": "select",
+			"options": ["place", "directions", "search"],
+			"default": "place"
+		},
+		{
+			"key": "apiKey",
+			"label": "API key",
+			"type": "password",
+			"default": ""
+		},
+		{
+			"key": "width",
+			"label": "Width",
+			"type": "string",
+			"default": "100%"
+		},
+		{
+			"key": "height",
+			"label": "Height",
+			"type": "string",
+			"default": "280px"
+		}
+	]
+}

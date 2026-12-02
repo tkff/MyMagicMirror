@@ -1,38 +1,157 @@
 {
+	"includeDefaults": false,
 	"fields": [
 		{
 			"key": "displayType",
-			"label": "Display type",
+			"label": "Clock style",
 			"type": "select",
-			"options": ["digital", "analog", "both"],
+			"options": [
+				{ "value": "digital", "label": "Digital" },
+				{ "value": "analog", "label": "Analog" },
+				{ "value": "both", "label": "Digital and analog" }
+			],
 			"default": "digital"
 		},
-		{ "key": "timezone", "label": "Timezone", "type": "string", "placeholder": "Europe/Helsinki" },
-		{ "key": "displaySeconds", "label": "Show seconds", "type": "boolean", "default": true },
-		{ "key": "showPeriod", "label": "Show AM/PM", "type": "boolean", "default": true },
-		{ "key": "showPeriodUpper", "label": "AM/PM uppercase", "type": "boolean", "default": false },
-		{ "key": "clockBold", "label": "Bold hours", "type": "boolean", "default": false },
-		{ "key": "showDate", "label": "Show date", "type": "boolean", "default": true },
+		{
+			"key": "timezone",
+			"label": "Timezone",
+			"type": "string",
+			"default": "",
+			"placeholder": "Europe/Helsinki",
+			"help": "IANA timezone name. Leave empty to use the mirror's local time."
+		},
+		{
+			"key": "timeFormat",
+			"label": "Time format",
+			"type": "select",
+			"options": [
+				{ "value": 24, "label": "24-hour" },
+				{ "value": 12, "label": "12-hour (AM/PM)" }
+			]
+		},
 		{ "key": "showTime", "label": "Show time", "type": "boolean", "default": true },
-		{ "key": "showWeek", "label": "Show week", "type": "boolean", "default": false },
-		{ "key": "dateFormat", "label": "Date format", "type": "string", "default": "dddd, LL" },
-		{ "key": "analogSize", "label": "Analog size", "type": "string", "default": "200px" },
+		{ "key": "displaySeconds", "label": "Show seconds", "type": "boolean", "default": true },
+		{ "key": "clockBold", "label": "Bold hours and minutes", "type": "boolean", "default": false },
+		{ "key": "showPeriod", "label": "Show AM/PM", "type": "boolean", "default": true, "showIf": { "timeFormat": [12] } },
+		{ "key": "showPeriodUpper", "label": "Uppercase AM/PM", "type": "boolean", "default": false, "showIf": { "timeFormat": [12] } },
+		{ "key": "showDate", "label": "Show date", "type": "boolean", "default": true },
+		{
+			"key": "dateFormat",
+			"label": "Date format",
+			"type": "string",
+			"default": "dddd, LL",
+			"help": "Moment.js format, e.g. \"dddd, LL\" or \"D.M.YYYY\"."
+		},
+		{
+			"key": "showWeek",
+			"label": "Week number",
+			"type": "select",
+			"options": [
+				{ "value": false, "label": "Hidden" },
+				{ "value": true, "label": "Week 12" },
+				{ "value": "short", "label": "W12 (short)" }
+			],
+			"default": false
+		},
+		{
+			"key": "analogSize",
+			"label": "Analog clock size",
+			"type": "string",
+			"default": "200px",
+			"showIf": { "displayType": ["analog", "both"] }
+		},
 		{
 			"key": "analogFace",
-			"label": "Analog face",
+			"label": "Analog clock face",
 			"type": "select",
-			"options": ["none", "simple"],
-			"default": "simple"
+			"options": [
+				{ "value": "simple", "label": "Simple" },
+				{ "value": "none", "label": "None" },
+				{ "value": "face-001", "label": "Face 1" },
+				{ "value": "face-002", "label": "Face 2" },
+				{ "value": "face-003", "label": "Face 3" },
+				{ "value": "face-004", "label": "Face 4" },
+				{ "value": "face-005", "label": "Face 5" },
+				{ "value": "face-006", "label": "Face 6" },
+				{ "value": "face-007", "label": "Face 7" },
+				{ "value": "face-008", "label": "Face 8" },
+				{ "value": "face-009", "label": "Face 9" },
+				{ "value": "face-010", "label": "Face 10" },
+				{ "value": "face-011", "label": "Face 11" },
+				{ "value": "face-012", "label": "Face 12" }
+			],
+			"default": "simple",
+			"showIf": { "displayType": ["analog", "both"] }
 		},
 		{
 			"key": "analogPlacement",
-			"label": "Analog placement",
+			"label": "Analog clock placement",
 			"type": "select",
-			"options": ["top", "bottom", "left", "right"],
-			"default": "bottom"
+			"options": [
+				{ "value": "bottom", "label": "Below date" },
+				{ "value": "top", "label": "Above date" },
+				{ "value": "left", "label": "Left of date" },
+				{ "value": "right", "label": "Right of date" }
+			],
+			"default": "bottom",
+			"showIf": { "displayType": ["both"] }
 		},
-		{ "key": "secondsColor", "label": "Seconds color", "type": "color", "default": "#888888" },
-		{ "key": "lat", "label": "Latitude", "type": "number", "default": 47.630539, "step": 0.000001 },
-		{ "key": "lon", "label": "Longitude", "type": "number", "default": -122.344147, "step": 0.000001 }
+		{
+			"key": "secondsColor",
+			"label": "Analog second hand color",
+			"type": "color",
+			"default": "#888888",
+			"showIf": { "displayType": ["analog", "both"], "displaySeconds": [true] }
+		},
+		{
+			"key": "showSunTimes",
+			"label": "Sunrise / sunset",
+			"type": "select",
+			"options": [
+				{ "value": false, "label": "Hidden" },
+				{ "value": true, "label": "Show with next event" },
+				{ "value": "disableNextEvent", "label": "Show without next event" }
+			],
+			"default": false
+		},
+		{
+			"key": "showMoonTimes",
+			"label": "Moon",
+			"type": "select",
+			"options": [
+				{ "value": false, "label": "Hidden" },
+				{ "value": "times", "label": "Rise and set times" },
+				{ "value": "percent", "label": "Illuminated percent" },
+				{ "value": "phase", "label": "Phase symbol" },
+				{ "value": "both", "label": "Percent and phase" }
+			],
+			"default": false
+		},
+		{
+			"key": "lat",
+			"label": "Latitude",
+			"type": "number",
+			"default": 47.630539,
+			"min": -90,
+			"max": 90,
+			"step": 0.0001,
+			"help": "Only used for sun and moon times."
+		},
+		{
+			"key": "lon",
+			"label": "Longitude",
+			"type": "number",
+			"default": -122.344147,
+			"min": -180,
+			"max": 180,
+			"step": 0.0001,
+			"help": "Only used for sun and moon times."
+		},
+		{
+			"key": "sendNotifications",
+			"label": "Broadcast clock ticks to other modules",
+			"type": "boolean",
+			"default": false
+		}
 	]
 }
