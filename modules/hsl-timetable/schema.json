@@ -1,0 +1,88 @@
+{
+	"includeDefaults": false,
+	"fields": [
+		{
+			"key": "apiKey",
+			"label": "Digitransit subscription key",
+			"type": "password",
+			"default": "",
+			"help": "Same key as hsl-stops; never commit on the mirror host."
+		},
+		{
+			"key": "stops",
+			"label": "Stops",
+			"type": "list",
+			"default": [],
+			"item": {
+				"type": "object",
+				"fields": [
+					{
+						"key": "stopId",
+						"label": "Stop GTFS ID",
+						"type": "string",
+						"default": "",
+						"placeholder": "HSL:1173434"
+					},
+					{
+						"key": "displayName",
+						"label": "Table title override",
+						"type": "string",
+						"default": ""
+					},
+					{
+						"key": "minutesFrom",
+						"label": "Hide departures sooner than (minutes)",
+						"type": "number",
+						"default": 0,
+						"min": 0,
+						"step": 1
+					}
+				]
+			}
+		},
+		{
+			"key": "busCount",
+			"label": "Rows per stop",
+			"type": "number",
+			"default": 5,
+			"min": 1,
+			"max": 20,
+			"step": 1
+		},
+		{
+			"key": "locale",
+			"label": "Relative time language",
+			"type": "select",
+			"options": [
+				{ "value": "fi", "label": "Finnish" },
+				{ "value": "en", "label": "English" },
+				{ "value": "sv", "label": "Swedish" }
+			],
+			"default": "fi"
+		},
+		{
+			"key": "updateInterval",
+			"label": "Refresh every (ms)",
+			"type": "number",
+			"default": 50000,
+			"min": 10000,
+			"step": 5000
+		},
+		{
+			"key": "initialLoadDelay",
+			"label": "Start delay (ms)",
+			"type": "number",
+			"default": 0,
+			"min": 0,
+			"step": 500
+		},
+		{
+			"key": "retryDelay",
+			"label": "Retry after error (ms)",
+			"type": "number",
+			"default": 2500,
+			"min": 1000,
+			"step": 500
+		}
+	]
+}
