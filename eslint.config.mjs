@@ -11,7 +11,6 @@ export default defineConfig([
 	globalIgnores([
 		"config/**",
 		"modules/**/node_modules/**",
-		"modules/Hsl-stops/**",
 		"modules/internet-monitor/**",
 		"modules/calendar_monthly/**",
 		"js/positions.js"

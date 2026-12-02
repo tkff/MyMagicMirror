@@ -158,7 +158,7 @@ function demoModuleConfig (name, variant) {
 		calendar_monthly: {},
 		"internet-monitor": { updateInterval: 3600000 },
 		"internet-speed": { updateInterval: 3600000 },
-		"MMM-Hsl-stops": { stopId: "HSL:1040144", updateInterval: 60000 }
+		"hsl-stops": { stopId: "HSL:1040144", updateInterval: 60000, testMode: true }
 	};
 	if (configs[name]) {
 		base.config = configs[name];

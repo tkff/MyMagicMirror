@@ -1,0 +1,13 @@
+{
+	"LOADING": "Loading …",
+	"NOW": "Now",
+	"1MIN": "One minute",
+	"MINUTES": "min",
+	"LINEHEADER": "Line",
+	"DESTINATIONHEADER": "Destination",
+	"TIMECURRENT": "Leaves",
+	"TIMENEXT": "Next",
+	"ALERT": "Alert",
+	"SETSTOPID": "Set a stop GTFS ID for ",
+	"NODATA": "No departures"
+}

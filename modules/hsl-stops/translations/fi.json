@@ -1,0 +1,13 @@
+{
+	"LOADING": "Ladataan …",
+	"NOW": "Nyt",
+	"1MIN": "Minuutti",
+	"MINUTES": "min",
+	"LINEHEADER": "Reitti",
+	"DESTINATIONHEADER": "Määränpää",
+	"TIMECURRENT": "Lähtee",
+	"TIMENEXT": "Seuraava",
+	"ALERT": "Huomio",
+	"SETSTOPID": "Aseta pysäkin GTFS-tunnus moduulille ",
+	"NODATA": "Ei lähtöjä"
+}

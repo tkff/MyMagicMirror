@@ -964,21 +964,10 @@
 			"id": "hsl-stops",
 			"name": "HSL Stops",
 			"category": "Transportation & Maps",
-			"module": "Hsl-stops/MMM-Hsl-stops",
+			"module": "hsl-stops",
 			"status": "ready",
 			"description": "Helsinki region transit departures (Digitransit)",
-			"configSchema": [
-				{
-					"key": "apiKey",
-					"label": "Digitransit API key",
-					"type": "string"
-				},
-				{
-					"key": "stopId",
-					"label": "Stop GTFS id",
-					"type": "string"
-				}
-			]
+			"configSchema": []
 		}
 	]
 }

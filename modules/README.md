@@ -11,7 +11,7 @@ All modules live under `modules/<ModuleName>/`. There is no `modules/default/` t
 | `modules/utils.js`            | Shared client helpers                             |
 | `modules/plugin-catalog.json` | Admin module catalog (plus disk discovery)        |
 
-Third-party clones (`internet-monitor`, `Hsl-stops`, `calendar_monthly`, …) stay gitignored unless allowlisted.
+Third-party clones (`internet-monitor`, `calendar_monthly`, …) stay gitignored unless allowlisted. Built-in `hsl-stops` uses Digitransit for HSL departures.
 
 ## Background pictures (layout / screen setting)
 
