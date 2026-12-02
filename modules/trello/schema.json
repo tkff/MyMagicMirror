@@ -1,0 +1,40 @@
+{
+	"includeDefaults": false,
+	"fields": [
+		{
+			"key": "apiKey",
+			"label": "API key",
+			"type": "password",
+			"default": ""
+		},
+		{
+			"key": "token",
+			"label": "Token",
+			"type": "password",
+			"default": ""
+		},
+		{
+			"key": "listId",
+			"label": "List ID",
+			"type": "string",
+			"default": ""
+		},
+		{
+			"key": "maxCards",
+			"label": "Max cards",
+			"type": "number",
+			"default": 8,
+			"min": 1,
+			"step": 1
+		},
+		{
+			"key": "updateInterval",
+			"label": "Refresh every (ms)",
+			"type": "number",
+			"default": 300000,
+			"min": 0,
+			"step": 60000,
+			"help": "0 disables automatic refresh."
+		}
+	]
+}

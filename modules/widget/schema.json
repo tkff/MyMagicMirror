@@ -1,0 +1,21 @@
+{
+	"includeDefaults": false,
+	"fields": [
+		{ "key": "html", "label": "HTML", "type": "text", "default": "<div style='padding:1rem'>Custom widget</div>" },
+		{ "key": "css", "label": "CSS", "type": "text", "default": "" },
+		{ "key": "js", "label": "JavaScript", "type": "text", "default": "" },
+		{ "key": "width", "label": "Width", "type": "string", "default": "100%", "placeholder": "100% or 320px" },
+		{ "key": "height", "label": "Height", "type": "string", "default": "240px" },
+		{
+			"key": "sandbox",
+			"label": "Sandbox permissions",
+			"type": "select",
+			"options": [
+				{ "value": "allow-scripts allow-same-origin", "label": "Scripts + same origin (fetch, storage)" },
+				{ "value": "allow-scripts", "label": "Scripts only" },
+				{ "value": "", "label": "No scripts" }
+			],
+			"default": "allow-scripts allow-same-origin"
+		}
+	]
+}

@@ -1,0 +1,43 @@
+{
+	"includeDefaults": false,
+	"fields": [
+		{
+			"key": "updateInterval",
+			"label": "Check for updates every (ms)",
+			"type": "number",
+			"default": 600000,
+			"min": 60000,
+			"step": 60000,
+			"help": "Default 600000 (10 minutes)."
+		},
+		{
+			"key": "refreshInterval",
+			"label": "Reload the mirror page every (ms)",
+			"type": "number",
+			"default": 86400000,
+			"min": 3600000,
+			"step": 3600000,
+			"help": "Default 86400000 (one day)."
+		},
+		{
+			"key": "ignoreModules",
+			"label": "Modules to ignore",
+			"type": "list",
+			"default": [],
+			"item": { "type": "string", "placeholder": "MMM-Example" }
+		},
+		{
+			"key": "useModulesFromConfig",
+			"label": "Only check modules used in the config",
+			"type": "boolean",
+			"default": true,
+			"help": "Off checks every folder under modules/."
+		},
+		{
+			"key": "sendUpdatesNotifications",
+			"label": "Broadcast update info to other modules",
+			"type": "boolean",
+			"default": false
+		}
+	]
+}

@@ -258,9 +258,11 @@ function normalizeField (field) {
 	}
 
 	if (out.type === "select" && Array.isArray(out.options)) {
+		// Booleans and numbers stay typed so the form can save them back unchanged.
+		const optionValue = (v) => (typeof v === "boolean" || typeof v === "number" ? v : String(v));
 		out.options = out.options.map((opt) => {
-			if (opt && typeof opt === "object") return { value: String(opt.value), label: String(opt.label ?? opt.value) };
-			return { value: String(opt), label: String(opt) };
+			if (opt && typeof opt === "object") return { value: optionValue(opt.value), label: String(opt.label ?? opt.value) };
+			return { value: optionValue(opt), label: String(opt) };
 		});
 	}
 
@@ -382,6 +384,15 @@ function enrichPlugin (plugin) {
 
 	let fields = mergeFields(inferred, catalogFields);
 	fields = mergeFields(fields, fileFields);
+
+	// Catalog may narrow select options / defaults per plugin (e.g. weather-current type).
+	for (const hint of catalogFields) {
+		if (hint.type !== "select" || !hint.options?.length) continue;
+		const field = fields.find((f) => f.key === hint.key);
+		if (!field || field.type !== "select") continue;
+		field.options = normalizeField({ ...field, options: hint.options }).options;
+		if (hint.default !== undefined) field.default = hint.default;
+	}
 
 	// Prefer explicit schema order when present
 	const preferred = fileFields.length ? fileFields : catalogFields;

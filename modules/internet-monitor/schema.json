@@ -1,96 +1,101 @@
 {
+	"includeDefaults": false,
 	"fields": [
 		{
-			"key": "maxTime",
-			"label": "Max test time (ms)",
-			"type": "number",
-			"default": 20000,
-			"min": 0,
-			"step": 1000,
-			"help": "Maximum duration for a single speed test in milliseconds."
+			"key": "displayMode",
+			"label": "Layout",
+			"type": "select",
+			"options": [
+				{
+					"value": "full",
+					"label": "Gauges, ping and status"
+				},
+				{
+					"value": "gauge-only",
+					"label": "Gauges only"
+				}
+			],
+			"default": "full"
+		},
+		{
+			"key": "testType",
+			"label": "Measure",
+			"type": "select",
+			"options": [
+				{
+					"value": "auto",
+					"label": "Download and upload"
+				},
+				{
+					"value": "download",
+					"label": "Download only"
+				},
+				{
+					"value": "upload",
+					"label": "Upload only"
+				},
+				{
+					"value": "ping",
+					"label": "Ping only"
+				}
+			],
+			"default": "auto"
 		},
 		{
 			"key": "updateInterval",
-			"label": "Update interval (ms)",
+			"label": "Re-test every (ms)",
 			"type": "number",
 			"default": 0,
 			"min": 0,
 			"step": 1000,
-			"help": "Rerun interval in milliseconds. When non-zero, must be greater than maxTime."
+			"help": "0 runs one test at start. Otherwise at least 60000 (1 minute)."
 		},
 		{
-			"key": "verbose",
-			"label": "Verbose",
-			"type": "boolean",
-			"default": false
-		},
-		{
-			"key": "displayStrength",
-			"label": "Display strength",
-			"type": "boolean",
-			"default": true
+			"key": "maxTime",
+			"label": "Speed test timeout (ms)",
+			"type": "number",
+			"default": 90000,
+			"min": 60000,
+			"step": 5000,
+			"help": "Raised to at least 90000 when measuring download and upload, 60000 otherwise."
 		},
 		{
 			"key": "displaySpeed",
-			"label": "Display speed",
+			"label": "Show speed gauges",
 			"type": "boolean",
 			"default": true
 		},
 		{
-			"key": "strengthIconSize",
-			"label": "Strength icon size",
-			"type": "number",
-			"default": 80,
-			"min": 1,
-			"step": 1
+			"key": "displayStrength",
+			"label": "Show signal strength and ping",
+			"type": "boolean",
+			"default": true,
+			"showIf": {
+				"displayMode": ["full"]
+			}
 		},
 		{
 			"key": "maxGaugeScale",
-			"label": "Max gauge scale (Mbps)",
+			"label": "Gauge maximum (Mbps)",
 			"type": "number",
 			"default": 100,
 			"min": 1,
 			"step": 1
 		},
 		{
-			"key": "wifiSymbol",
-			"label": "Wi‑Fi symbol (optional)",
-			"type": "object",
-			"help": "Optional override for the strength symbol size and colors.",
-			"fields": [
-				{
-					"key": "size",
-					"label": "Size",
-					"type": "number",
-					"default": 50,
-					"min": 1,
-					"step": 1
-				},
-				{
-					"key": "fullColor",
-					"label": "Full color",
-					"type": "color",
-					"default": "#3afc25"
-				},
-				{
-					"key": "almostColor",
-					"label": "Almost color",
-					"type": "color",
-					"default": "#ffff0c"
-				},
-				{
-					"key": "halfColor",
-					"label": "Half color",
-					"type": "color",
-					"default": "#ff8c00"
-				},
-				{
-					"key": "noneColor",
-					"label": "None color",
-					"type": "color",
-					"default": "#ff1111"
-				}
-			]
+			"key": "gaugeSize",
+			"label": "Gauge size (px)",
+			"type": "range",
+			"default": 140,
+			"min": 40,
+			"max": 400,
+			"step": 10
+		},
+		{
+			"key": "showErrors",
+			"label": "Show errors on the mirror",
+			"type": "boolean",
+			"default": true
 		}
 	]
 }

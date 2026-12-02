@@ -1,0 +1,56 @@
+{
+	"includeDefaults": false,
+	"fields": [
+		{
+			"key": "label",
+			"label": "Title",
+			"type": "string",
+			"default": "",
+			"placeholder": "New Year"
+		},
+		{
+			"key": "datetime",
+			"label": "Target date and time",
+			"type": "string",
+			"default": "2027-01-01T00:00:00",
+			"placeholder": "YYYY-MM-DDTHH:mm:ss"
+		},
+		{
+			"key": "timezone",
+			"label": "Timezone",
+			"type": "string",
+			"default": "",
+			"placeholder": "Europe/Helsinki",
+			"help": "IANA timezone for the target time. Leave empty for the mirror's local time."
+		},
+		{
+			"key": "mode",
+			"label": "Mode",
+			"type": "select",
+			"options": [
+				{ "value": "auto", "label": "Auto (count down, then up)" },
+				{ "value": "countdown", "label": "Count down only" },
+				{ "value": "countup", "label": "Count up (time since)" }
+			],
+			"default": "auto"
+		},
+		{
+			"key": "endedText",
+			"label": "Text after target passes",
+			"type": "string",
+			"default": "Now!",
+			"showIf": { "mode": ["countdown"] }
+		},
+		{ "key": "showSeconds", "label": "Show seconds", "type": "boolean", "default": true },
+		{ "key": "showLabels", "label": "Show unit labels", "type": "boolean", "default": true },
+		{ "key": "compact", "label": "Compact layout", "type": "boolean", "default": false },
+		{
+			"key": "updateInterval",
+			"label": "Refresh every (ms)",
+			"type": "number",
+			"default": 1000,
+			"min": 1000,
+			"step": 1000
+		}
+	]
+}

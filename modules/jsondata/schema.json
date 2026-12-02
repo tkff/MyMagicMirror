@@ -1,0 +1,96 @@
+{
+	"includeDefaults": false,
+	"fields": [
+		{
+			"key": "url",
+			"label": "URL",
+			"type": "string",
+			"default": "",
+			"placeholder": "https://…"
+		},
+		{
+			"key": "method",
+			"label": "HTTP method",
+			"type": "select",
+			"options": ["GET", "POST", "PUT", "PATCH", "DELETE"],
+			"default": "GET"
+		},
+		{
+			"key": "path",
+			"label": "JSON path",
+			"type": "string",
+			"default": "",
+			"placeholder": "main.temp",
+			"help": "Dot path into the response; empty uses the whole payload."
+		},
+		{
+			"key": "template",
+			"label": "Display template",
+			"type": "text",
+			"default": "{{value}}"
+		},
+		{
+			"key": "headers",
+			"label": "HTTP headers",
+			"type": "object",
+			"default": {},
+			"fields": [
+				{ "key": "Authorization", "label": "Authorization", "type": "string", "default": "" },
+				{ "key": "Accept", "label": "Accept", "type": "string", "default": "" }
+			]
+		},
+		{
+			"key": "body",
+			"label": "Request body",
+			"type": "text",
+			"default": ""
+		},
+		{
+			"key": "asText",
+			"label": "Treat response as plain text",
+			"type": "boolean",
+			"default": false
+		},
+		{
+			"key": "fallback",
+			"label": "Fallback text",
+			"type": "string",
+			"default": "—"
+		},
+		{
+			"key": "label",
+			"label": "Label",
+			"type": "string",
+			"default": ""
+		},
+		{
+			"key": "size",
+			"label": "Text size",
+			"type": "select",
+			"options": [
+				{
+					"value": "small",
+					"label": "Small"
+				},
+				{
+					"value": "normal",
+					"label": "Normal"
+				},
+				{
+					"value": "large",
+					"label": "Large"
+				}
+			],
+			"default": "normal"
+		},
+		{
+			"key": "updateInterval",
+			"label": "Refresh every (ms)",
+			"type": "number",
+			"default": 300000,
+			"min": 0,
+			"step": 60000,
+			"help": "0 disables automatic refresh."
+		}
+	]
+}

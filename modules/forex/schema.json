@@ -1,0 +1,29 @@
+{
+	"includeDefaults": false,
+	"fields": [
+		{
+			"key": "base",
+			"label": "Base currency",
+			"type": "string",
+			"default": "EUR"
+		},
+		{
+			"key": "symbols",
+			"label": "Quote currencies",
+			"type": "list",
+			"default": ["USD", "GBP", "CHF"],
+			"item": {
+				"type": "string"
+			}
+		},
+		{
+			"key": "updateInterval",
+			"label": "Refresh every (ms)",
+			"type": "number",
+			"default": 600000,
+			"min": 0,
+			"step": 60000,
+			"help": "0 disables automatic refresh."
+		}
+	]
+}

@@ -561,6 +561,9 @@
 			const nested = document.createElement("div");
 			nested.className = "cfg-object-fields";
 			const obj = current && typeof current === "object" && !Array.isArray(current) ? current : (field.default || {});
+			const knownKeys = new Set((field.fields || []).map((child) => child.key));
+			const extra = Object.fromEntries(Object.entries(obj).filter(([key]) => !knownKeys.has(key)));
+			if (Object.keys(extra).length) wrap.dataset.cfgExtra = JSON.stringify(extra);
 			for (const child of field.fields || []) {
 				nested.appendChild(renderField(child, obj[child.key], `${path}.${child.key}`));
 			}
@@ -585,6 +588,7 @@
 			input = document.createElement("select");
 			input.id = id;
 			const opts = field.options || [];
+			wrap.dataset.cfgOptionValues = JSON.stringify(opts.map((opt) => (opt && typeof opt === "object" ? opt.value : opt)));
 			for (const opt of opts) {
 				const o = document.createElement("option");
 				o.value = typeof opt === "object" ? opt.value : opt;
@@ -657,6 +661,27 @@
 	}
 
 	/**
+	 * Selected option value, keeping boolean/number option values typed.
+	 * @param {HTMLElement} wrap
+	 * @returns {unknown}
+	 */
+	function readSelectValue (wrap) {
+		const select = wrap.querySelector("select");
+		if (!select) return "";
+		let values = null;
+		try {
+			values = JSON.parse(wrap.dataset.cfgOptionValues || "null");
+		} catch {
+			values = null;
+		}
+		if (Array.isArray(values) && select.selectedIndex >= 0 && select.selectedIndex < values.length) {
+			const typed = values[select.selectedIndex];
+			if (typeof typed === "boolean" || typeof typed === "number") return typed;
+		}
+		return select.value ?? "";
+	}
+
+	/**
 	 * @param {HTMLElement} wrap
 	 * @returns {unknown}
 	 */
@@ -672,7 +697,12 @@
 			});
 		}
 		if (type === "object") {
-			const out = {};
+			let out = {};
+			try {
+				out = { ...JSON.parse(wrap.dataset.cfgExtra || "{}") };
+			} catch {
+				out = {};
+			}
 			for (const child of wrap.querySelectorAll(":scope > .cfg-object-fields > .cfg-field")) {
 				const key = child.dataset.cfgKey;
 				if (!key || child.hidden) continue;
@@ -687,7 +717,7 @@
 			return Number.isFinite(num) ? num : null;
 		}
 		if (type === "color") return wrap.querySelector("input")?.value || "#ffffff";
-		if (type === "select") return wrap.querySelector("select")?.value ?? "";
+		if (type === "select") return readSelectValue(wrap);
 		if (type === "text") return wrap.querySelector("textarea")?.value ?? "";
 		if (type === "password") return wrap.querySelector("input")?.value ?? "";
 		if (type === "imageSource") {

@@ -1,0 +1,49 @@
+{
+	"includeDefaults": false,
+	"fields": [
+		{
+			"key": "shipments",
+			"label": "Shipments",
+			"type": "list",
+			"default": [],
+			"item": {
+				"type": "object",
+				"fields": [
+					{
+						"key": "carrier",
+						"label": "Carrier",
+						"type": "string",
+						"default": ""
+					},
+					{
+						"key": "trackingNumber",
+						"label": "Tracking number",
+						"type": "string",
+						"default": ""
+					},
+					{
+						"key": "label",
+						"label": "Label",
+						"type": "string",
+						"default": ""
+					}
+				]
+			}
+		},
+		{
+			"key": "apiKey",
+			"label": "Tracking API key",
+			"type": "password",
+			"default": ""
+		},
+		{
+			"key": "updateInterval",
+			"label": "Refresh every (ms)",
+			"type": "number",
+			"default": 600000,
+			"min": 0,
+			"step": 60000,
+			"help": "0 disables automatic refresh."
+		}
+	]
+}

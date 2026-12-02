@@ -45,9 +45,9 @@ describe("weather admin schema.json", () => {
 		expect(optionValues("weatherProvider").sort()).toEqual(onDisk);
 	});
 
-	it("keeps type as a select so catalog entries can supply non-empty options", () => {
+	it("keeps type as a select with full options (catalog entries may narrow)", () => {
 		expect(fields.get("type")).toEqual(expect.objectContaining({ type: "select" }));
-		expect(fields.get("type").options).toBeUndefined();
+		expect(optionValues("type")).toEqual(["current", "forecast", "daily", "hourly"]);
 	});
 
 	it("exposes showHumidity as a placement select with the weather.js default", () => {
@@ -153,7 +153,7 @@ describe("weather admin schema.json", () => {
 
 	it("leaves no empty selects in the schema", () => {
 		const empty = schema.fields
-			.filter((field) => field.type === "select" && field.key !== "type")
+			.filter((field) => field.type === "select")
 			.filter((field) => !(Array.isArray(field.options) && field.options.length > 0))
 			.map((field) => field.key);
 		expect(empty).toEqual([]);
@@ -175,8 +175,9 @@ describe("weather catalog plugins", () => {
 		}
 		expect(byId["weather-current"].configSchema.find((f) => f.key === "type").default).toBe("current");
 		expect(byId["weather-forecast"].configSchema.find((f) => f.key === "type").default).toBe("forecast");
-		expect(byId["weather-current"].configSchema.find((f) => f.key === "type").options).toEqual(["current", "hourly"]);
-		expect(byId["weather-forecast"].configSchema.find((f) => f.key === "type").options).toEqual(["forecast", "daily", "hourly"]);
+		const catalogTypeOptions = (id) => (byId[id].configSchema.find((f) => f.key === "type").options || []).map((o) => (typeof o === "object" ? o.value : o));
+		expect(catalogTypeOptions("weather-current")).toEqual(["current", "hourly"]);
+		expect(catalogTypeOptions("weather-forecast")).toEqual(["forecast", "daily", "hourly"]);
 	});
 });
 

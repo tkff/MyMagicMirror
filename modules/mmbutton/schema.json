@@ -1,0 +1,64 @@
+{
+	"includeDefaults": false,
+	"fields": [
+		{ "key": "label", "label": "Button text", "type": "string", "default": "Switch screen" },
+		{
+			"key": "action",
+			"label": "When pressed",
+			"type": "select",
+			"options": [
+				{ "value": "screen", "label": "Switch to screen" },
+				{ "value": "url", "label": "Open URL" },
+				{ "value": "notification", "label": "Send notification" }
+			],
+			"default": "screen"
+		},
+		{
+			"key": "screenId",
+			"label": "Screen ID",
+			"type": "string",
+			"default": "",
+			"placeholder": "home",
+			"showIf": { "action": ["screen"] },
+			"help": "ID of the layout screen to activate."
+		},
+		{
+			"key": "url",
+			"label": "URL",
+			"type": "string",
+			"default": "",
+			"placeholder": "https://…",
+			"showIf": { "action": ["url"] }
+		},
+		{
+			"key": "notification",
+			"label": "Notification name",
+			"type": "string",
+			"default": "",
+			"placeholder": "SHOW_ALERT",
+			"showIf": { "action": ["notification"] }
+		},
+		{
+			"key": "style",
+			"label": "Style",
+			"type": "select",
+			"options": [
+				{ "value": "default", "label": "Default" },
+				{ "value": "ghost", "label": "Ghost (outline)" },
+				{ "value": "accent", "label": "Accent" }
+			],
+			"default": "default"
+		},
+		{
+			"key": "align",
+			"label": "Alignment",
+			"type": "select",
+			"options": [
+				{ "value": "left", "label": "Left" },
+				{ "value": "center", "label": "Center" },
+				{ "value": "right", "label": "Right" }
+			],
+			"default": "center"
+		}
+	]
+}

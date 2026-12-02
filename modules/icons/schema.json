@@ -1,0 +1,26 @@
+{
+	"includeDefaults": false,
+	"fields": [
+		{
+			"key": "icon",
+			"label": "Icon",
+			"type": "string",
+			"default": "fa-solid fa-house",
+			"help": "Font Awesome classes, e.g. \"fa-solid fa-sun\". Browse at fontawesome.com/icons."
+		},
+		{ "key": "label", "label": "Caption", "type": "string", "default": "" },
+		{ "key": "size", "label": "Size", "type": "string", "default": "2em", "placeholder": "2em or 48px" },
+		{ "key": "color", "label": "Color", "type": "string", "default": "", "placeholder": "#ffffff", "help": "Any CSS color. Leave empty to use the theme color." },
+		{
+			"key": "align",
+			"label": "Alignment",
+			"type": "select",
+			"options": [
+				{ "value": "left", "label": "Left" },
+				{ "value": "center", "label": "Center" },
+				{ "value": "right", "label": "Right" }
+			],
+			"default": "center"
+		}
+	]
+}

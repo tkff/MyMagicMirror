@@ -1,0 +1,39 @@
+{
+	"includeDefaults": false,
+	"fields": [
+		{
+			"key": "apiKey",
+			"label": "Google Maps API key",
+			"type": "password",
+			"default": ""
+		},
+		{
+			"key": "origin",
+			"label": "Origin",
+			"type": "string",
+			"default": ""
+		},
+		{
+			"key": "destination",
+			"label": "Destination",
+			"type": "string",
+			"default": ""
+		},
+		{
+			"key": "mode",
+			"label": "Travel mode",
+			"type": "select",
+			"options": ["driving", "walking", "bicycling", "transit"],
+			"default": "driving"
+		},
+		{
+			"key": "updateInterval",
+			"label": "Refresh every (ms)",
+			"type": "number",
+			"default": 300000,
+			"min": 0,
+			"step": 60000,
+			"help": "0 disables automatic refresh."
+		}
+	]
+}

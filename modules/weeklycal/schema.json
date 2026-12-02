@@ -1,0 +1,31 @@
+{
+	"includeDefaults": false,
+	"fields": [
+		{
+			"key": "calendars",
+			"label": "Calendar URLs",
+			"type": "list",
+			"default": [],
+			"item": {
+				"type": "object",
+				"fields": [
+					{
+						"key": "url",
+						"label": "ICS URL",
+						"type": "string",
+						"default": ""
+					}
+				]
+			}
+		},
+		{
+			"key": "fetchInterval",
+			"label": "Refresh every (ms)",
+			"type": "number",
+			"default": 600000,
+			"min": 0,
+			"step": 60000,
+			"help": "0 disables automatic refresh."
+		}
+	]
+}

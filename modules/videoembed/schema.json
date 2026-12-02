@@ -1,0 +1,65 @@
+{
+	"includeDefaults": false,
+	"fields": [
+		{
+			"key": "url",
+			"label": "Video URL",
+			"type": "string",
+			"default": ""
+		},
+		{
+			"key": "provider",
+			"label": "Provider",
+			"type": "select",
+			"options": [
+				{
+					"value": "auto",
+					"label": "Auto-detect"
+				},
+				{
+					"value": "youtube",
+					"label": "YouTube"
+				},
+				{
+					"value": "vimeo",
+					"label": "Vimeo"
+				},
+				{
+					"value": "url",
+					"label": "Direct URL"
+				}
+			],
+			"default": "auto"
+		},
+		{
+			"key": "width",
+			"label": "Width",
+			"type": "string",
+			"default": "100%"
+		},
+		{
+			"key": "height",
+			"label": "Height",
+			"type": "string",
+			"default": "315px"
+		},
+		{
+			"key": "autoplay",
+			"label": "Autoplay",
+			"type": "boolean",
+			"default": false
+		},
+		{
+			"key": "mute",
+			"label": "Mute",
+			"type": "boolean",
+			"default": true
+		},
+		{
+			"key": "loop",
+			"label": "Loop",
+			"type": "boolean",
+			"default": false
+		}
+	]
+}

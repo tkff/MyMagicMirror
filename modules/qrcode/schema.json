@@ -1,4 +1,5 @@
 {
+	"includeDefaults": false,
 	"fields": [
 		{
 			"key": "type",

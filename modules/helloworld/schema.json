@@ -1,0 +1,4 @@
+{
+	"includeDefaults": false,
+	"fields": [{ "key": "text", "label": "Text", "type": "string", "default": "Hello World!" }]
+}

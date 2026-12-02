@@ -1,0 +1,30 @@
+{
+	"includeDefaults": false,
+	"fields": [
+		{
+			"key": "symbols",
+			"label": "Symbols",
+			"type": "list",
+			"default": ["AAPL", "MSFT", "GOOGL"],
+			"item": {
+				"type": "string"
+			}
+		},
+		{
+			"key": "currency",
+			"label": "Display currency",
+			"type": "string",
+			"default": "USD",
+			"placeholder": "USD"
+		},
+		{
+			"key": "updateInterval",
+			"label": "Refresh every (ms)",
+			"type": "number",
+			"default": 600000,
+			"min": 0,
+			"step": 60000,
+			"help": "0 disables automatic refresh."
+		}
+	]
+}

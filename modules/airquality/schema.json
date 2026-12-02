@@ -1,0 +1,28 @@
+{
+	"includeDefaults": false,
+	"fields": [
+		{
+			"key": "lat",
+			"label": "Latitude",
+			"type": "number",
+			"default": 60.17,
+			"step": 0.0001
+		},
+		{
+			"key": "lon",
+			"label": "Longitude",
+			"type": "number",
+			"default": 24.94,
+			"step": 0.0001
+		},
+		{
+			"key": "updateInterval",
+			"label": "Refresh every (ms)",
+			"type": "number",
+			"default": 600000,
+			"min": 0,
+			"step": 60000,
+			"help": "0 disables automatic refresh."
+		}
+	]
+}
