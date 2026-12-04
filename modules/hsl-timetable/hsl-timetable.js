@@ -8,7 +8,7 @@ Module.register("hsl-timetable", {
 		animationSpeed: 1000,
 		apiKey: "",
 		locale: "fi",
-		timetableClass: "hsl-timetable"
+		timetableClass: "timetable"
 	},
 
 	getScripts () {
@@ -122,8 +122,7 @@ Module.register("hsl-timetable", {
 			line.textContent = row.line;
 			const time = document.createElement("td");
 			time.className = "departure";
-			const label = row.info ? `${row.until} (${row.time}) — ${row.info}` : `${row.until} (${row.time})`;
-			time.textContent = label;
+			time.textContent = `${row.until} (${row.time})`;
 			tr.appendChild(line);
 			tr.appendChild(time);
 			table.appendChild(tr);

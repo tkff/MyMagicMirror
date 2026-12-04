@@ -1,27 +1,29 @@
-.hsl-timetable-wrap .hsl-timetable table {
+/* ZakarFin mm-hsl-timetable-style compact tables */
+.hsl-timetable-wrap .timetable table {
   width: 100%;
   border-collapse: collapse;
-  margin-bottom: 0.6em;
+  margin-bottom: 0.45em;
 }
 
-.hsl-timetable-wrap .hsl-timetable th {
+.hsl-timetable-wrap .timetable th {
   text-align: left;
   font-weight: 600;
-  padding: 0.15em 0.35em 0.35em;
-  border-bottom: 1px solid rgb(255 255 255 / 25%);
+  padding: 0.1em 0.25em 0.25em;
+  border-bottom: 1px solid rgb(255 255 255 / 22%);
 }
 
-.hsl-timetable-wrap .hsl-timetable td {
-  padding: 0.12em 0.35em;
+.hsl-timetable-wrap .timetable td {
+  padding: 0.08em 0.25em;
   vertical-align: top;
+  line-height: 1.25;
 }
 
-.hsl-timetable-wrap .hsl-timetable td.line {
-  width: 3.5em;
+.hsl-timetable-wrap .timetable td.line {
+  width: 3.2em;
   font-weight: 600;
   white-space: nowrap;
 }
 
-.hsl-timetable-wrap .hsl-timetable td.departure {
-  opacity: 0.95;
+.hsl-timetable-wrap .timetable td.departure {
+  opacity: 0.92;
 }

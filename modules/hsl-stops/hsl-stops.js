@@ -5,6 +5,7 @@ Module.register("hsl-stops", {
 		initialLoadDelay: 3 * 1000,
 		apiKey: "",
 		stopId: "",
+		stopSearch: "",
 		timeRange: 7200,
 		maxFetchedDepartures: 20,
 		maxListedDepartures: 10,
@@ -53,6 +54,7 @@ Module.register("hsl-stops", {
 			identifier: this.identifier,
 			apiKey: this.config.apiKey,
 			stopId: this.config.stopId,
+			stopSearch: this.config.stopSearch,
 			timeRange: this.config.timeRange,
 			maxFetchedDepartures: this.config.maxFetchedDepartures,
 			routeIdFilter: this.config.routeIdFilter,
@@ -99,7 +101,7 @@ Module.register("hsl-stops", {
 		const wrapper = document.createElement("div");
 		wrapper.className = "hsl-stops";
 
-		if (!this.config.testMode && !this.config.stopId) {
+		if (!this.config.testMode && !this.config.stopId && !String(this.config.stopSearch || "").trim()) {
 			wrapper.innerHTML = `${this.translate("SETSTOPID")}${this.name}.`;
 			wrapper.className = "dimmed light small";
 			return wrapper;
@@ -127,6 +129,7 @@ Module.register("hsl-stops", {
 		}
 
 		const table = document.createElement("table");
+		table.className = "departures";
 		table.appendChild(this.buildCaption());
 		table.appendChild(this.buildTableHead());
 
@@ -144,7 +147,8 @@ Module.register("hsl-stops", {
 			}
 		});
 
-		return table;
+		wrapper.appendChild(table);
+		return wrapper;
 	},
 
 	buildCaption () {

@@ -221,6 +221,21 @@ function registerAdminApi (app, options = {}) {
 		}
 	});
 
+	app.post("/api/digitransit/stops/search", async (req, res) => {
+		try {
+			const { searchStopsByName } = require("./services/digitransit_hsl_stops");
+			const { query, apiKey } = req.body || {};
+			const result = await searchStopsByName({ query, apiKey, limit: 25 });
+			if (!result.ok) {
+				return res.status(400).json({ error: result.error || "Search failed", stops: result.stops || [] });
+			}
+			res.json({ stops: result.stops });
+		} catch (err) {
+			Log.error("POST /api/digitransit/stops/search", err);
+			res.status(500).json({ error: err.message });
+		}
+	});
+
 	app.get("/api/media", (_req, res) => {
 		try {
 			res.json({ items: media.listMedia() });

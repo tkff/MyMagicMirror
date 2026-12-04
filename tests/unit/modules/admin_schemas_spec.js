@@ -6,7 +6,7 @@ const { enrichPlugin, resolveModuleFile, resolveSchemaFile } = require("../../..
 
 const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, "modules/plugin-catalog.json"), "utf8"));
 
-const FIELD_TYPES = new Set(["string", "text", "number", "range", "slider", "boolean", "select", "color", "password", "list", "object", "imageSource"]);
+const FIELD_TYPES = new Set(["string", "text", "number", "range", "slider", "boolean", "select", "color", "password", "list", "object", "imageSource", "digitransitStopSearch"]);
 
 /** Modules with schema.json on disk (audit coverage). */
 const AUDITED = fs

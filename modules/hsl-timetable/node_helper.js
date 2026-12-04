@@ -1,23 +1,7 @@
 const NodeHelper = require("node_helper");
 const { fetchJson } = require("../../js/services/fetch_json");
+const { resolveStopId, DIGITRANSIT_URL } = require("../../js/services/digitransit_hsl_stops");
 const { processTimetableRows, buildStopQuery } = require("./timetable");
-
-const DIGITRANSIT_URL = "https://api.digitransit.fi/routing/v2/hsl/gtfs/v1";
-
-/**
- * @param {unknown} stop
- * @returns {string}
- */
-function normalizeStopId (stop) {
-	if (typeof stop === "string" || typeof stop === "number") {
-		const raw = String(stop).trim();
-		return raw.startsWith("HSL:") ? raw : `HSL:${raw}`;
-	}
-	const id = stop?.stopId ?? stop?.id ?? "";
-	const raw = String(id).trim();
-	if (!raw) return "";
-	return raw.startsWith("HSL:") ? raw : `HSL:${raw}`;
-}
 
 module.exports = NodeHelper.create({
 	async socketNotificationReceived (notification, payload) {
@@ -42,8 +26,19 @@ module.exports = NodeHelper.create({
 		const tables = [];
 
 		for (const stop of stops) {
-			const stopId = normalizeStopId(stop);
-			if (!stopId) continue;
+			const resolved = await resolveStopId({
+				stopId: typeof stop === "object" ? stop.stopId : stop,
+				stopSearch: typeof stop === "object" ? stop.stopSearch : "",
+				apiKey: payload.apiKey
+			});
+			if (!resolved.ok || !resolved.stopId) {
+				this.sendSocketNotification("HSL_TIMETABLE_RESULT", {
+					identifier,
+					error: resolved.error || "Invalid stop"
+				});
+				return;
+			}
+			const stopId = resolved.stopId;
 
 			const result = await fetchJson(DIGITRANSIT_URL, {
 				method: "POST",
