@@ -17,6 +17,15 @@
 				"type": "object",
 				"fields": [
 					{
+						"key": "stopSearch",
+						"label": "Find stop by name",
+						"type": "digitransitStopSearch",
+						"targetStopIdKey": "stopId",
+						"default": "",
+						"placeholder": "e.g. Kamppi",
+						"help": "Search Digitransit; fills GTFS ID for this row."
+					},
+					{
 						"key": "stopId",
 						"label": "Stop GTFS ID",
 						"type": "string",

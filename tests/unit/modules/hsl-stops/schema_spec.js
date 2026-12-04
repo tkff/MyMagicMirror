@@ -28,6 +28,8 @@ describe("hsl-stops admin schema", () => {
 	it("hides live API fields when testMode is enabled", () => {
 		expect(fields.get("apiKey").showIf).toEqual({ testMode: ["false"] });
 		expect(fields.get("stopId").showIf).toEqual({ testMode: ["false"] });
+		expect(fields.get("stopSearch").type).toBe("digitransitStopSearch");
+		expect(fields.get("stopSearch").showIf).toEqual({ testMode: ["false"] });
 	});
 
 	it("exposes a boolean testMode toggle", () => {
@@ -45,7 +47,7 @@ describe("hsl-stops admin schema", () => {
 			require("node:path").join(__dirname, "../../../../modules/hsl-stops/node_helper.js"),
 			"utf8"
 		);
-		expect(helper).toContain("https://api.digitransit.fi/routing/v2/hsl/gtfs/v1");
+		expect(helper).toContain("digitransit_hsl_stops");
 		expect(helper).toContain("digitransit-subscription-key");
 	});
 });

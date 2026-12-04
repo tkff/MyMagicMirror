@@ -13,6 +13,8 @@ describe("hsl-timetable admin schema", () => {
 	it("lists stops as a structured list", () => {
 		const stops = schema.fields.find((f) => f.key === "stops");
 		expect(stops?.type).toBe("list");
-		expect(stops?.item?.fields?.map((f) => f.key)).toEqual(["stopId", "displayName", "minutesFrom"]);
+		expect(stops?.item?.fields?.map((f) => f.key)).toEqual(["stopSearch", "stopId", "displayName", "minutesFrom"]);
+		const search = stops?.item?.fields?.find((f) => f.key === "stopSearch");
+		expect(search?.type).toBe("digitransitStopSearch");
 	});
 });

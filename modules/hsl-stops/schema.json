@@ -12,11 +12,23 @@
 			}
 		},
 		{
+			"key": "stopSearch",
+			"label": "Find stop by name",
+			"type": "digitransitStopSearch",
+			"targetStopIdKey": "stopId",
+			"default": "",
+			"placeholder": "e.g. Kamppi",
+			"help": "Search Digitransit; fills GTFS ID below. Used at runtime if ID is empty.",
+			"showIf": {
+				"testMode": ["false"]
+			}
+		},
+		{
 			"key": "stopId",
 			"label": "Stop GTFS ID",
 			"type": "string",
 			"default": "",
-			"placeholder": "HSL:2222225",
+			"placeholder": "HSL:1173434",
 			"showIf": {
 				"testMode": ["false"]
 			}

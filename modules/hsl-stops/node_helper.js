@@ -1,10 +1,8 @@
 const path = require("node:path");
 const NodeHelper = require("node_helper");
 const { fetchJson } = require("../../js/services/fetch_json");
+const { resolveStopId, DIGITRANSIT_URL } = require("../../js/services/digitransit_hsl_stops");
 const { processStoptimes, bumpStoptimesToNow } = require("./departures");
-
-/** Digitransit Routing API (HSL) — POST + digitransit-subscription-key header. */
-const DIGITRANSIT_URL = "https://api.digitransit.fi/routing/v2/hsl/gtfs/v1";
 
 /**
  * @param {object} payload
@@ -77,13 +75,20 @@ module.exports = NodeHelper.create({
 			return;
 		}
 
-		if (!payload.stopId) {
+		const resolved = await resolveStopId({
+			stopId: payload.stopId,
+			stopSearch: payload.stopSearch,
+			apiKey: payload.apiKey
+		});
+		if (!resolved.ok || !resolved.stopId) {
 			this.sendSocketNotification("HSL_STOPS_RESULT", {
 				identifier,
-				error: "Stop GTFS ID is required"
+				error: resolved.error || "Stop GTFS ID is required"
 			});
 			return;
 		}
+
+		payload.stopId = resolved.stopId;
 
 		const headers = { "Content-Type": "application/json" };
 		if (payload.apiKey) {

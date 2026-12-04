@@ -467,6 +467,124 @@
 	}
 
 	/**
+	 * @param {HTMLElement} fromEl
+	 * @returns {string}
+	 */
+	function readApiKeyFromForm (fromEl) {
+		const form = fromEl.closest(".config-form") || fromEl.closest("#block-config-form") || document;
+		const keyField = form.querySelector(".cfg-field[data-cfg-key=\"apiKey\"] input");
+		return keyField?.value?.trim() || "";
+	}
+
+	/**
+	 * @param {HTMLElement} scope
+	 * @param {string} targetKey
+	 * @param {string} stopId
+	 */
+	function writeTargetStopId (scope, targetKey, stopId) {
+		const target = scope.querySelector(`.cfg-field[data-cfg-key="${targetKey}"] input`);
+		if (target) target.value = stopId;
+	}
+
+	/**
+	 * @param {object} field
+	 * @param {unknown} value
+	 * @param {string} id
+	 * @param {string} labelText
+	 * @param {HTMLElement} wrap
+	 * @returns {HTMLElement}
+	 */
+	function renderDigitransitStopSearch (field, value, id, labelText, wrap) {
+		const targetKey = field.targetStopIdKey || "stopId";
+		wrap.dataset.cfgTargetStopId = targetKey;
+
+		const label = document.createElement("label");
+		label.htmlFor = id;
+		label.textContent = labelText;
+		wrap.appendChild(label);
+
+		const row = document.createElement("div");
+		row.className = "cfg-stop-search-row";
+		const searchInput = document.createElement("input");
+		searchInput.type = "search";
+		searchInput.id = id;
+		searchInput.className = "cfg-stop-search-input";
+		searchInput.placeholder = field.placeholder || "Stop name…";
+		searchInput.value = value ?? "";
+		const searchBtn = document.createElement("button");
+		searchBtn.type = "button";
+		searchBtn.className = "cfg-stop-search-btn";
+		searchBtn.textContent = "Search";
+		row.appendChild(searchInput);
+		row.appendChild(searchBtn);
+		wrap.appendChild(row);
+
+		const status = document.createElement("div");
+		status.className = "cfg-stop-search-status hint";
+		wrap.appendChild(status);
+
+		const results = document.createElement("ul");
+		results.className = "cfg-stop-search-results";
+		wrap.appendChild(results);
+
+		searchBtn.addEventListener("click", async () => {
+			const query = searchInput.value.trim();
+			if (!query) {
+				status.textContent = "Enter a stop name.";
+				return;
+			}
+			status.textContent = "Searching…";
+			results.replaceChildren();
+			try {
+				const apiKey = readApiKeyFromForm(wrap);
+				const res = await fetch("/api/digitransit/stops/search", {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({ query, apiKey })
+				});
+				const data = await res.json();
+				if (!res.ok) {
+					status.textContent = data.error || "Search failed";
+					return;
+				}
+				const stops = data.stops || [];
+				if (!stops.length) {
+					status.textContent = "No stops found.";
+					return;
+				}
+				status.textContent = `${stops.length} result(s) — pick one:`;
+				for (const stop of stops) {
+					const li = document.createElement("li");
+					const btn = document.createElement("button");
+					btn.type = "button";
+					btn.className = "cfg-stop-search-pick";
+					const code = stop.code ? ` (${stop.code})` : "";
+					btn.textContent = `${stop.name}${code} — ${stop.gtfsId}`;
+					btn.addEventListener("click", () => {
+						const objectScope = wrap.closest(".cfg-object-fields")?.parentElement || wrap.parentElement;
+						writeTargetStopId(objectScope || wrap, targetKey, stop.gtfsId);
+						searchInput.value = stop.name;
+						status.textContent = `Selected ${stop.gtfsId}`;
+						results.replaceChildren();
+					});
+					li.appendChild(btn);
+					results.appendChild(li);
+				}
+			} catch (err) {
+				status.textContent = err.message || "Search failed";
+			}
+		});
+
+		if (field.help) {
+			const hint = document.createElement("p");
+			hint.className = "hint";
+			hint.textContent = field.help;
+			wrap.appendChild(hint);
+		}
+		return wrap;
+	}
+
+	/**
 	 * @param {object} field
 	 * @param {unknown} value
 	 * @param {string} path
@@ -493,6 +611,10 @@
 
 		if (field.type === "imageSource") {
 			return renderImageSourceField(field, current, id, labelText, wrap);
+		}
+
+		if (field.type === "digitransitStopSearch") {
+			return renderDigitransitStopSearch(field, current, id, labelText, wrap);
 		}
 
 		if (field.type === "list") {
@@ -722,6 +844,9 @@
 		if (type === "password") return wrap.querySelector("input")?.value ?? "";
 		if (type === "imageSource") {
 			return wrap.querySelector(".cfg-image-source-input")?.value ?? "";
+		}
+		if (type === "digitransitStopSearch") {
+			return wrap.querySelector(".cfg-stop-search-input")?.value ?? "";
 		}
 		return wrap.querySelector("input")?.value ?? "";
 	}
