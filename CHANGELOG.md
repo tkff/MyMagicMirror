@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- [admin] Layout slot blocks show Settings and Remove on the chip; block options open under layout slots (no scrolling through the module list)
 - [admin] `schema.json` for catalog modules (tools, calendar, news, data, finance, media, integrations, maps, Wallpaper): curated fields, `includeDefaults: false`, range/checkbox/select types, and `showIf` where needed; plugin catalog `configSchema` stubs cleared so schemas win
 - [admin] Unit tests (`admin_schemas_spec.js`) validate schemas and enriched catalog forms (no empty selects, keyed defaults, readable fields)
 - [admin] Config form preserves extra keys on nested objects (e.g. compliments date/cron groups) and keeps boolean/number select values typed

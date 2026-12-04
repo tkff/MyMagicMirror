@@ -856,6 +856,41 @@ function renderSlots () {
 }
 
 /**
+ * Show the selected block settings form directly under the layout slots.
+ * @param {string} blockId
+ */
+function openBlockSettings (blockId) {
+	state.selectedBlockId = blockId;
+	renderBlockEditor();
+	renderSlots();
+	showPanel("layout-panel");
+	requestAnimationFrame(() => {
+		el.blockEditor?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+		const focus = el.blockHeader;
+		if (focus && typeof focus.focus === "function") focus.focus();
+	});
+}
+
+/**
+ * Remove a layout block by id (no settings panel required).
+ * @param {string} blockId
+ */
+function removeBlockById (blockId) {
+	const screen = currentScreen();
+	const Order = blockOrderApi();
+	if (!screen || !blockId) return;
+	const removed = (screen.blocks || []).find((b) => b.id === blockId);
+	if (!removed) return;
+	const slotId = removed.slot || null;
+	screen.blocks = (screen.blocks || []).filter((b) => b.id !== blockId);
+	if (Order) Order.renumberBlockOrders(Order.blocksInSlotOrder(screen.blocks, slotId));
+	if (state.selectedBlockId === blockId) state.selectedBlockId = null;
+	renderSlots();
+	renderBlockEditor();
+	setStatus("Block removed", "ok");
+}
+
+/**
  *
  * @param block
  */
@@ -874,7 +909,11 @@ function renderBlockChip (block) {
 			<div class="title">${escapeHtml(mod?.name || block.plugin)}</div>
 			<div class="sub">${escapeHtml(block.header || block.id)}${sched}</div>
 		</div>
-		<div class="block-chip-actions" role="group" aria-label="Reorder">
+		<div class="block-chip-controls" role="group" aria-label="Block controls">
+			<button type="button" class="chip-ctrl-btn" data-action="settings" title="Settings" aria-label="Settings">&#9881;</button>
+			<button type="button" class="chip-ctrl-btn danger" data-action="remove" title="Remove block" aria-label="Remove block">&times;</button>
+		</div>
+		<div class="block-chip-order" role="group" aria-label="Reorder">
 			<button type="button" class="chip-order-btn" data-dir="-1" title="Move up" aria-label="Move up" ${index <= 0 ? "disabled" : ""}>↑</button>
 			<button type="button" class="chip-order-btn" data-dir="1" title="Move down" aria-label="Move down" ${index < 0 || index >= siblings.length - 1 ? "disabled" : ""}>↓</button>
 		</div>
@@ -905,6 +944,13 @@ function renderBlockChip (block) {
 		if (draggedId) placeBlockBeforeInUi(draggedId, block.id);
 	});
 	chip.addEventListener("click", (e) => {
+		const ctrl = e.target.closest("[data-action]");
+		if (ctrl) {
+			e.stopPropagation();
+			if (ctrl.dataset.action === "settings") openBlockSettings(block.id);
+			else if (ctrl.dataset.action === "remove") removeBlockById(block.id);
+			return;
+		}
 		const btn = e.target.closest(".chip-order-btn");
 		if (btn) {
 			e.stopPropagation();
@@ -913,9 +959,7 @@ function renderBlockChip (block) {
 			return;
 		}
 		e.stopPropagation();
-		state.selectedBlockId = block.id;
-		renderBlockEditor();
-		renderSlots();
+		openBlockSettings(block.id);
 	});
 	return chip;
 }
@@ -1119,17 +1163,7 @@ document.getElementById("btn-save-block").addEventListener("click", () => {
 });
 
 document.getElementById("btn-delete-block").addEventListener("click", () => {
-	const screen = currentScreen();
-	const Order = blockOrderApi();
-	if (!screen) return;
-	const removed = (screen.blocks || []).find((b) => b.id === state.selectedBlockId);
-	const slotId = removed?.slot || null;
-	screen.blocks = (screen.blocks || []).filter((b) => b.id !== state.selectedBlockId);
-	if (Order) Order.renumberBlockOrders(Order.blocksInSlotOrder(screen.blocks, slotId));
-	state.selectedBlockId = null;
-	renderSlots();
-	renderBlockEditor();
-	setStatus("Block removed", "ok");
+	removeBlockById(state.selectedBlockId);
 });
 
 el.loopSelect.addEventListener("change", () => {

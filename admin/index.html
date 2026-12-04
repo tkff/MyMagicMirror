@@ -141,30 +141,9 @@
 
           <div class="slot-board-wrap">
             <h2>Layout slots</h2>
-            <p class="hint">Same places as the mirror. Drag modules onto a region; reorder within a slot with ↑/↓ or by dragging onto another block.</p>
+            <p class="hint">Same places as the mirror. Drag modules onto a region; reorder with ↑/↓ or drag onto another block. Use ⚙ on a block for settings, or × to remove it.</p>
             <div class="slot-board" id="slot-grid"></div>
           </div>
-        </div>
-      </section>
-
-      <section class="panel" id="side-panel" data-panel-name="Modules">
-        <div class="panel-scroll">
-          <h2>Modules</h2>
-          <p class="hint">Drag onto a slot, or select and Add.</p>
-          <div class="field">
-            <label for="add-slot">Add selected module to slot</label>
-            <select id="add-slot"></select>
-          </div>
-          <button type="button" id="btn-add-module" class="primary block-btn">Add to slot</button>
-          <div class="module-list" id="module-list"></div>
-
-          <details class="fold">
-            <summary>Media library</summary>
-            <p class="hint">Upload images, then set a block <code>mediaId</code>.</p>
-            <input type="file" id="media-file" accept="image/*" />
-            <button type="button" id="btn-media-upload" class="block-btn">Upload</button>
-            <div id="media-list" class="module-list media-list"></div>
-          </details>
 
           <div class="block-editor-box" id="block-editor" hidden>
             <h2>Selected block</h2>
@@ -201,6 +180,27 @@
               <button type="button" class="danger" id="btn-delete-block">Remove</button>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section class="panel" id="side-panel" data-panel-name="Modules">
+        <div class="panel-scroll">
+          <h2>Modules</h2>
+          <p class="hint">Drag onto a slot, or select and Add.</p>
+          <div class="field">
+            <label for="add-slot">Add selected module to slot</label>
+            <select id="add-slot"></select>
+          </div>
+          <button type="button" id="btn-add-module" class="primary block-btn">Add to slot</button>
+          <div class="module-list" id="module-list"></div>
+
+          <details class="fold">
+            <summary>Media library</summary>
+            <p class="hint">Upload images, then set a block <code>mediaId</code>.</p>
+            <input type="file" id="media-file" accept="image/*" />
+            <button type="button" id="btn-media-upload" class="block-btn">Upload</button>
+            <div id="media-list" class="module-list media-list"></div>
+          </details>
         </div>
       </section>
     </main>
