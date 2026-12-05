@@ -141,12 +141,13 @@
 
           <div class="slot-board-wrap">
             <h2>Layout slots</h2>
-            <p class="hint">Same places as the mirror. Drag modules onto a region; reorder with ↑/↓ or drag onto another block. Use ⚙ on a block for settings, or × to remove it.</p>
+            <p class="hint">Same places as the mirror. Drag modules onto a region; reorder with ↑/↓ or drag onto another block. Use ⚙ on a block for settings, or × to remove it. Press Save once to write every module.</p>
             <div class="slot-board" id="slot-grid"></div>
           </div>
 
           <div class="block-editor-box" id="block-editor" hidden>
             <h2>Selected block</h2>
+            <p class="hint">Edits stay in the form until you press Save. Nothing is stored while you type. One Save writes every module.</p>
             <div class="field">
               <label for="block-header">Header</label>
               <input id="block-header" type="text" />
@@ -176,7 +177,6 @@
               </div>
             </details>
             <div class="row-actions">
-              <button type="button" id="btn-save-block">Update block</button>
               <button type="button" class="danger" id="btn-delete-block">Remove</button>
             </div>
           </div>
@@ -206,6 +206,7 @@
     </main>
 
     <script src="/js/layout/block-order.js"></script>
+    <script src="/js/layout/apply-block-drafts.js"></script>
     <script src="/admin/js/config-form.js"></script>
     <script src="/admin/js/app.js"></script>
   </body>
