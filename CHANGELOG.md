@@ -33,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- [hsl-stops, hsl-timetable] Admin forms no longer show the Stop GTFS ID field. Stop search still saves `stopId`, and search results show the stop name and public code only
 - [internet-monitor] Admin schema aligned to live module keys (`displayMode`, `testType`, `gaugeSize`, …); drops unused `verbose` / `wifiSymbol` fields; Tomi legacy aliases still mapped at runtime
 - [rain-map] Admin schema uses `includeDefaults: false`, range zoom, color scheme select, markers, and timezone
 - [qrcode] Admin schema opts out of inferred defaults (`includeDefaults: false`)

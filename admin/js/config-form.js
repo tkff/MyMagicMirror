@@ -1,6 +1,6 @@
 /**
  * Build / read admin config forms from adminSchema field descriptors.
- * No raw JSON editors — text, number, range/slider, checkbox, select, color, list, object.
+ * No raw JSON editors — text, number, range/slider, checkbox, select, color, list, object, hidden values.
  * @param global
  */
 (function (global) {
@@ -487,6 +487,18 @@
 	}
 
 	/**
+	 * Stop name shown in search results. The GTFS id is stored, never displayed.
+	 * @param {{ name?: string, code?: string, gtfsId?: string }} stop
+	 * @returns {string}
+	 */
+	function stopChoiceLabel (stop) {
+		const name = String(stop?.name || "Stop");
+		const code = stop?.code ? String(stop.code) : "";
+		if (!code || code === stop?.gtfsId) return name;
+		return `${name} (${code})`;
+	}
+
+	/**
 	 * @param {object} field
 	 * @param {unknown} value
 	 * @param {string} id
@@ -558,13 +570,13 @@
 					const btn = document.createElement("button");
 					btn.type = "button";
 					btn.className = "cfg-stop-search-pick";
-					const code = stop.code ? ` (${stop.code})` : "";
-					btn.textContent = `${stop.name}${code} — ${stop.gtfsId}`;
+					const label = stopChoiceLabel(stop);
+					btn.textContent = label;
 					btn.addEventListener("click", () => {
 						const objectScope = wrap.closest(".cfg-object-fields")?.parentElement || wrap.parentElement;
 						writeTargetStopId(objectScope || wrap, targetKey, stop.gtfsId);
-						searchInput.value = stop.name;
-						status.textContent = `Selected ${stop.gtfsId}`;
+						searchInput.value = stop.name || "";
+						status.textContent = `Selected ${label}`;
 						results.replaceChildren();
 					});
 					li.appendChild(btn);
@@ -615,6 +627,17 @@
 
 		if (field.type === "digitransitStopSearch") {
 			return renderDigitransitStopSearch(field, current, id, labelText, wrap);
+		}
+
+		if (field.type === "hidden") {
+			// Do not set the hidden attribute: readConfigForm skips those fields.
+			wrap.classList.add("cfg-hidden-value");
+			const input = document.createElement("input");
+			input.type = "hidden";
+			input.id = id;
+			input.value = current ?? "";
+			wrap.appendChild(input);
+			return wrap;
 		}
 
 		if (field.type === "list") {
@@ -848,6 +871,7 @@
 		if (type === "digitransitStopSearch") {
 			return wrap.querySelector(".cfg-stop-search-input")?.value ?? "";
 		}
+		if (type === "hidden") return wrap.querySelector("input")?.value ?? "";
 		return wrap.querySelector("input")?.value ?? "";
 	}
 

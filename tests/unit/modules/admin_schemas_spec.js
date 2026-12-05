@@ -6,7 +6,7 @@ const { enrichPlugin, resolveModuleFile, resolveSchemaFile } = require("../../..
 
 const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, "modules/plugin-catalog.json"), "utf8"));
 
-const FIELD_TYPES = new Set(["string", "text", "number", "range", "slider", "boolean", "select", "color", "password", "list", "object", "imageSource", "digitransitStopSearch"]);
+const FIELD_TYPES = new Set(["string", "text", "number", "range", "slider", "boolean", "select", "color", "password", "list", "object", "imageSource", "digitransitStopSearch", "hidden"]);
 
 /** Modules with schema.json on disk (audit coverage). */
 const AUDITED = fs
@@ -93,7 +93,7 @@ function fieldProblems (fields, where) {
 		const at = `${where}.${field.key}`;
 		if (!field.key) problems.push(`${where}: field without key`);
 		if (!FIELD_TYPES.has(field.type)) problems.push(`${at}: unknown type ${field.type}`);
-		if (!field.label || !String(field.label).trim()) problems.push(`${at}: missing label`);
+		if (field.type !== "hidden" && (!field.label || !String(field.label).trim())) problems.push(`${at}: missing label`);
 		if (field.type === "select") {
 			const values = optionValues(field);
 			if (new Set(values.map(String)).size !== values.length) problems.push(`${at}: duplicate option values`);

@@ -18,17 +18,15 @@
 			"targetStopIdKey": "stopId",
 			"default": "",
 			"placeholder": "e.g. Kamppi",
-			"help": "Search Digitransit; fills GTFS ID below. Used at runtime if ID is empty.",
+			"help": "Search Digitransit and pick a stop. A name alone is used if you have not picked one yet.",
 			"showIf": {
 				"testMode": ["false"]
 			}
 		},
 		{
 			"key": "stopId",
-			"label": "Stop GTFS ID",
-			"type": "string",
+			"type": "hidden",
 			"default": "",
-			"placeholder": "HSL:1173434",
 			"showIf": {
 				"testMode": ["false"]
 			}
