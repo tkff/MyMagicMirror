@@ -16,5 +16,9 @@ describe("hsl-timetable admin schema", () => {
 		expect(stops?.item?.fields?.map((f) => f.key)).toEqual(["stopSearch", "stopId", "displayName", "minutesFrom"]);
 		const search = stops?.item?.fields?.find((f) => f.key === "stopSearch");
 		expect(search?.type).toBe("digitransitStopSearch");
+		const stopId = stops?.item?.fields?.find((f) => f.key === "stopId");
+		expect(stopId?.type).toBe("hidden");
+		expect(stopId?.label).toBeUndefined();
+		expect(JSON.stringify(schema)).not.toContain("Stop GTFS ID");
 	});
 });

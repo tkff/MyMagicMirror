@@ -555,7 +555,8 @@ button.danger {
 }
 
 .cfg-field[hidden],
-.cfg-field.is-hidden {
+.cfg-field.is-hidden,
+.cfg-field.cfg-hidden-value {
   display: none;
 }
 

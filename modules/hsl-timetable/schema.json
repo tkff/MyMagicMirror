@@ -23,14 +23,12 @@
 						"targetStopIdKey": "stopId",
 						"default": "",
 						"placeholder": "e.g. Kamppi",
-						"help": "Search Digitransit; fills GTFS ID for this row."
+						"help": "Search Digitransit and pick the stop for this row."
 					},
 					{
 						"key": "stopId",
-						"label": "Stop GTFS ID",
-						"type": "string",
-						"default": "",
-						"placeholder": "HSL:1173434"
+						"type": "hidden",
+						"default": ""
 					},
 					{
 						"key": "displayName",

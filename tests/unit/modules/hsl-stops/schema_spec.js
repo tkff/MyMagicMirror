@@ -27,7 +27,12 @@ describe("hsl-stops admin schema", () => {
 
 	it("hides live API fields when testMode is enabled", () => {
 		expect(fields.get("apiKey").showIf).toEqual({ testMode: ["false"] });
-		expect(fields.get("stopId").showIf).toEqual({ testMode: ["false"] });
+		expect(fields.get("stopId")).toEqual(expect.objectContaining({
+			type: "hidden",
+			showIf: { testMode: ["false"] }
+		}));
+		expect(fields.get("stopId").label).toBeUndefined();
+		expect(JSON.stringify(schema)).not.toContain("Stop GTFS ID");
 		expect(fields.get("stopSearch").type).toBe("digitransitStopSearch");
 		expect(fields.get("stopSearch").showIf).toEqual({ testMode: ["false"] });
 	});
