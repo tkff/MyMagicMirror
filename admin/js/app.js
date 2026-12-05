@@ -31,6 +31,12 @@ const state = {
 	selectedBlockId: null
 };
 
+/**
+ * Module forms kept in memory until Save. Not written on each field edit.
+ * @type {Map<string, {header: string, config: object, schedule: object|null}>}
+ */
+const blockDrafts = new Map();
+
 const el = {
 	screenList: document.getElementById("screen-list"),
 	templateSelect: document.getElementById("template-select"),
@@ -856,6 +862,45 @@ function renderSlots () {
 }
 
 /**
+ * Show the selected block settings form directly under the layout slots.
+ * @param {string} blockId
+ */
+function openBlockSettings (blockId) {
+	state.selectedBlockId = blockId;
+	renderBlockEditor();
+	renderSlots();
+	showPanel("layout-panel");
+	requestAnimationFrame(() => {
+		el.blockEditor?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+		const focus = el.blockHeader;
+		if (focus && typeof focus.focus === "function") focus.focus();
+	});
+}
+
+/**
+ * Remove a layout block by id (no settings panel required).
+ * @param {string} blockId
+ */
+function removeBlockById (blockId) {
+	const screen = currentScreen();
+	const Order = blockOrderApi();
+	if (!screen || !blockId) return;
+	const removed = (screen.blocks || []).find((b) => b.id === blockId);
+	if (!removed) return;
+	const slotId = removed.slot || null;
+	screen.blocks = (screen.blocks || []).filter((b) => b.id !== blockId);
+	if (Order) Order.renumberBlockOrders(Order.blocksInSlotOrder(screen.blocks, slotId));
+	blockDrafts.delete(blockId);
+	if (editingBlockId() === blockId && el.blockEditor) {
+		delete el.blockEditor.dataset.editingBlockId;
+	}
+	if (state.selectedBlockId === blockId) state.selectedBlockId = null;
+	renderSlots();
+	renderBlockEditor();
+	setStatus("Block removed", "ok");
+}
+
+/**
  *
  * @param block
  */
@@ -874,7 +919,11 @@ function renderBlockChip (block) {
 			<div class="title">${escapeHtml(mod?.name || block.plugin)}</div>
 			<div class="sub">${escapeHtml(block.header || block.id)}${sched}</div>
 		</div>
-		<div class="block-chip-actions" role="group" aria-label="Reorder">
+		<div class="block-chip-controls" role="group" aria-label="Block controls">
+			<button type="button" class="chip-ctrl-btn" data-action="settings" title="Settings" aria-label="Settings">&#9881;</button>
+			<button type="button" class="chip-ctrl-btn danger" data-action="remove" title="Remove block" aria-label="Remove block">&times;</button>
+		</div>
+		<div class="block-chip-order" role="group" aria-label="Reorder">
 			<button type="button" class="chip-order-btn" data-dir="-1" title="Move up" aria-label="Move up" ${index <= 0 ? "disabled" : ""}>↑</button>
 			<button type="button" class="chip-order-btn" data-dir="1" title="Move down" aria-label="Move down" ${index < 0 || index >= siblings.length - 1 ? "disabled" : ""}>↓</button>
 		</div>
@@ -905,6 +954,13 @@ function renderBlockChip (block) {
 		if (draggedId) placeBlockBeforeInUi(draggedId, block.id);
 	});
 	chip.addEventListener("click", (e) => {
+		const ctrl = e.target.closest("[data-action]");
+		if (ctrl) {
+			e.stopPropagation();
+			if (ctrl.dataset.action === "settings") openBlockSettings(block.id);
+			else if (ctrl.dataset.action === "remove") removeBlockById(block.id);
+			return;
+		}
 		const btn = e.target.closest(".chip-order-btn");
 		if (btn) {
 			e.stopPropagation();
@@ -913,29 +969,101 @@ function renderBlockChip (block) {
 			return;
 		}
 		e.stopPropagation();
-		state.selectedBlockId = block.id;
-		renderBlockEditor();
-		renderSlots();
+		openBlockSettings(block.id);
 	});
 	return chip;
+}
+
+/**
+ * Block id the open form currently belongs to, if any.
+ * @returns {string|null}
+ */
+function editingBlockId () {
+	return el.blockEditor?.dataset.editingBlockId || null;
+}
+
+/**
+ * Remember the open module form before it is replaced.
+ * This does not write the layout and does not run on each keystroke.
+ */
+function retainOpenBlockForm () {
+	const blockId = editingBlockId();
+	if (!blockId || !el.blockEditor || el.blockEditor.hidden || !window.ConfigForm) return;
+	blockDrafts.set(blockId, {
+		header: el.blockHeader.value,
+		config: window.ConfigForm.readConfigForm(el.blockConfigForm),
+		schedule: scheduleFromFields(
+			el.blockSchedEnabled,
+			el.blockSchedDays,
+			el.blockSchedStart,
+			el.blockSchedEnd,
+			null
+		)
+	});
+}
+
+/**
+ * Copy every retained module form, including the one on screen, into the layout.
+ * Called only when the layout is written (Save, Save & Apply, Set active).
+ */
+function commitAllModuleSettings () {
+	retainOpenBlockForm();
+	if (window.BlockDrafts && state.layout) {
+		window.BlockDrafts.applyBlockDrafts(state.layout, blockDrafts);
+	}
+	blockDrafts.clear();
+}
+
+/**
+ * Drop the form marker so the next render reads the saved layout, not the pre-save form.
+ */
+function releaseOpenForm () {
+	if (el.blockEditor) delete el.blockEditor.dataset.editingBlockId;
+}
+
+/**
+ * Values to show for a block: the unsaved form when one is retained, otherwise the layout.
+ * @param {object} block
+ * @returns {{header: string, config: object, schedule: object|null}}
+ */
+function blockEditorValues (block) {
+	const draft = blockDrafts.get(block.id);
+	const base = block.config && typeof block.config === "object" ? block.config : {};
+	if (!draft) {
+		return {
+			header: block.header || "",
+			config: base,
+			schedule: block.schedule
+		};
+	}
+	const incoming = draft.config && typeof draft.config === "object" ? draft.config : {};
+	return {
+		header: Object.hasOwn(draft, "header") ? (draft.header ?? "") : (block.header || ""),
+		config: { ...base, ...incoming },
+		schedule: Object.hasOwn(draft, "schedule") ? draft.schedule : block.schedule
+	};
 }
 
 /**
  *
  */
 function renderBlockEditor () {
+	retainOpenBlockForm();
 	const screen = currentScreen();
 	const block = (screen?.blocks || []).find((b) => b.id === state.selectedBlockId);
 	if (!block) {
 		el.blockEditor.hidden = true;
+		delete el.blockEditor.dataset.editingBlockId;
 		return;
 	}
+	const values = blockEditorValues(block);
 	el.blockEditor.hidden = false;
-	el.blockHeader.value = block.header || "";
+	el.blockEditor.dataset.editingBlockId = block.id;
+	el.blockHeader.value = values.header;
 	const mod = moduleById(block.plugin);
 	const fields = mod?.adminSchema || mod?.configSchema || [];
-	window.ConfigForm.buildConfigForm(el.blockConfigForm, fields, block.config || {});
-	fillScheduleFields(block.schedule, el.blockSchedEnabled, el.blockSchedDays, el.blockSchedStart, el.blockSchedEnd, null);
+	window.ConfigForm.buildConfigForm(el.blockConfigForm, fields, values.config);
+	fillScheduleFields(values.schedule, el.blockSchedEnabled, el.blockSchedDays, el.blockSchedStart, el.blockSchedEnd, null);
 }
 
 /**
@@ -1024,15 +1152,18 @@ async function loadAll () {
  */
 async function saveLayout (apply) {
 	commitScreenFields();
+	commitAllModuleSettings();
 	setStatus(apply ? "Applying…" : "Saving…");
 	try {
 		if (apply) {
 			const result = await api("/api/layout/apply", { method: "POST", body: JSON.stringify(state.layout) });
 			state.layout = await api("/api/layout");
+			releaseOpenForm();
 			renderAll();
 			setStatus(`Applied screen "${result.screenId}" (${result.moduleCount} modules). Mirror reloading…`, "ok");
 		} else {
 			state.layout = await api("/api/layout", { method: "PUT", body: JSON.stringify(state.layout) });
+			releaseOpenForm();
 			renderAll();
 			setStatus("Saved", "ok");
 		}
@@ -1062,6 +1193,7 @@ document.getElementById("btn-add-screen").addEventListener("click", () => {
 
 document.getElementById("btn-activate-screen").addEventListener("click", async () => {
 	commitScreenFields();
+	commitAllModuleSettings();
 	try {
 		await api("/api/layout", { method: "PUT", body: JSON.stringify(state.layout) });
 		await api("/api/layout/active-screen", {
@@ -1069,6 +1201,7 @@ document.getElementById("btn-activate-screen").addEventListener("click", async (
 			body: JSON.stringify({ screenId: state.selectedScreenId })
 		});
 		state.layout = await api("/api/layout");
+		releaseOpenForm();
 		renderAll();
 		setStatus(`Active screen → ${state.selectedScreenId}`, "ok");
 	} catch (err) {
@@ -1101,35 +1234,8 @@ document.getElementById("btn-add-module").addEventListener("click", () => {
 	addModuleToSlot(state.selectedModuleId, el.addSlot.value || null);
 });
 
-document.getElementById("btn-save-block").addEventListener("click", () => {
-	const screen = currentScreen();
-	const block = (screen?.blocks || []).find((b) => b.id === state.selectedBlockId);
-	if (!block) return;
-	block.header = el.blockHeader.value;
-	block.config = window.ConfigForm.readConfigForm(el.blockConfigForm);
-	block.schedule = scheduleFromFields(
-		el.blockSchedEnabled,
-		el.blockSchedDays,
-		el.blockSchedStart,
-		el.blockSchedEnd,
-		null
-	);
-	renderSlots();
-	setStatus("Block updated", "ok");
-});
-
 document.getElementById("btn-delete-block").addEventListener("click", () => {
-	const screen = currentScreen();
-	const Order = blockOrderApi();
-	if (!screen) return;
-	const removed = (screen.blocks || []).find((b) => b.id === state.selectedBlockId);
-	const slotId = removed?.slot || null;
-	screen.blocks = (screen.blocks || []).filter((b) => b.id !== state.selectedBlockId);
-	if (Order) Order.renumberBlockOrders(Order.blocksInSlotOrder(screen.blocks, slotId));
-	state.selectedBlockId = null;
-	renderSlots();
-	renderBlockEditor();
-	setStatus("Block removed", "ok");
+	removeBlockById(state.selectedBlockId);
 });
 
 el.loopSelect.addEventListener("change", () => {

@@ -141,33 +141,13 @@
 
           <div class="slot-board-wrap">
             <h2>Layout slots</h2>
-            <p class="hint">Same places as the mirror. Drag modules onto a region; reorder within a slot with ↑/↓ or by dragging onto another block.</p>
+            <p class="hint">Same places as the mirror. Drag modules onto a region; reorder with ↑/↓ or drag onto another block. Use ⚙ on a block for settings, or × to remove it. Press Save once to write every module.</p>
             <div class="slot-board" id="slot-grid"></div>
           </div>
-        </div>
-      </section>
-
-      <section class="panel" id="side-panel" data-panel-name="Modules">
-        <div class="panel-scroll">
-          <h2>Modules</h2>
-          <p class="hint">Drag onto a slot, or select and Add.</p>
-          <div class="field">
-            <label for="add-slot">Add selected module to slot</label>
-            <select id="add-slot"></select>
-          </div>
-          <button type="button" id="btn-add-module" class="primary block-btn">Add to slot</button>
-          <div class="module-list" id="module-list"></div>
-
-          <details class="fold">
-            <summary>Media library</summary>
-            <p class="hint">Upload images, then set a block <code>mediaId</code>.</p>
-            <input type="file" id="media-file" accept="image/*" />
-            <button type="button" id="btn-media-upload" class="block-btn">Upload</button>
-            <div id="media-list" class="module-list media-list"></div>
-          </details>
 
           <div class="block-editor-box" id="block-editor" hidden>
             <h2>Selected block</h2>
+            <p class="hint">Edits stay in the form until you press Save. Nothing is stored while you type. One Save writes every module.</p>
             <div class="field">
               <label for="block-header">Header</label>
               <input id="block-header" type="text" />
@@ -197,15 +177,36 @@
               </div>
             </details>
             <div class="row-actions">
-              <button type="button" id="btn-save-block">Update block</button>
               <button type="button" class="danger" id="btn-delete-block">Remove</button>
             </div>
           </div>
         </div>
       </section>
+
+      <section class="panel" id="side-panel" data-panel-name="Modules">
+        <div class="panel-scroll">
+          <h2>Modules</h2>
+          <p class="hint">Drag onto a slot, or select and Add.</p>
+          <div class="field">
+            <label for="add-slot">Add selected module to slot</label>
+            <select id="add-slot"></select>
+          </div>
+          <button type="button" id="btn-add-module" class="primary block-btn">Add to slot</button>
+          <div class="module-list" id="module-list"></div>
+
+          <details class="fold">
+            <summary>Media library</summary>
+            <p class="hint">Upload images, then set a block <code>mediaId</code>.</p>
+            <input type="file" id="media-file" accept="image/*" />
+            <button type="button" id="btn-media-upload" class="block-btn">Upload</button>
+            <div id="media-list" class="module-list media-list"></div>
+          </details>
+        </div>
+      </section>
     </main>
 
     <script src="/js/layout/block-order.js"></script>
+    <script src="/js/layout/apply-block-drafts.js"></script>
     <script src="/admin/js/config-form.js"></script>
     <script src="/admin/js/app.js"></script>
   </body>
