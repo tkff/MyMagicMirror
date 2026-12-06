@@ -27,6 +27,14 @@ function registerAdminApi (app, options = {}) {
 	const { config, io } = options;
 	let loopTimer = null;
 	let loopIndex = 0;
+	let scheduleTimer = null;
+	let appliedSignature = null;
+	let runtimeState = {
+		revision: null,
+		appliedAt: null,
+		screenId: null,
+		moduleCount: 0
+	};
 
 	layout.ensureLayoutFiles();
 	media.ensureMediaDir();
@@ -56,6 +64,7 @@ function registerAdminApi (app, options = {}) {
 				appliedAt: new Date().toISOString()
 			};
 		}
+		rememberRuntime(compiled);
 
 		if (io) {
 			io.emit("admin", { action: "reload", screenId: compiled.screen?.id || null });
@@ -79,6 +88,75 @@ function registerAdminApi (app, options = {}) {
 			clearTimeout(loopTimer);
 			loopTimer = null;
 		}
+	}
+
+	/**
+	 * Remember the compiled mirror the viewer should be showing.
+	 * @param {{ screen?: { id?: string }|null, modules?: object[] }} compiled Layout compile result.
+	 */
+	function rememberRuntime (compiled) {
+		const appliedAt = config?._layout?.appliedAt || null;
+		appliedSignature = layout.runtimeSignature(compiled);
+		runtimeState = {
+			revision: layout.runtimeRevision(compiled, appliedAt),
+			appliedAt,
+			screenId: compiled?.screen?.id || null,
+			moduleCount: Array.isArray(compiled?.modules) ? compiled.modules.length : 0
+		};
+	}
+
+	/**
+	 * Snapshot whatever the process is already serving so the first schedule
+	 * check does not reload a mirror that was just compiled.
+	 */
+	function captureRunning () {
+		rememberRuntime({
+			screen: { id: config?._layout?.activeScreenId || null },
+			modules: Array.isArray(config?.modules) ? config.modules : []
+		});
+	}
+
+	/**
+	 * Stop the schedule recompile timer.
+	 */
+	function clearScheduleTimer () {
+		if (scheduleTimer) {
+			clearTimeout(scheduleTimer);
+			scheduleTimer = null;
+		}
+	}
+
+	/**
+	 * Recompile the layout. When a block or screen schedule window has opened
+	 * or closed, push the new module list and tell clients to reload.
+	 */
+	function refreshScheduledLayout () {
+		if (!config || config.useLayoutManager === false) return;
+
+		let compiled;
+		try {
+			compiled = layout.compileLayout();
+		} catch (err) {
+			Log.warn(`Layout schedule check failed: ${err.message}`);
+			return;
+		}
+
+		if (!layout.compiledLayoutIsActive(compiled)) return;
+		if (layout.runtimeSignature(compiled) === appliedSignature) return;
+
+		Log.log("Layout schedule changed; reloading mirror");
+		applyToRuntime();
+	}
+
+	/**
+	 * Check the layout on a fixed cadence. One check at a time.
+	 */
+	function armScheduleCheck () {
+		clearScheduleTimer();
+		scheduleTimer = setTimeout(() => {
+			refreshScheduledLayout();
+			armScheduleCheck();
+		}, 30 * 1000);
 	}
 
 	/**
@@ -213,6 +291,10 @@ function registerAdminApi (app, options = {}) {
 		}
 	});
 
+	app.get("/api/layout/runtime", (_req, res) => {
+		res.json(runtimeState);
+	});
+
 	app.get("/api/layout/compiled", (_req, res) => {
 		try {
 			res.json(layout.compileLayout());
@@ -269,9 +351,13 @@ function registerAdminApi (app, options = {}) {
 		Log.warn("Layout loop init skipped:", err.message);
 	}
 
+	captureRunning();
+	armScheduleCheck();
+
 	return {
 		applyToRuntime,
 		stopLoopTimer: clearLoopTimer,
+		stopScheduleTimer: clearScheduleTimer,
 		restartLoopFromLayout
 	};
 }

@@ -10,6 +10,11 @@ VIEWER = runpy.run_path(str(Path(__file__).with_name("mm-viewer.py")))
 URL = "http://127.0.0.1:8080/"
 
 
+def _retry_timeouts(glib):
+	poll = VIEWER["RUNTIME_POLL_SECONDS"]
+	return [call for call in glib.timeout_add_seconds.call_args_list if call.args[0] != poll]
+
+
 class LoadEvent(enum.IntEnum):
 	STARTED = 0
 	FINISHED = 3
@@ -65,14 +70,15 @@ class ViewerRetryTest(unittest.TestCase):
 				view.fail()
 				view.changed(LoadEvent.FINISHED)
 				glib.source_remove.assert_not_called()
-				glib.timeout_add_seconds.assert_called_once()
-				retry = glib.timeout_add_seconds.call_args.args[1]
+				retries = _retry_timeouts(glib)
+				self.assertEqual(len(retries), 1)
+				retry = retries[0].args[1]
 				self.assertFalse(retry())
 				self.assertEqual(view.load_uri.call_count, 2)
 				view.changed(LoadEvent.STARTED)
 				view.fail()
 				view.changed(LoadEvent.FINISHED)
-				self.assertEqual(glib.timeout_add_seconds.call_count, 2)
+				self.assertEqual(len(_retry_timeouts(glib)), 2)
 				glib.source_remove.assert_not_called()
 
 	def test_successful_navigation_cancels_pending_retry(self):
@@ -93,7 +99,41 @@ class ViewerRetryTest(unittest.TestCase):
 				view, glib = self.start_viewer(backend)
 				view.changed(LoadEvent.STARTED)
 				view.changed(LoadEvent.FINISHED)
-				glib.timeout_add_seconds.assert_not_called()
+				self.assertEqual(_retry_timeouts(glib), [])
+
+
+class RuntimePollTest(unittest.TestCase):
+	def test_decision_samples_then_reloads_on_new_revision(self):
+		decide = VIEWER["runtime_reload_decision"]
+		reload, previous = decide(None, "aaa", True)
+		self.assertFalse(reload)
+		self.assertEqual(previous, "aaa")
+		reload, previous = decide(previous, "aaa", True)
+		self.assertFalse(reload)
+		reload, previous = decide(previous, "bbb", True)
+		self.assertTrue(reload)
+		self.assertEqual(previous, "bbb")
+
+	def test_decision_reloads_once_when_the_server_disappears(self):
+		decide = VIEWER["runtime_reload_decision"]
+		reload, previous = decide("aaa", None, False)
+		self.assertTrue(reload)
+		self.assertIsNone(previous)
+		reload, previous = decide(previous, None, False)
+		self.assertFalse(reload)
+		self.assertIsNone(previous)
+
+	def test_poll_reloads_the_page_when_revision_changes(self):
+		view, glib = ViewerRetryTest().start_viewer("gtk4")
+		poll = [call.args[1] for call in glib.timeout_add_seconds.call_args_list if call.args[0] == VIEWER["RUNTIME_POLL_SECONDS"]][0]
+		globals_ = VIEWER["_fetch_runtime"].__globals__
+		with patch.dict(globals_, {"_fetch_runtime": Mock(return_value={"revision": "aaa"})}):
+			self.assertTrue(poll())
+		self.assertEqual(view.load_uri.call_count, 1)
+		with patch.dict(globals_, {"_fetch_runtime": Mock(return_value={"revision": "bbb"})}):
+			self.assertTrue(poll())
+		self.assertEqual(view.load_uri.call_count, 2)
+		self.assertEqual(view.load_uri.call_args.args[0], URL)
 
 
 if __name__ == "__main__":
