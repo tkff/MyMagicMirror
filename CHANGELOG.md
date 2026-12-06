@@ -26,6 +26,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- [layout] Re-apply the compiled screen when a block or screen schedule opens or closes, and reload the mirror so modules such as compliments are not stuck on the set compiled at server start
+- [core] Reload the mirror when its socket reconnects after the server restarts, so news and calendar register their fetchers again
+- [kiosk] Viewer polls `/api/layout/runtime` and reloads when that revision changes, including after an OOM restart while the page's timers are stuck
 - [internet-monitor] Enable Ookla upload measurement (`measureUpload: true`; library default was off) and raise the auto-test timeout floor so upload finishes
 - [internet-monitor] Side-by-side semicircle gauges matching the speed mock: Download orange / Upload green, `83Mbps`-style value centered in the arc, 0–scale end labels
 - [internet-monitor] Honor Tomi/admin schema keys (`displaySpeed`, `displayStrength`, `maxGaugeScale`, `maxTime`); treat `updateInterval: 0` as run-once; start a speed test on module load

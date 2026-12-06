@@ -10,16 +10,19 @@ on this Ubuntu image today).
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 import os
 import signal
 import sys
+import urllib.request
 from typing import Any
 
 LOG = logging.getLogger("mm-viewer")
 
 DEFAULT_URL = os.environ.get("MM_VIEWER_URL", "http://127.0.0.1:8080/")
 RELOAD_SECONDS = int(os.environ.get("MM_VIEWER_RELOAD_SECONDS", "15"))
+RUNTIME_POLL_SECONDS = int(os.environ.get("MM_VIEWER_RUNTIME_POLL_SECONDS", "20"))
 
 
 def _setup_logging(verbose: bool) -> None:
@@ -119,6 +122,60 @@ def _inhibit_idle(Gtk: Any, window: Any, app: Any | None, toolkit: str) -> int |
 		return None
 
 
+def runtime_url(page_url: str) -> str:
+	return page_url.rstrip("/") + "/api/layout/runtime"
+
+
+def runtime_reload_decision(previous: str | None, revision: str | None, fetch_ok: bool) -> tuple[bool, str | None]:
+	"""Decide whether the kiosk page should reload.
+
+	The first successful sample is stored and does not reload. A later revision
+	(server restart or schedule apply) reloads. One failed poll after a good
+	sample reloads once; further failures wait so a down server is not hammered.
+	"""
+	if not fetch_ok:
+		return previous is not None, None
+	if not revision:
+		return False, previous
+	if previous is None:
+		return False, revision
+	return revision != previous, revision
+
+
+def _fetch_runtime(page_url: str) -> dict[str, Any]:
+	req = urllib.request.Request(runtime_url(page_url), headers={"Accept": "application/json"})
+	with urllib.request.urlopen(req, timeout=2) as resp:
+		payload = json.loads(resp.read().decode("utf-8"))
+	if not isinstance(payload, dict):
+		raise ValueError("runtime payload is not an object")
+	return payload
+
+
+def _watch_runtime(view: Any, GLib: Any, url: str) -> None:
+	"""Reload when the server process or compiled layout changes."""
+	state: dict[str, str | None] = {"revision": None}
+
+	def tick() -> bool:
+		revision = None
+		fetch_ok = False
+		try:
+			payload = _fetch_runtime(url)
+			candidate = payload.get("revision")
+			if isinstance(candidate, str) and candidate:
+				revision = candidate
+				fetch_ok = True
+		except Exception as err:
+			LOG.warning("Runtime poll failed: %s", err)
+
+		reload, state["revision"] = runtime_reload_decision(state["revision"], revision, fetch_ok)
+		if reload:
+			LOG.info("Mirror runtime changed; reloading %s", url)
+			view.load_uri(url)
+		return True
+
+	GLib.timeout_add_seconds(RUNTIME_POLL_SECONDS, tick)
+
+
 def _connect_load_retry(view: Any, WebKit: Any, GLib: Any, url: str) -> None:
 	reload_source: int | None = None
 	load_failed = False
@@ -182,6 +239,7 @@ def run_gtk4(Gtk: Any, WebKit: Any, GLib: Any, url: str) -> int:
 				pass
 
 			_connect_load_retry(view, WebKit, GLib, url)
+			_watch_runtime(view, GLib, url)
 			window.set_child(view)
 			window.fullscreen()
 			window.present()
@@ -219,6 +277,7 @@ def run_gtk3(Gtk: Any, WebKit: Any, GLib: Any, url: str) -> int:
 		LOG.debug("WebKit settings: %s", err)
 
 	_connect_load_retry(view, WebKit, GLib, url)
+	_watch_runtime(view, GLib, url)
 	window.add(view)
 	window.show_all()
 	_inhibit_idle(Gtk, window, None, "gtk3")
