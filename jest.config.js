@@ -20,7 +20,6 @@ const config = {
 		}
 	],
 	collectCoverageFrom: [
-		"<rootDir>/clientonly/**/*.js",
 		"<rootDir>/js/**/*.js",
 		"<rootDir>/modules/**/*.js",
 		"<rootDir>/serveronly/**/*.js"

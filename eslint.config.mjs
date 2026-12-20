@@ -93,7 +93,6 @@ export default defineConfig([
 	{
 		files: ["**/*.js"],
 		ignores: [
-			"clientonly/index.js",
 			"js/logger.js",
 			"tests/**/*.js"
 		],

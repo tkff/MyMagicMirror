@@ -5,7 +5,6 @@
  * MIT Licensed.
  *
  * See issue #3250
- * See tests/electron/modules/calendar_spec.js
  */
 let config = {
 	address: "0.0.0.0",

@@ -5,7 +5,7 @@ const root_path = path.join(__dirname, "../../..");
 const version = require(`${root_path}/package.json`).version;
 
 describe("'global.root_path' set in js/app.js", () => {
-	const expectedSubPaths = ["modules", "serveronly", "js", "js/app.js", "js/main.js", "js/electron.js", "config"];
+	const expectedSubPaths = ["modules", "serveronly", "js", "js/app.js", "js/main.js", "config"];
 
 	expectedSubPaths.forEach((subpath) => {
 		it(`contains a file/folder "${subpath}"`, () => {
