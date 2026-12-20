@@ -109,15 +109,9 @@ scripts/release-to-master.sh
 | Branch    | Role                              |
 | --------- | --------------------------------- |
 | `develop` | Default branch — all ongoing work |
-| `master`  | Releases only                     |
+| `master`  | Not used for product releases yet |
 
-Release when ready:
-
-```bash
-scripts/release-to-master.sh 1.0.0
-```
-
-That merges `develop` → `master`, creates tag `v1.0.0`, pushes both, and checks out `develop` again.
+Live releases are annotated tags on `develop` (for example `v0.2.6`). `scripts/release-to-master.sh` refuses to run until `master` is this product.
 
 ## Configuration notes
 
