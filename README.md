@@ -4,7 +4,7 @@ A self-hosted smart display platform for wall screens and magic mirrors.
 
 MyMagicMirror started from [MagicMirror²](https://github.com/MagicMirrorOrg/MagicMirror) ideas and code, but it is now an **independent project**. Layouts, admin tooling, and a built-in plugin suite take it far enough that it is no longer maintained as a MagicMirror fork.
 
-**Display model:** Node.js server + browser (kiosk Chromium/Firefox). **Electron is not part of the product direction.**
+**Display model:** Node.js `serveronly` + GNOME Kiosk / WebKit (or any browser pointed at the server).
 
 ## What you get
 
@@ -121,7 +121,7 @@ Live releases are annotated tags on `develop` (for example `v0.2.6`). `scripts/r
 
 ## Heritage
 
-MyMagicMirror includes code originally from MagicMirror² (MIT). See [LICENSE.md](LICENSE.md). Upstream MagicMirror docs and community remain useful background reading, but this repository is not a drop-in MagicMirror fork and does not track Electron-based MagicMirror releases.
+MyMagicMirror includes code originally from MagicMirror² (MIT). See [LICENSE.md](LICENSE.md). Upstream MagicMirror docs and community remain useful background reading, but this repository is not a drop-in MagicMirror fork and does not track upstream MagicMirror releases.
 
 ## License
 

@@ -456,8 +456,7 @@ function App () {
 
 		Log.log("Node_helpers stopped ...");
 
-		// To be able to stop the app even if it hasn't been started (when
-		// running with Electron against another server)
+		// Stop may be called before the HTTP server was started
 		if (!httpServer) {
 			return Promise.resolve();
 		}
@@ -469,8 +468,6 @@ function App () {
 	 * Listen for SIGINT signal and call stop() function.
 	 *
 	 * Added to fix #1056
-	 * Note: this is only used if running `server-only`. Otherwise
-	 * this.stop() is called by app.on("before-quit"... in `electron.js`
 	 */
 	process.on("SIGINT", async () => {
 		Log.log("[SIGINT] Received. Shutting down server...");
