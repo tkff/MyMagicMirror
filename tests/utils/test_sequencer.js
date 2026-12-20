@@ -2,7 +2,7 @@ const TestSequencer = require("@jest/test-sequencer").default;
 
 class CustomSequencer extends TestSequencer {
 	sort (tests) {
-		const orderPath = ["unit", "electron", "e2e"];
+		const orderPath = ["unit", "e2e"];
 		return tests.sort((testA, testB) => {
 			let indexA = -1;
 			let indexB = -1;
