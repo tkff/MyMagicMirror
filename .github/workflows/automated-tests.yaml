@@ -25,7 +25,7 @@ jobs:
           node-version: lts/*
           cache: "npm"
       - name: "Install dependencies"
-        run: npm ci --no-audit --no-fund --no-update-notifier
+        run: npm ci --ignore-scripts --no-audit --no-fund --no-update-notifier
       - name: "Run linter tests"
         run: |
           node --run test:prettier
@@ -48,7 +48,7 @@ jobs:
           check-latest: true
           cache: "npm"
       - name: "Install MyMagicMirror"
-        run: npm ci --no-audit --no-fund --no-update-notifier
+        run: npm ci --ignore-scripts --no-audit --no-fund --no-update-notifier
       - name: "Prepare environment for tests"
         run: touch css/custom.css
       - name: "Run unit tests"
