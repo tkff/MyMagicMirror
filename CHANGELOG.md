@@ -38,6 +38,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- [ci] Align GitHub Actions with the Node `serveronly` + WebKit kiosk runtime: use `npm ci --ignore-scripts`, drop Electron install / `electron-rebuild`, stop Jest from running `tests/electron/`, run `test:unit`, and run `kiosk/test_mm_viewer.py`
+- [tests] Pin `jsdom` to `27.0.0` so Jest can load it (newer jsdom pulls ESM-only `parse5`); update weather utils expectations for the current helpers
 - [hsl-stops, hsl-timetable] Admin forms no longer show the Stop GTFS ID field. Stop search still saves `stopId`, and search results show the stop name and public code only
 - [internet-monitor] Admin schema aligned to live module keys (`displayMode`, `testType`, `gaugeSize`, …); drops unused `verbose` / `wifiSymbol` fields; Tomi legacy aliases still mapped at runtime
 - [rain-map] Admin schema uses `includeDefaults: false`, range zoom, color scheme select, markers, and timezone

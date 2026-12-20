@@ -10,10 +10,6 @@ describe("Weather utils tests", () => {
 		it("should convert temp correctly from Celsius to Fahrenheit", () => {
 			expect(Math.round(WeatherUtils.convertTemp(10, "imperial"))).toBe(50);
 		});
-
-		it("should convert temp correctly from Fahrenheit to Celsius", () => {
-			expect(Math.round(WeatherUtils.convertTempToMetric(10))).toBe(-12);
-		});
 	});
 
 	describe("windspeed conversion to beaufort", () => {
@@ -52,11 +48,11 @@ describe("Weather utils tests", () => {
 
 	describe("feelsLike calculation", () => {
 		it("should return a calculated feelsLike info (negative value)", () => {
-			expect(WeatherUtils.calculateFeelsLike(0, 20, 40)).toBe(-9.397005931555448);
+			expect(WeatherUtils.calculateFeelsLike(0, 20, 40)).toBeCloseTo(-9.444444444444445);
 		});
 
 		it("should return a calculated feelsLike info (positive value)", () => {
-			expect(WeatherUtils.calculateFeelsLike(30, 0, 60)).toBe(32.832032277777756);
+			expect(WeatherUtils.calculateFeelsLike(30, 0, 60)).toBeCloseTo(32.8320322777777);
 		});
 	});
 

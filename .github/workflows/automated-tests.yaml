@@ -1,4 +1,4 @@
-# This workflow will do a clean install of node dependencies, build the source code and run tests across different versions of node
+# Clean install of Node dependencies and run tests for the serveronly + WebKit kiosk stack.
 # For more information see: https://help.github.com/actions/language-and-framework-guides/using-nodejs-with-github-actions
 
 name: "Run Automated Tests"
@@ -25,8 +25,7 @@ jobs:
           node-version: lts/*
           cache: "npm"
       - name: "Install dependencies"
-        run: |
-          node --run install-mm:dev
+        run: npm ci --ignore-scripts --no-audit --no-fund --no-update-notifier
       - name: "Run linter tests"
         run: |
           node --run test:prettier
@@ -40,10 +39,6 @@ jobs:
       matrix:
         node-version: [22.18.0, 22.x, 24.x]
     steps:
-      - name: Install electron dependencies and labwc
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libnss3 libasound2t64 labwc
       - name: "Checkout code"
         uses: actions/checkout@v5
       - name: "Use Node.js ${{ matrix.node-version }}"
@@ -52,18 +47,15 @@ jobs:
           node-version: ${{ matrix.node-version }}
           check-latest: true
           cache: "npm"
-      - name: "Install MagicMirror²"
-        run: |
-          node --run install-mm:dev
+      - name: "Install MyMagicMirror"
+        run: npm ci --ignore-scripts --no-audit --no-fund --no-update-notifier
       - name: "Prepare environment for tests"
-        run: |
-          # Fix chrome-sandbox permissions:
-          sudo chown root:root ./node_modules/electron/dist/chrome-sandbox
-          sudo chmod 4755 ./node_modules/electron/dist/chrome-sandbox
-          # Start labwc
-          WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER=pixman labwc &
-          touch css/custom.css
-      - name: "Run tests"
-        run: |
-          export WAYLAND_DISPLAY=wayland-0
-          node --run test
+        run: touch css/custom.css
+      - name: "Run unit tests"
+        run: node --run test:unit
+      - name: "Set up Python"
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: "Run kiosk viewer unit tests"
+        run: python3 kiosk/test_mm_viewer.py -v
