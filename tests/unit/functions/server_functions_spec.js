@@ -1,7 +1,20 @@
+const path = require("node:path");
 const { expect } = require("playwright/test");
-const { cors, getUserAgent, formatLiveConfigScript } = require("#server_functions");
+const {
+	cors,
+	getUserAgent,
+	formatLiveConfigScript,
+	configForClient,
+	isLoopbackRequest
+} = require("#server_functions");
+
+const FIXTURE_MASKED_KEY = "unit-test-layout-field-placeholder";
 
 describe("server_functions tests", () => {
+	beforeAll(() => {
+		global.root_path = path.resolve(__dirname, "../../..");
+	});
+
 	describe("formatLiveConfigScript", () => {
 		it("embeds modules so the browser sees layout-applied config", () => {
 			const script = formatLiveConfigScript({
@@ -12,6 +25,33 @@ describe("server_functions tests", () => {
 			expect(script).toContain("\"module\":\"qrcode\"");
 			expect(script).toContain("\"position\":\"bottom_left\"");
 			expect(script).toContain("module.exports = config");
+		});
+	});
+
+	describe("loopback live config secrets", () => {
+		const cfg = {
+			modules: [{ module: "hsl-stops", config: { apiKey: FIXTURE_MASKED_KEY, stopId: "HSL:1" } }]
+		};
+
+		it("keeps Digitransit keys for loopback clients", () => {
+			const req = { socket: { remoteAddress: "127.0.0.1" } };
+			expect(isLoopbackRequest(req)).toBe(true);
+			expect(configForClient(req, cfg).modules[0].config.apiKey).toBe(FIXTURE_MASKED_KEY);
+		});
+
+		it("recognizes IPv4-mapped loopback addresses", () => {
+			const req = { ip: "::ffff:127.0.0.1" };
+			expect(isLoopbackRequest(req)).toBe(true);
+			expect(configForClient(req, cfg).modules[0].config.apiKey).toBe(FIXTURE_MASKED_KEY);
+		});
+
+		it("redacts Digitransit keys for non-loopback clients", () => {
+			const req = { socket: { remoteAddress: "192.168.1.50" } };
+			expect(isLoopbackRequest(req)).toBe(false);
+			const clientCfg = configForClient(req, cfg);
+			expect(clientCfg.modules[0].config.apiKey).toBe("");
+			expect(clientCfg.modules[0].config.stopId).toBe("HSL:1");
+			expect(cfg.modules[0].config.apiKey).toBe(FIXTURE_MASKED_KEY);
 		});
 	});
 

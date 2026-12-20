@@ -5,12 +5,41 @@ const Log = require("logger");
 const startUp = new Date();
 
 /**
+ * True when the request comes from the same machine (kiosk / serveronly).
+ * Digitransit keys stay available to hsl modules on loopback only.
+ * @param {import("express").Request} req
+ * @returns {boolean}
+ */
+function isLoopbackRequest (req) {
+	const raw = req?.socket?.remoteAddress || req?.ip || "";
+	const addr = String(raw).replace(/^::ffff:/i, "").toLowerCase();
+	return addr === "127.0.0.1" || addr === "::1" || addr === "localhost";
+}
+
+/**
+ * Config payload for HTTP clients: full on loopback, secrets blanked otherwise.
+ * @param {import("express").Request} req
+ * @param {object} [cfg]
+ * @returns {object}
+ */
+function configForClient (req, cfg = config) {
+	if (isLoopbackRequest(req)) return cfg;
+	try {
+		const { redactLiveConfigSecrets } = require("./layout/redact-secrets");
+		return redactLiveConfigSecrets(cfg);
+	} catch (err) {
+		Log.debug?.(`Live config secret redact skipped: ${err.message}`);
+		return cfg;
+	}
+}
+
+/**
  * Gets the config.
  * @param {Request} req - the request
  * @param {Response} res - the result
  */
 function getConfig (req, res) {
-	res.send(config);
+	res.send(configForClient(req));
 }
 
 /**
@@ -26,13 +55,14 @@ function formatLiveConfigScript (cfg = config) {
 
 /**
  * Serves the live runtime config as JavaScript for the mirror page.
+ * Loopback keeps Digitransit keys for hsl modules; other clients get redacted config.
  * @param {Request} req - the request
  * @param {Response} res - the result
  */
 function getLiveConfigJs (req, res) {
 	res.type("application/javascript");
 	res.set("Cache-Control", "no-store");
-	res.send(formatLiveConfigScript());
+	res.send(formatLiveConfigScript(configForClient(req)));
 }
 
 /**
@@ -196,4 +226,17 @@ function getEnvVars (req, res) {
 	res.send(obj);
 }
 
-module.exports = { cors, getConfig, getLiveConfigJs, formatLiveConfigScript, getHtml, getVersion, getStartup, getEnvVars, getEnvVarsAsObj, getUserAgent };
+module.exports = {
+	cors,
+	getConfig,
+	getLiveConfigJs,
+	formatLiveConfigScript,
+	configForClient,
+	isLoopbackRequest,
+	getHtml,
+	getVersion,
+	getStartup,
+	getEnvVars,
+	getEnvVarsAsObj,
+	getUserAgent
+};
