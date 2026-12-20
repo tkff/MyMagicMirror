@@ -3,6 +3,8 @@ const express = require("express");
 const Log = require("logger");
 const layout = require("./layout");
 const media = require("./media_library");
+const { redactLayoutSecrets, redactCompiledSecrets } = require("./layout/redact-secrets");
+const { isUnsetSecret } = require("./layout/merge-secrets");
 
 /** @type {(() => Promise<void>)|null} */
 let syncModuleHelpers = null;
@@ -201,7 +203,7 @@ function registerAdminApi (app, options = {}) {
 
 	app.get("/api/layout", (_req, res) => {
 		try {
-			res.json(layout.loadLayout());
+			res.json(redactLayoutSecrets(layout.loadLayout()));
 		} catch (err) {
 			Log.error("GET /api/layout", err);
 			res.status(500).json({ error: err.message });
@@ -211,7 +213,7 @@ function registerAdminApi (app, options = {}) {
 	app.put("/api/layout", (req, res) => {
 		try {
 			const saved = layout.saveLayout(req.body);
-			res.json(saved);
+			res.json(redactLayoutSecrets(saved));
 		} catch (err) {
 			Log.error("PUT /api/layout", err);
 			res.status(400).json({ error: err.message });
@@ -297,16 +299,40 @@ function registerAdminApi (app, options = {}) {
 
 	app.get("/api/layout/compiled", (_req, res) => {
 		try {
-			res.json(layout.compileLayout());
+			res.json(redactCompiledSecrets(layout.compileLayout()));
 		} catch (err) {
 			res.status(500).json({ error: err.message });
 		}
 	});
 
+	/**
+	 * Digitransit key from gitignored layout when the admin form field is blank (redacted).
+	 * @returns {string}
+	 */
+	function storedDigitransitApiKey () {
+		try {
+			const doc = layout.loadLayout();
+			for (const screen of doc.screens || []) {
+				for (const block of screen.blocks || []) {
+					if (block?.plugin !== "hsl-stops" && block?.plugin !== "hsl-timetable") continue;
+					const key = block?.config?.apiKey;
+					if (!isUnsetSecret(key)) return String(key);
+				}
+			}
+		} catch (err) {
+			Log.debug?.(`Digitransit stored key lookup skipped: ${err.message}`);
+		}
+		return "";
+	}
+
 	app.post("/api/digitransit/stops/search", async (req, res) => {
 		try {
 			const { searchStopsByName } = require("./services/digitransit_hsl_stops");
-			const { query, apiKey } = req.body || {};
+			const { query } = req.body || {};
+			let { apiKey } = req.body || {};
+			if (isUnsetSecret(apiKey)) {
+				apiKey = storedDigitransitApiKey();
+			}
 			const result = await searchStopsByName({ query, apiKey, limit: 25 });
 			if (!result.ok) {
 				return res.status(400).json({ error: result.error || "Search failed", stops: result.stops || [] });

@@ -18,24 +18,98 @@ function isStoredSecret (value) {
 }
 
 /**
- * Collect config keys declared as password fields in a plugin admin schema.
+ * Format a schema path for tests and diagnostics (e.g. calendars[].auth.pass).
+ * @param {string[]} segments
+ * @returns {string}
+ */
+function formatPasswordPath (segments) {
+	let out = "";
+	for (const seg of segments) {
+		if (seg === "*") {
+			out += "[]";
+			continue;
+		}
+		out = out ? `${out}.${seg}` : seg;
+	}
+	return out;
+}
+
+/**
+ * Collect password field paths declared in a plugin admin schema.
+ * Nested list/object fields become paths such as `calendars[].auth.pass`.
  * @param {object[]} fields
+ * @param {string[]} [prefix]
  * @returns {Set<string>}
  */
-function passwordKeysFromFields (fields) {
+function passwordKeysFromFields (fields, prefix = []) {
 	const keys = new Set();
 	for (const field of fields || []) {
-		if (field?.key && field.type === "password") {
-			keys.add(String(field.key));
+		if (!field?.key) continue;
+		const path = prefix.concat(String(field.key));
+		if (field.type === "password") {
+			keys.add(formatPasswordPath(path));
 		}
-		if (field?.type === "object" && Array.isArray(field.fields)) {
-			for (const k of passwordKeysFromFields(field.fields)) keys.add(k);
+		if (field.type === "object" && Array.isArray(field.fields)) {
+			for (const k of passwordKeysFromFields(field.fields, path)) keys.add(k);
 		}
-		if (field?.type === "list" && field.item?.type === "object" && Array.isArray(field.item.fields)) {
-			for (const k of passwordKeysFromFields(field.item.fields)) keys.add(k);
+		if (field.type === "list" && field.item?.type === "object" && Array.isArray(field.item.fields)) {
+			for (const k of passwordKeysFromFields(field.item.fields, path.concat("*"))) keys.add(k);
 		}
 	}
 	return keys;
+}
+
+/**
+ * Walk schema fields and restore blank password values from the previous config.
+ * Handles nested objects and list items (matched by index).
+ * @param {object} prevConfig
+ * @param {object} nextConfig
+ * @param {object[]} fields
+ * @returns {object}
+ */
+function mergeConfigSecrets (prevConfig, nextConfig, fields) {
+	const prev = prevConfig && typeof prevConfig === "object" && !Array.isArray(prevConfig) ? prevConfig : {};
+	const next = nextConfig && typeof nextConfig === "object" && !Array.isArray(nextConfig) ? { ...nextConfig } : {};
+
+	for (const field of fields || []) {
+		if (!field?.key) continue;
+		const key = String(field.key);
+
+		if (field.type === "password") {
+			if (isUnsetSecret(next[key]) && isStoredSecret(prev[key])) {
+				Object.defineProperty(next, key, {
+					value: prev[key],
+					enumerable: true,
+					configurable: true,
+					writable: true
+				});
+			}
+			continue;
+		}
+
+		if (field.type === "object" && Array.isArray(field.fields)) {
+			const nextObj = next[key];
+			if (nextObj && typeof nextObj === "object" && !Array.isArray(nextObj)) {
+				const prevObj = prev[key] && typeof prev[key] === "object" && !Array.isArray(prev[key]) ? prev[key] : {};
+				next[key] = mergeConfigSecrets(prevObj, nextObj, field.fields);
+			}
+			continue;
+		}
+
+		if (field.type === "list" && field.item?.type === "object" && Array.isArray(field.item.fields)) {
+			if (!Array.isArray(next[key])) continue;
+			const prevList = Array.isArray(prev[key]) ? prev[key] : [];
+			next[key] = next[key].map((item, index) => {
+				if (!item || typeof item !== "object" || Array.isArray(item)) return item;
+				const prevItem = prevList[index] && typeof prevList[index] === "object" && !Array.isArray(prevList[index])
+					? prevList[index]
+					: {};
+				return mergeConfigSecrets(prevItem, item, field.item.fields);
+			});
+		}
+	}
+
+	return next;
 }
 
 /**
@@ -56,27 +130,12 @@ function mergeBlockSecrets (prevBlock, nextBlock) {
 		return nextBlock;
 	}
 
-	const passwordKeys = passwordKeysFromFields(plugin?.configSchema || plugin?.adminSchema);
-	if (!passwordKeys.size) return nextBlock;
+	const schemaFields = plugin?.configSchema || plugin?.adminSchema;
+	if (!Array.isArray(schemaFields) || !schemaFields.length) return nextBlock;
 
 	const prevConfig = prevBlock.config && typeof prevBlock.config === "object" ? prevBlock.config : {};
-	const nextConfig = nextBlock.config && typeof nextBlock.config === "object" ? { ...nextBlock.config } : {};
-
-	for (const key of passwordKeys) {
-		const nextVal = nextConfig[key];
-		const prevVal = prevConfig[key];
-		if (isUnsetSecret(nextVal) && isStoredSecret(prevVal)) {
-			// Admin blank password = unchanged; value lives only in gitignored active.json.
-			Object.defineProperty(nextConfig, key, {
-				value: prevVal,
-				enumerable: true,
-				configurable: true,
-				writable: true
-			});
-		}
-	}
-
-	nextBlock.config = nextConfig;
+	const nextConfig = nextBlock.config && typeof nextBlock.config === "object" ? nextBlock.config : {};
+	nextBlock.config = mergeConfigSecrets(prevConfig, nextConfig, schemaFields);
 	return nextBlock;
 }
 
@@ -108,5 +167,9 @@ function mergeLayoutSecrets (previousLayout, nextLayout) {
 module.exports = {
 	mergeLayoutSecrets,
 	mergeBlockSecrets,
-	passwordKeysFromFields
+	mergeConfigSecrets,
+	passwordKeysFromFields,
+	formatPasswordPath,
+	isUnsetSecret,
+	isStoredSecret
 };

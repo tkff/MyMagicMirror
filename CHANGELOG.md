@@ -26,6 +26,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- [layout] Nested password fields (e.g. calendar `calendars[].auth.pass`) survive a blank admin save the same way top-level Digitransit `apiKey` does
+- [layout] `GET`/`PUT` `/api/layout` and `GET` `/api/layout/compiled` redact password fields; loopback `config/live.js` still supplies Digitransit keys for HSL modules
 - [layout] Re-apply the compiled screen when a block or screen schedule opens or closes, and reload the mirror so modules such as compliments are not stuck on the set compiled at server start
 - [core] Reload the mirror when its socket reconnects after the server restarts, so news and calendar register their fetchers again
 - [kiosk] Viewer polls `/api/layout/runtime` and reloads when that revision changes, including after an OOM restart while the page's timers are stuck
