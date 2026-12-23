@@ -34,6 +34,7 @@ Node.js ≥ 22.18. Runtime is `npm run server` (`serveronly`). Operators who onl
 
 ```bash
 npm run test:unit
+npm run test:layout
 python3 kiosk/test_mm_viewer.py -v
 ```
 
@@ -52,7 +53,7 @@ Format and lint helpers: `npm run lint:prettier`, `npm run lint:js`, `npm run li
 
 1. Branch from current `develop`.
 2. Keep secrets out of git. Do not commit `config/config.js`, `data/layouts/active.json`, or API keys.
-3. Run the unit tests and the kiosk Python tests above.
+3. Run `npm run test:unit`, `npm run test:layout`, and `python3 kiosk/test_mm_viewer.py -v`.
 4. Add a note under **Unreleased** in [CHANGELOG.md](CHANGELOG.md).
 5. Open the pull request against `develop`.
 6. Wait for CI. Fix failures on the branch.

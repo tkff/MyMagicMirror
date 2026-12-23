@@ -129,7 +129,7 @@ serveronly/            Node server entry
 
 ## Contributing
 
-Branch from `develop` and open pull requests against `develop`. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
+Branch from `develop` and open pull requests against `develop`. Before a pull request, run `npm run test:unit`, `npm run test:layout`, and `python3 kiosk/test_mm_viewer.py -v`. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Support
 

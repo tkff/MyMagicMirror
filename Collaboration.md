@@ -6,8 +6,8 @@ How people work together on **this** repository (MyMagicMirror). The longer cont
 
 - Branch from `develop`.
 - Open the pull request against `develop`.
-- Run `npm run test:unit` and `python3 kiosk/test_mm_viewer.py -v` before asking for review.
-- Keep CI green (lint, unit tests, kiosk viewer tests).
+- Run `npm run test:unit`, `npm run test:layout`, and `python3 kiosk/test_mm_viewer.py -v` before asking for review.
+- Keep CI green (lint, unit tests, layout manager checks, kiosk viewer tests).
 - Do not commit `config/config.js`, `data/layouts/active.json`, or API keys.
 - Do not open product pull requests against `master`.
 
