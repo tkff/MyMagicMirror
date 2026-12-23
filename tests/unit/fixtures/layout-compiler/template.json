@@ -1,0 +1,9 @@
+{
+	"id": "unit-fixture",
+	"name": "Unit Fixture",
+	"slots": [
+		{ "id": "left_rail", "label": "Left rail", "mmPosition": "top_left" },
+		{ "id": "right_rail", "label": "Right rail", "mmPosition": "top_right" },
+		{ "id": "center_band", "label": "Center band", "mmPosition": "middle_center" }
+	]
+}
