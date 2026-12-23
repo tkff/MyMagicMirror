@@ -1,0 +1,10 @@
+{
+	"plugins": [
+		{ "id": "clock", "module": "clock", "status": "ready" },
+		{ "id": "calendar-agenda", "module": "calendar", "status": "ready" },
+		{ "id": "compliments", "module": "compliments", "status": "ready" },
+		{ "id": "alert", "module": "alert", "status": "ready" },
+		{ "id": "future-widget", "module": "future-widget", "status": "planned" },
+		{ "id": "wallpaper", "module": "Wallpaper", "status": "ready" }
+	]
+}
