@@ -2,7 +2,8 @@ const moment = require("moment");
 const {
 	processTimetableRows,
 	buildStopQuery,
-	arrivalEpochSeconds
+	arrivalEpochSeconds,
+	resolveTimetableLocale
 } = require("../../../../modules/hsl-timetable/timetable");
 
 const serviceDay = moment().startOf("day").unix();
@@ -41,6 +42,14 @@ describe("hsl-timetable timetable", () => {
 		const nowOffset = moment().unix() - serviceDay;
 		const rows = processTimetableRows([row(nowOffset + 120)], { busCount: 5, minutesFrom: 5 });
 		expect(rows).toHaveLength(0);
+	});
+
+	it("follows the wall language when timetable locale is empty", () => {
+		expect(resolveTimetableLocale("", "fi")).toBe("fi");
+		expect(resolveTimetableLocale("", "sv")).toBe("sv");
+		expect(resolveTimetableLocale("", "de")).toBe("en");
+		expect(resolveTimetableLocale("fi", "en")).toBe("fi");
+		expect(resolveTimetableLocale("", "")).toBe("en");
 	});
 
 	it("uses realtime arrival when flagged", () => {

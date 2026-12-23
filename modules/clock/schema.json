@@ -17,8 +17,8 @@
 			"label": "Timezone",
 			"type": "string",
 			"default": "",
-			"placeholder": "Europe/Helsinki",
-			"help": "IANA timezone name. Leave empty to use the mirror's local time."
+			"placeholder": "UTC",
+			"help": "IANA timezone name. Leave empty to use this machine's local time."
 		},
 		{
 			"key": "timeFormat",

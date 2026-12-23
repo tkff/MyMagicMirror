@@ -1,7 +1,7 @@
 const NodeHelper = require("node_helper");
 const { fetchJson } = require("../../js/services/fetch_json");
 const { resolveStopId, DIGITRANSIT_URL } = require("../../js/services/digitransit_hsl_stops");
-const { processTimetableRows, buildStopQuery } = require("./timetable");
+const { processTimetableRows, buildStopQuery, resolveTimetableLocale } = require("./timetable");
 
 module.exports = NodeHelper.create({
 	async socketNotificationReceived (notification, payload) {
@@ -22,7 +22,7 @@ module.exports = NodeHelper.create({
 		}
 
 		const busCount = Number(payload.busCount) || 5;
-		const locale = payload.locale || "fi";
+		const locale = resolveTimetableLocale(payload.locale, payload.language);
 		const tables = [];
 
 		for (const stop of stops) {

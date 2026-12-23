@@ -11,16 +11,33 @@ function arrivalEpochSeconds (row) {
 	return row.serviceDay + arrival;
 }
 
+const TIMETABLE_LOCALES = ["en", "fi", "sv"];
+
+/**
+ * Pick a timetable locale from an explicit module setting, then the wall language.
+ * Empty values follow the wall. Unknown languages fall back to English.
+ * @param {string} [moduleLocale] Module `locale` config.
+ * @param {string} [wallLanguage] Config `language`.
+ * @returns {string} Timetable locale: `en`, `fi`, or `sv`.
+ */
+function resolveTimetableLocale (moduleLocale, wallLanguage) {
+	const explicit = String(moduleLocale || "").trim().toLowerCase();
+	if (TIMETABLE_LOCALES.includes(explicit)) return explicit;
+	const wall = String(wallLanguage || "").trim().toLowerCase();
+	if (TIMETABLE_LOCALES.includes(wall)) return wall;
+	return "en";
+}
+
 /**
  * @param {object[]} stoptimes
- * @param {{ busCount?: number, minutesFrom?: number, locale?: string }} options
+ * @param {{ busCount?: number, minutesFrom?: number, locale?: string, language?: string }} options
  * @returns {object[]}
  */
 function processTimetableRows (stoptimes, options = {}) {
 	if (!Array.isArray(stoptimes)) return [];
 	const busCount = Number(options.busCount) || 5;
 	const minutesFrom = Number(options.minutesFrom) || 0;
-	const locale = options.locale || "fi";
+	const locale = resolveTimetableLocale(options.locale, options.language);
 	const minTs = Date.now() + minutesFrom * 60 * 1000;
 
 	const rows = [];
@@ -72,5 +89,6 @@ function buildStopQuery (stopId, busCount) {
 module.exports = {
 	arrivalEpochSeconds,
 	processTimetableRows,
-	buildStopQuery
+	buildStopQuery,
+	resolveTimetableLocale
 };

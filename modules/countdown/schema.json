@@ -20,8 +20,8 @@
 			"label": "Timezone",
 			"type": "string",
 			"default": "",
-			"placeholder": "Europe/Helsinki",
-			"help": "IANA timezone for the target time. Leave empty for the mirror's local time."
+			"placeholder": "UTC",
+			"help": "IANA timezone for the target time. Leave empty for this machine's local time."
 		},
 		{
 			"key": "mode",

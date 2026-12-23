@@ -61,11 +61,12 @@
 			"label": "Relative time language",
 			"type": "select",
 			"options": [
-				{ "value": "fi", "label": "Finnish" },
+				{ "value": "", "label": "Follow wall language" },
 				{ "value": "en", "label": "English" },
+				{ "value": "fi", "label": "Finnish" },
 				{ "value": "sv", "label": "Swedish" }
 			],
-			"default": "fi"
+			"default": ""
 		},
 		{
 			"key": "updateInterval",

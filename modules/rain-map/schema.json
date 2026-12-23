@@ -221,8 +221,8 @@
 			"label": "Timezone for frame times",
 			"type": "string",
 			"default": "",
-			"placeholder": "Europe/Helsinki",
-			"help": "Leave empty for the mirror's local time."
+			"placeholder": "UTC",
+			"help": "Leave empty for this machine's local time."
 		}
 	]
 }
