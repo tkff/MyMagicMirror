@@ -132,6 +132,13 @@ function currentOrientation () {
 }
 
 /**
+ * @returns {typeof window.CatalogHonesty}
+ */
+function catalogHonestyApi () {
+	return window.CatalogHonesty;
+}
+
+/**
  *
  * @param id
  */
@@ -182,7 +189,13 @@ function addModuleToSlot (moduleId, slotId) {
 	const screen = currentScreen();
 	const mod = moduleById(moduleId);
 	const Order = blockOrderApi();
-	if (!screen || !mod || mod.status === "planned" || !Order) return;
+	const Honesty = catalogHonestyApi();
+	if (!screen || !mod || !Order) return;
+	if (Honesty && !Honesty.isPlaceable(mod)) {
+		setStatus(`${mod.name} cannot be added from the catalog`, "err");
+		return;
+	}
+	if (!Honesty && (mod.status === "planned" || mod.status === "unavailable")) return;
 
 	const config = {};
 	for (const field of mod.configSchema || []) {
@@ -715,6 +728,7 @@ function renderTemplateGallery () {
  */
 function renderModules () {
 	el.moduleList.innerHTML = "";
+	const Honesty = catalogHonestyApi();
 	const groups = {};
 	for (const mod of state.modules) {
 		// Wallpaper is a screen setting, not placeable
@@ -722,7 +736,8 @@ function renderModules () {
 		groups[mod.category] = groups[mod.category] || [];
 		groups[mod.category].push(mod);
 	}
-	for (const [category, list] of Object.entries(groups)) {
+	for (const [category, rawList] of Object.entries(groups)) {
+		const list = Honesty ? Honesty.sortCatalogForAdmin(rawList) : rawList;
 		const header = document.createElement("div");
 		header.className = "hint";
 		header.style.margin = "0.4rem 0 0.2rem";
@@ -731,15 +746,27 @@ function renderModules () {
 
 		for (const mod of list) {
 			const item = document.createElement("div");
-			const planned = mod.status === "planned";
-			item.className = `module-item${planned ? " disabled" : ""}${state.selectedModuleId === mod.id ? " active" : ""}`;
+			const placeable = Honesty ? Honesty.isPlaceable(mod) : mod.status !== "planned" && mod.status !== "unavailable";
+			const badges = Honesty
+				? Honesty.catalogBadges(mod)
+				: (mod.status === "planned" ? [{ className: "planned", label: "planned" }] : []);
+			const subtitle = Honesty ? Honesty.catalogSubtitle(mod) : (mod.description || mod.module);
+			const badgeHtml = badges
+				.map((badge) => `<span class="badge ${escapeHtml(badge.className)}">${escapeHtml(badge.label)}</span>`)
+				.join(" ");
+			item.className = `module-item${placeable ? "" : " disabled"}${state.selectedModuleId === mod.id ? " active" : ""}`;
 			item.innerHTML = `
-				<div class="name">${escapeHtml(mod.name)} ${planned ? "<span class=\"badge planned\">planned</span>" : ""}</div>
-				<div class="cat">${escapeHtml(mod.description || mod.module)}</div>
+				<div class="name">${escapeHtml(mod.name)}${badgeHtml ? ` ${badgeHtml}` : ""}</div>
+				<div class="cat">${escapeHtml(subtitle)}</div>
 			`;
-			if (!planned) {
+			if (!placeable && mod.status === "unavailable") {
+				item.title = `Module folder modules/${mod.module} is not installed`;
+			}
+			if (placeable) {
 				item.draggable = true;
-				item.title = "Drag onto a layout slot";
+				item.title = Honesty?.isRecipe(mod)
+					? `Recipe of ${mod.recipeOf || mod.module} — drag onto a layout slot`
+					: "Drag onto a layout slot";
 				item.addEventListener("dragstart", (ev) => {
 					ev.dataTransfer.setData(DND_MODULE, mod.id);
 					ev.dataTransfer.effectAllowed = "copy";

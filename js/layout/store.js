@@ -2,6 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const Log = require("logger");
 const { migrateLayoutBackgrounds, defaultBackground } = require("./background");
+const { annotateCatalogPlugins } = require("./catalog-honesty");
 
 const DATA_ROOT = () => path.join(global.root_path, "data");
 const LAYOUT_PATH = () => path.join(DATA_ROOT(), "layouts", "active.json");
@@ -202,6 +203,8 @@ function discoverMissingPlugins (plugins) {
 			name: titleizeModuleName(baseName),
 			category: "Installed",
 			module: modulePath,
+			kind: "module",
+			scope: "global",
 			status: "ready",
 			description: `Discovered under modules/${entry.name}`,
 			configSchema: [],
@@ -224,9 +227,10 @@ function loadCatalog () {
 	const catalog = JSON.parse(raw);
 	const plugins = Array.isArray(catalog.plugins) ? catalog.plugins.slice() : [];
 	const extras = discoverMissingPlugins(plugins);
-	if (extras.length) {
-		catalog.plugins = plugins.concat(extras);
-	}
+	catalog.plugins = annotateCatalogPlugins(
+		extras.length ? plugins.concat(extras) : plugins,
+		(moduleName) => isCatalogModuleAvailable(moduleName)
+	);
 	try {
 		const { enrichCatalog } = require("./admin-schema");
 		return enrichCatalog(catalog);
@@ -234,6 +238,24 @@ function loadCatalog () {
 		Log.warn("Layout: admin schema enrich skipped:", err.message);
 		return catalog;
 	}
+}
+
+/**
+ * Whether a catalog module path can be loaded from modules/.
+ * @param {string} moduleName Catalog `module` field.
+ * @returns {boolean}
+ */
+function isCatalogModuleAvailable (moduleName) {
+	if (!moduleName || typeof moduleName !== "string") return false;
+	if (WALLPAPER_MODULE_NAMES.has(moduleName)) {
+		return Boolean(resolveLoadableModulePath("Wallpaper"));
+	}
+
+	const dirName = moduleName.split("/")[0];
+	const resolved = resolveLoadableModulePath(dirName);
+	if (!resolved) return false;
+	if (moduleName === dirName || moduleName === resolved) return true;
+	return fs.existsSync(path.join(global.root_path, "modules", `${moduleName}.js`));
 }
 
 /**
@@ -253,5 +275,6 @@ module.exports = {
 	getTemplate,
 	loadCatalog,
 	getPlugin,
+	isCatalogModuleAvailable,
 	LAYOUT_PATH
 };

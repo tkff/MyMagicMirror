@@ -6,6 +6,8 @@
 			"name": "Alert",
 			"category": "System",
 			"module": "alert",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"slotOptional": true,
 			"description": "System notifications",
@@ -16,6 +18,8 @@
 			"name": "Update Notification",
 			"category": "System",
 			"module": "updatenotification",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "Update availability",
 			"configSchema": []
@@ -25,6 +29,8 @@
 			"name": "Date and Time",
 			"category": "Tools",
 			"module": "clock",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "Customizable date and time",
 			"configSchema": []
@@ -34,6 +40,8 @@
 			"name": "Text",
 			"category": "Tools",
 			"module": "textblock",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "Markdown text block",
 			"configSchema": []
@@ -43,6 +51,8 @@
 			"name": "Scheduled Text",
 			"category": "Tools",
 			"module": "scheduledtext",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "Text by daily windows",
 			"configSchema": []
@@ -52,6 +62,8 @@
 			"name": "Countdown / Countup",
 			"category": "Tools",
 			"module": "countdown",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "Timer to/from a date",
 			"configSchema": []
@@ -61,6 +73,8 @@
 			"name": "Shape",
 			"category": "Tools",
 			"module": "shape",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "Rectangle, oval or line",
 			"configSchema": []
@@ -70,6 +84,8 @@
 			"name": "Icons",
 			"category": "Tools",
 			"module": "icons",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "Font Awesome icons",
 			"configSchema": []
@@ -79,6 +95,8 @@
 			"name": "QR Code",
 			"category": "Tools",
 			"module": "qrcode",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "QR code for text, URL, Wi‑Fi, contact, email, SMS or phone",
 			"configSchema": []
@@ -88,6 +106,8 @@
 			"name": "Button / Link",
 			"category": "Tools",
 			"module": "mmbutton",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "Switch screens or open URL",
 			"configSchema": []
@@ -97,6 +117,8 @@
 			"name": "Widget (HTML/JS)",
 			"category": "Tools",
 			"module": "widget",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "Paste HTML/CSS/JS widget",
 			"configSchema": []
@@ -106,6 +128,8 @@
 			"name": "Agenda Calendar",
 			"category": "Calendars",
 			"module": "calendar",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "Agenda from ICS",
 			"configSchema": []
@@ -115,6 +139,8 @@
 			"name": "Monthly Calendar",
 			"category": "Calendars",
 			"module": "calendar_monthly",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "Month grid",
 			"configSchema": []
@@ -124,8 +150,11 @@
 			"name": "Big Monthly Calendar",
 			"category": "Calendars",
 			"module": "calendar_monthly",
+			"kind": "recipe",
+			"recipeOf": "calendar_monthly",
+			"scope": "global",
 			"status": "ready",
-			"description": "Month grid with large days (style via CSS classes)",
+			"description": "Recipe of calendar_monthly: month grid with large days",
 			"configSchema": [
 				{
 					"key": "classes",
@@ -140,6 +169,8 @@
 			"name": "Up-Next Calendar",
 			"category": "Calendars",
 			"module": "upnext",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "Large up-next + upcoming list",
 			"configSchema": []
@@ -149,6 +180,8 @@
 			"name": "Weekly Calendar",
 			"category": "Calendars",
 			"module": "weeklycal",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "7-day week view",
 			"configSchema": []
@@ -158,8 +191,11 @@
 			"name": "Availability Calendar",
 			"category": "Calendars",
 			"module": "upnext",
+			"kind": "recipe",
+			"recipeOf": "upnext",
+			"scope": "global",
 			"status": "ready",
-			"description": "Room availability style via upcoming events",
+			"description": "Recipe of upnext: upcoming events as room availability",
 			"configSchema": []
 		},
 		{
@@ -167,8 +203,11 @@
 			"name": "ICS / iCal Feed",
 			"category": "Calendars",
 			"module": "calendar",
+			"kind": "recipe",
+			"recipeOf": "calendar",
+			"scope": "global",
 			"status": "ready",
-			"description": "Any ICS/ical URL",
+			"description": "Recipe of calendar: any ICS/iCal URL",
 			"configSchema": []
 		},
 		{
@@ -176,8 +215,11 @@
 			"name": "Google Calendar",
 			"category": "Calendars",
 			"module": "calendar",
+			"kind": "recipe",
+			"recipeOf": "calendar",
+			"scope": "global",
 			"status": "ready",
-			"description": "Add Google calendar secret ICS URL",
+			"description": "Recipe of calendar: Google secret ICS URL",
 			"configSchema": []
 		},
 		{
@@ -185,8 +227,11 @@
 			"name": "Apple iCloud Calendar",
 			"category": "Calendars",
 			"module": "calendar",
+			"kind": "recipe",
+			"recipeOf": "calendar",
+			"scope": "global",
 			"status": "ready",
-			"description": "Add public/shared iCloud ICS URL",
+			"description": "Recipe of calendar: public or shared iCloud ICS URL",
 			"configSchema": []
 		},
 		{
@@ -194,8 +239,11 @@
 			"name": "Microsoft Calendar",
 			"category": "Calendars",
 			"module": "calendar",
+			"kind": "recipe",
+			"recipeOf": "calendar",
+			"scope": "global",
 			"status": "ready",
-			"description": "Add Outlook.com ICS publish URL",
+			"description": "Recipe of calendar: Outlook.com ICS publish URL",
 			"configSchema": []
 		},
 		{
@@ -203,8 +251,11 @@
 			"name": "Facebook Events",
 			"category": "Calendars",
 			"module": "calendar",
+			"kind": "recipe",
+			"recipeOf": "calendar",
+			"scope": "global",
 			"status": "ready",
-			"description": "Facebook events via ICS export URL when available",
+			"description": "Recipe of calendar: Facebook events ICS export when available",
 			"configSchema": []
 		},
 		{
@@ -212,6 +263,8 @@
 			"name": "External Data / JSON",
 			"category": "Charts & Data",
 			"module": "jsondata",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "Fetch JSON/text from URL",
 			"configSchema": []
@@ -221,6 +274,8 @@
 			"name": "Website / iframe",
 			"category": "Charts & Data",
 			"module": "iframe",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "Embed website",
 			"configSchema": []
@@ -230,6 +285,8 @@
 			"name": "Gauge",
 			"category": "Charts & Data",
 			"module": "gauge",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "Gauge/meter",
 			"configSchema": []
@@ -239,6 +296,8 @@
 			"name": "Stock Quotes",
 			"category": "Financial",
 			"module": "stocks",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "Live-ish quotes via Stooq",
 			"configSchema": []
@@ -248,6 +307,8 @@
 			"name": "Exchange Rates",
 			"category": "Financial",
 			"module": "forex",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "Fiat FX via Frankfurter",
 			"configSchema": []
@@ -257,6 +318,8 @@
 			"name": "Cryptocurrency",
 			"category": "Financial",
 			"module": "crypto",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "CoinGecko prices",
 			"configSchema": []
@@ -266,8 +329,11 @@
 			"name": "Fitbit",
 			"category": "Health & Fitness",
 			"module": "jsondata",
+			"kind": "recipe",
+			"recipeOf": "jsondata",
+			"scope": "global",
 			"status": "ready",
-			"description": "Use JSON plugin with Fitbit Web API + bearer token headers",
+			"description": "Recipe of jsondata: Fitbit Web API with bearer token headers",
 			"configSchema": []
 		},
 		{
@@ -275,8 +341,11 @@
 			"name": "Nutrislice",
 			"category": "Health & Fitness",
 			"module": "jsondata",
+			"kind": "recipe",
+			"recipeOf": "jsondata",
+			"scope": "global",
 			"status": "ready",
-			"description": "Menus via Nutrislice JSON endpoints",
+			"description": "Recipe of jsondata: Nutrislice JSON menu endpoints",
 			"configSchema": []
 		},
 		{
@@ -284,6 +353,8 @@
 			"name": "Slack",
 			"category": "Messaging",
 			"module": "slackmessages",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "Channel messages",
 			"configSchema": []
@@ -293,6 +364,8 @@
 			"name": "News / RSS",
 			"category": "News & Education",
 			"module": "newsfeed",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "RSS headlines",
 			"configSchema": []
@@ -302,6 +375,8 @@
 			"name": "Daily Facts / Compliments",
 			"category": "News & Education",
 			"module": "compliments",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "Rotating quotes/facts",
 			"configSchema": []
@@ -311,6 +386,8 @@
 			"name": "Photo from URL",
 			"category": "Photos & Backgrounds",
 			"module": "photourl",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "Image from URL",
 			"configSchema": []
@@ -320,8 +397,11 @@
 			"name": "Media Library Image",
 			"category": "Photos & Backgrounds",
 			"module": "photourl",
+			"kind": "recipe",
+			"recipeOf": "photourl",
+			"scope": "global",
 			"status": "ready",
-			"description": "Uploaded media",
+			"description": "Recipe of photourl: uploaded media library image",
 			"configSchema": []
 		},
 		{
@@ -329,6 +409,8 @@
 			"name": "Bing Photo of the Day",
 			"category": "Photos & Backgrounds",
 			"module": "bingphoto",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "Bing daily image",
 			"configSchema": []
@@ -338,6 +420,8 @@
 			"name": "Reddit Photos",
 			"category": "Photos & Backgrounds",
 			"module": "redditphotos",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "Images from a subreddit",
 			"configSchema": []
@@ -347,6 +431,8 @@
 			"name": "Flickr",
 			"category": "Photos & Backgrounds",
 			"module": "flickrphotos",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "Flickr photos",
 			"configSchema": []
@@ -356,6 +442,8 @@
 			"name": "Immich",
 			"category": "Photos & Backgrounds",
 			"module": "immichphotos",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "Immich album",
 			"configSchema": []
@@ -365,8 +453,11 @@
 			"name": "Nature & Landscape",
 			"category": "Photos & Backgrounds",
 			"module": "redditphotos",
+			"kind": "recipe",
+			"recipeOf": "redditphotos",
+			"scope": "global",
 			"status": "ready",
-			"description": "Nature photos via EarthPorn",
+			"description": "Recipe of redditphotos: EarthPorn nature photos",
 			"configSchema": []
 		},
 		{
@@ -374,8 +465,11 @@
 			"name": "Google Photos",
 			"category": "Photos & Backgrounds",
 			"module": "photourl",
+			"kind": "recipe",
+			"recipeOf": "photourl",
+			"scope": "global",
 			"status": "ready",
-			"description": "Use shared album image URLs or Immich/media library",
+			"description": "Recipe of photourl: shared album image URL (or Immich / media library)",
 			"configSchema": []
 		},
 		{
@@ -383,8 +477,11 @@
 			"name": "Apple Photos",
 			"category": "Photos & Backgrounds",
 			"module": "photourl",
+			"kind": "recipe",
+			"recipeOf": "photourl",
+			"scope": "global",
 			"status": "ready",
-			"description": "Use iCloud shared album image URL",
+			"description": "Recipe of photourl: iCloud shared album image URL",
 			"configSchema": []
 		},
 		{
@@ -392,8 +489,11 @@
 			"name": "Box",
 			"category": "Photos & Backgrounds",
 			"module": "photourl",
+			"kind": "recipe",
+			"recipeOf": "photourl",
+			"scope": "global",
 			"status": "ready",
-			"description": "Direct Box shared image URL",
+			"description": "Recipe of photourl: direct Box shared image URL",
 			"configSchema": []
 		},
 		{
@@ -401,8 +501,11 @@
 			"name": "Dropbox",
 			"category": "Photos & Backgrounds",
 			"module": "photourl",
+			"kind": "recipe",
+			"recipeOf": "photourl",
+			"scope": "global",
 			"status": "ready",
-			"description": "Dropbox shared image URL (?raw=1)",
+			"description": "Recipe of photourl: Dropbox shared image URL (?raw=1)",
 			"configSchema": []
 		},
 		{
@@ -410,8 +513,11 @@
 			"name": "Microsoft OneDrive",
 			"category": "Photos & Backgrounds",
 			"module": "photourl",
+			"kind": "recipe",
+			"recipeOf": "photourl",
+			"scope": "global",
 			"status": "ready",
-			"description": "OneDrive shared image URL",
+			"description": "Recipe of photourl: OneDrive shared image URL",
 			"configSchema": []
 		},
 		{
@@ -419,8 +525,11 @@
 			"name": "SmugMug",
 			"category": "Photos & Backgrounds",
 			"module": "photourl",
+			"kind": "recipe",
+			"recipeOf": "photourl",
+			"scope": "global",
 			"status": "ready",
-			"description": "SmugMug image URL",
+			"description": "Recipe of photourl: SmugMug image URL",
 			"configSchema": []
 		},
 		{
@@ -428,8 +537,12 @@
 			"name": "Weather Photos",
 			"category": "Photos & Backgrounds",
 			"module": "Wallpaper",
+			"kind": "recipe",
+			"recipeOf": "Wallpaper",
+			"scope": "global",
 			"status": "ready",
-			"description": "Point Wallpaper source folders by condition manually",
+			"placeable": false,
+			"description": "Not a placeable module. Set weather-themed pictures in Layout → Screen settings → Background",
 			"configSchema": []
 		},
 		{
@@ -437,6 +550,8 @@
 			"name": "Home Assistant",
 			"category": "Smart Home",
 			"module": "homeassistant",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "HA entity states",
 			"configSchema": []
@@ -446,8 +561,11 @@
 			"name": "SmartThings",
 			"category": "Smart Home",
 			"module": "jsondata",
+			"kind": "recipe",
+			"recipeOf": "jsondata",
+			"scope": "global",
 			"status": "ready",
-			"description": "SmartThings REST via JSON plugin + PAT",
+			"description": "Recipe of jsondata: SmartThings REST with a personal access token",
 			"configSchema": []
 		},
 		{
@@ -455,8 +573,11 @@
 			"name": "Google Nest Thermostat",
 			"category": "Smart Home",
 			"module": "jsondata",
+			"kind": "recipe",
+			"recipeOf": "jsondata",
+			"scope": "global",
 			"status": "ready",
-			"description": "Nest via Device Access / HA bridge JSON",
+			"description": "Recipe of jsondata: Nest via Device Access or a Home Assistant JSON bridge",
 			"configSchema": []
 		},
 		{
@@ -464,8 +585,11 @@
 			"name": "Ecobee Thermostat",
 			"category": "Smart Home",
 			"module": "jsondata",
+			"kind": "recipe",
+			"recipeOf": "jsondata",
+			"scope": "global",
 			"status": "ready",
-			"description": "Ecobee via API token or HA bridge",
+			"description": "Recipe of jsondata: Ecobee API token or Home Assistant JSON bridge",
 			"configSchema": []
 		},
 		{
@@ -473,6 +597,8 @@
 			"name": "Todoist",
 			"category": "Todo",
 			"module": "todoist",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "Todoist tasks",
 			"configSchema": []
@@ -482,8 +608,11 @@
 			"name": "Microsoft To Do",
 			"category": "Todo",
 			"module": "jsondata",
+			"kind": "recipe",
+			"recipeOf": "jsondata",
+			"scope": "global",
 			"status": "ready",
-			"description": "Graph API tasks via JSON + bearer token",
+			"description": "Recipe of jsondata: Microsoft Graph tasks with a bearer token",
 			"configSchema": []
 		},
 		{
@@ -491,8 +620,11 @@
 			"name": "Google Tasks",
 			"category": "Todo",
 			"module": "jsondata",
+			"kind": "recipe",
+			"recipeOf": "jsondata",
+			"scope": "global",
 			"status": "ready",
-			"description": "Google Tasks API via JSON + OAuth token",
+			"description": "Recipe of jsondata: Google Tasks API with an OAuth token",
 			"configSchema": []
 		},
 		{
@@ -500,6 +632,8 @@
 			"name": "Trello",
 			"category": "Todo",
 			"module": "trello",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "Trello list cards",
 			"configSchema": []
@@ -509,6 +643,8 @@
 			"name": "Asana",
 			"category": "Todo",
 			"module": "asana",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "Asana project tasks",
 			"configSchema": []
@@ -518,6 +654,8 @@
 			"name": "Traffic & Travel Times",
 			"category": "Transportation & Maps",
 			"module": "traffic",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "Google Distance Matrix",
 			"configSchema": []
@@ -527,6 +665,8 @@
 			"name": "Package Tracking",
 			"category": "Transportation & Maps",
 			"module": "packages",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "Shipments (17track optional)",
 			"configSchema": []
@@ -536,6 +676,8 @@
 			"name": "Airport Delays / METAR",
 			"category": "Transportation & Maps",
 			"module": "airports",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "Airport METAR conditions",
 			"configSchema": []
@@ -545,6 +687,8 @@
 			"name": "Google Map",
 			"category": "Transportation & Maps",
 			"module": "googlemap",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "Map embed (Google key or OSM fallback)",
 			"configSchema": []
@@ -554,8 +698,11 @@
 			"name": "YouTube",
 			"category": "Audio & Video",
 			"module": "videoembed",
+			"kind": "recipe",
+			"recipeOf": "videoembed",
+			"scope": "global",
 			"status": "ready",
-			"description": "YouTube embed",
+			"description": "Recipe of videoembed: YouTube embed",
 			"configSchema": []
 		},
 		{
@@ -563,8 +710,11 @@
 			"name": "Vimeo",
 			"category": "Audio & Video",
 			"module": "videoembed",
+			"kind": "recipe",
+			"recipeOf": "videoembed",
+			"scope": "global",
 			"status": "ready",
-			"description": "Vimeo embed",
+			"description": "Recipe of videoembed: Vimeo embed",
 			"configSchema": []
 		},
 		{
@@ -572,6 +722,8 @@
 			"name": "URL / Embed Video",
 			"category": "Audio & Video",
 			"module": "videoembed",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "Generic video embed URL",
 			"configSchema": []
@@ -581,6 +733,8 @@
 			"name": "Spotify",
 			"category": "Audio & Video",
 			"module": "spotify",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "Currently playing (access token)",
 			"configSchema": []
@@ -590,8 +744,11 @@
 			"name": "Sonos",
 			"category": "Audio & Video",
 			"module": "jsondata",
+			"kind": "recipe",
+			"recipeOf": "jsondata",
+			"scope": "global",
 			"status": "ready",
-			"description": "Sonos via local node-sonos-http-api / HA JSON",
+			"description": "Recipe of jsondata: Sonos via local node-sonos-http-api or Home Assistant JSON",
 			"configSchema": []
 		},
 		{
@@ -599,6 +756,8 @@
 			"name": "Current Weather",
 			"category": "Weather",
 			"module": "weather",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "Current conditions",
 			"configSchema": [
@@ -677,6 +836,8 @@
 			"name": "Weather Forecast",
 			"category": "Weather",
 			"module": "weather",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "Forecast",
 			"configSchema": [
@@ -759,8 +920,11 @@
 			"name": "Weatherbit",
 			"category": "Weather",
 			"module": "weather",
+			"kind": "recipe",
+			"recipeOf": "weather",
+			"scope": "global",
 			"status": "ready",
-			"description": "Weatherbit provider",
+			"description": "Recipe of weather: Weatherbit provider",
 			"configSchema": [
 				{
 					"key": "weatherProvider",
@@ -797,8 +961,11 @@
 			"name": "OpenWeatherMap",
 			"category": "Weather",
 			"module": "weather",
+			"kind": "recipe",
+			"recipeOf": "weather",
+			"scope": "global",
 			"status": "ready",
-			"description": "OpenWeatherMap provider",
+			"description": "Recipe of weather: OpenWeatherMap provider",
 			"configSchema": [
 				{
 					"key": "weatherProvider",
@@ -839,8 +1006,11 @@
 			"name": "Apple Weather",
 			"category": "Weather",
 			"module": "weather",
+			"kind": "recipe",
+			"recipeOf": "weather",
+			"scope": "global",
 			"status": "ready",
-			"description": "Use WeatherKit bridge JSON or Open-Meteo",
+			"description": "Recipe of weather: Open-Meteo (no Apple WeatherKit module)",
 			"configSchema": [
 				{
 					"key": "weatherProvider",
@@ -877,8 +1047,11 @@
 			"name": "WeatherUnderground",
 			"category": "Weather",
 			"module": "weather",
+			"kind": "recipe",
+			"recipeOf": "weather",
+			"scope": "global",
 			"status": "ready",
-			"description": "PWS via supported weather providers / JSON",
+			"description": "Recipe of weather: OpenWeatherMap (no WeatherUnderground module)",
 			"configSchema": [
 				{
 					"key": "weatherProvider",
@@ -911,6 +1084,8 @@
 			"name": "Atmospheric / Rain Map",
 			"category": "Weather",
 			"module": "rain-map",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "Animated precip map",
 			"configSchema": []
@@ -920,6 +1095,8 @@
 			"name": "Ocean Tide Charts",
 			"category": "Weather",
 			"module": "tides",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "NOAA high/low tides",
 			"configSchema": []
@@ -929,6 +1106,8 @@
 			"name": "Weather Alerts",
 			"category": "Weather",
 			"module": "weatheralerts",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "Active alerts (NWS when available)",
 			"configSchema": []
@@ -938,6 +1117,8 @@
 			"name": "Air Quality",
 			"category": "Weather",
 			"module": "airquality",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "Open-Meteo European AQI",
 			"configSchema": []
@@ -947,6 +1128,8 @@
 			"name": "Hello World",
 			"category": "Tools",
 			"module": "helloworld",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "Sample / demo module",
 			"configSchema": []
@@ -956,6 +1139,8 @@
 			"name": "Internet Monitor",
 			"category": "Tools",
 			"module": "internet-monitor",
+			"kind": "module",
+			"scope": "global",
 			"status": "ready",
 			"description": "Connection quality and speed monitor",
 			"configSchema": []
@@ -963,19 +1148,23 @@
 		{
 			"id": "hsl-stops",
 			"name": "HSL Stops",
-			"category": "Transportation & Maps",
+			"category": "Regional transit",
 			"module": "hsl-stops",
+			"kind": "module",
+			"scope": "regional",
 			"status": "ready",
-			"description": "Helsinki region transit departures (Digitransit)",
+			"description": "Regional transit: Helsinki-region stop departures (Digitransit)",
 			"configSchema": []
 		},
 		{
 			"id": "hsl-timetable",
 			"name": "HSL Timetable",
-			"category": "Transportation & Maps",
+			"category": "Regional transit",
 			"module": "hsl-timetable",
+			"kind": "module",
+			"scope": "regional",
 			"status": "ready",
-			"description": "Compact per-stop bus timetables (Digitransit v2)",
+			"description": "Regional transit: compact per-stop timetables (Digitransit v2)",
 			"configSchema": []
 		}
 	]

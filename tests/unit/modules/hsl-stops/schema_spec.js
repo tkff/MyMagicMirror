@@ -20,6 +20,8 @@ describe("hsl-stops admin schema", () => {
 		expect(catalogEntry).toEqual(
 			expect.objectContaining({
 				module: "hsl-stops",
+				kind: "module",
+				scope: "regional",
 				status: "ready"
 			})
 		);
