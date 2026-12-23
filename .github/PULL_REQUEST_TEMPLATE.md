@@ -1,23 +1,14 @@
-Hello and thank you for wanting to contribute to the MagicMirror² project!
+# Pull request
 
-**Please make sure that you have followed these 4 rules before submitting your Pull Request:**
+Thanks for contributing to MyMagicMirror.
 
-> 1. Base your pull requests against the `develop` branch.
-> 2. Include these infos in the description:
->
-> - Does the pull request solve a **related** issue?
-> - If so, can you reference the issue like this `Fixes #<issue_number>`?
-> - What does the pull request accomplish? Use a list if needed.
-> - If it includes major visual changes please add screenshots.
->
-> 3. Please run `node --run lint:prettier` before submitting so that
->    style issues are fixed.
-> 4. Don't forget to add an entry about your changes to
->    the CHANGELOG.md file.
+Before you open the pull request:
 
-**Note**: Sometimes the development moves very fast. It is highly
-recommended that you update your branch of `develop` before creating a
-pull request to send us your changes. This makes everyone's lives
-easier (including yours) and helps us out on the development team.
+1. Base it on `develop` (not `master`).
+2. Say what the change does. Link a related issue with `Fixes #<number>` when there is one.
+3. Run `npm run test:unit` and `python3 kiosk/test_mm_viewer.py -v`.
+4. Run Prettier if you touched formatted files (`npm run lint:prettier`).
+5. Add an **Unreleased** note in `CHANGELOG.md`.
+6. Do not include API keys, `config/config.js`, or `data/layouts/active.json`.
 
-Thanks again and have a nice day!
+Update the branch from current `develop` if the base has moved.

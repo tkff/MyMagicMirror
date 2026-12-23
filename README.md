@@ -1,127 +1,147 @@
 # MyMagicMirror
 
-A self-hosted smart display platform for wall screens and magic mirrors.
+MyMagicMirror is a self-hosted home wall display. You run it on your own machine, arrange screens in a browser admin, and leave it showing time, weather, calendars, news, and the other modules you place.
 
-MyMagicMirror started from [MagicMirror²](https://github.com/MagicMirrorOrg/MagicMirror) ideas and code, but it is now an **independent project**. Layouts, admin tooling, and a built-in plugin suite take it far enough that it is no longer maintained as a MagicMirror fork.
+The working name in this repository is **MyMagicMirror**. This is independent software descended from [MagicMirror²](https://github.com/MagicMirrorOrg/MagicMirror) ideas and code. It is not the official MagicMirror project at [magicmirror.builders](https://magicmirror.builders).
 
-**Display model:** Node.js `serveronly` + GNOME Kiosk / WebKit (or any browser pointed at the server).
+The display is look-only. Touch is not implemented.
 
-## What you get
+## What you run
 
-- **Admin panel** at `/admin` — manage screens, templates, plugins, and media
-- **Template layouts** mapped to display regions (free drag/drop layout comes later)
-- **Multiple screens** with optional screen loops
-- **Content scheduling** for screens and individual blocks
-- **Built-in plugins** (calendars, weather, photos, finance, smart home, todo, maps, …) with shared npm dependencies
-- **Media library** for uploaded images used on custom screens
+| Ref                     | Meaning                                                                   |
+| ----------------------- | ------------------------------------------------------------------------- |
+| Annotated tags `v0.2.x` | What you pin on a live wall                                               |
+| `develop`               | Day-to-day product work. Contributors check this out. Operators pin a tag |
+| `master`                | Old MagicMirror 2.32. That branch is not the live product                 |
 
-Day-to-day development happens on `develop`. Tagged releases are promoted to `master`.
+Runtime is Node `serveronly`. Start it with `npm run server`. The stack uses no Electron.
 
 ## Requirements
 
 - Node.js **≥ 22.18**
-- A display client: **GNOME Kiosk + WebKit** on Ubuntu Wayland (see `kiosk/`), or any browser pointed at the server
+- A browser pointed at the server, **or** the supported always-on kiosk: Ubuntu Wayland + WebKit + a systemd user service (see below)
 
-## Quick start
+## Install and run
+
+Start with a browser against `serveronly`. That path is enough to try the wall, edit layouts, and develop.
+
+Clone the repository and pin a release tag:
 
 ```bash
-git clone git@github.com:tkff/MyMagicMirror.git
+git clone https://github.com/tkff/MyMagicMirror.git
 cd MyMagicMirror
-git checkout develop
-npm install
+git fetch --tags origin
+git tag -l 'v0.2.*'
+git checkout v0.2.6
+```
 
+Replace `v0.2.6` with the newest annotated `v0.2.x` tag you want to run. Contributors who will change code check out `develop` instead of a tag.
+
+Install dependencies, copy the sample config, and start the server:
+
+```bash
+npm ci
 cp config/config.js.sample config/config.js
-# edit config.js: address, port, ipWhitelist, language, …
-
+# edit config.js if needed: language, port, ipWhitelist
 npm run server
 ```
 
-Open the mirror UI:
+`npm install` works as well as `npm ci`. Keep `ipWhitelist` on loopback until you have a deliberate reason to open admin beyond this machine. Sample config already listens on localhost.
+
+Open the wall and admin on that machine:
 
 ```text
 http://localhost:8080/
-```
-
-Open the admin UI:
-
-```text
 http://localhost:8080/admin/
 ```
 
-On first run the layout manager seeds `data/layouts/active.json` from the sample. That layout drives which plugins appear on the display. Set `useLayoutManager: false` in `config.js` if you want classic `modules[]` config only.
+On first run the layout manager seeds `data/layouts/active.json` from `data/layouts/active.json.sample`. Edit screens in admin and use Save or Save & Apply. Set `useLayoutManager: false` in `config.js` only if you want the classic `modules[]` list.
 
-### Long-run on a Pi / wall display
+To update a wall later, fetch tags again, check out the newer tag, run `npm ci`, and restart the server. Keep a live wall on a pinned tag.
 
-Prefer **systemd --user** for the server and **GNOME Kiosk Script Session** for the viewer (not PM2):
+### Secrets
+
+API keys and tokens stay on the machine in gitignored files:
+
+- `config/config.js`
+- `data/layouts/active.json`
+
+Do not commit those files. Do not put keys in issues, screenshots, or this repository. Regional services such as Digitransit/HSL need **your own** keys, entered in admin or local config.
+
+A blank password field on save restores the value already stored in the layout. Layout and compiled-layout APIs redact secrets for clients that are not loopback.
+
+### Always-on kiosk (Ubuntu Wayland)
+
+The supported always-on path is Ubuntu with a Wayland session, GNOME Kiosk, the WebKit viewer in `kiosk/`, and `magicmirror-server` as a systemd user service.
+
+Clone or check out the release into `~/MyMagicMirror`. The user unit and the kiosk script load that path, and the service starts `/usr/bin/node`.
 
 ```bash
+cd ~/MyMagicMirror
+git fetch --tags origin
+git checkout v0.2.6
+npm ci
+cp -n config/config.js.sample config/config.js
+
+sudo ./kiosk/install-wayland-kiosk.sh   # packages + linger; once
 ./kiosk/enable-server-user.sh
-sudo ./kiosk/install-wayland-kiosk.sh   # once: packages + linger
 ./kiosk/status.sh
 ```
 
-Then at GDM pick **Kiosk Script Session (Wayland Display Server)** once (gear menu). Details: `kiosk/README.md`.
+Then log out or reboot so GDM can enter **Kiosk Script Session (Wayland Display Server)**. Full steps, logs, and rollback: [`kiosk/README.md`](kiosk/README.md).
 
-## Layout & admin
+Any always-on computer that can run Node ≥ 22.18 and show a browser fullscreen can host the server. The documented kiosk packaging is the Ubuntu Wayland path above.
+
+## Layout and admin
 
 | Path           | Purpose                                        |
 | -------------- | ---------------------------------------------- |
 | `/`            | Live display                                   |
-| `/admin/`      | Layout editor, screens, plugins, media uploads |
+| `/admin/`      | Layout editor, screens, modules, media uploads |
 | `/api/layout`  | Layout document API                            |
 | `/api/plugins` | Plugin catalog                                 |
 | `/api/media`   | Media library API                              |
 | `/media/<id>`  | Served uploaded media                          |
 
-**Screens** hold blocks. Each block references a catalog plugin, a template slot, config JSON, and an optional schedule. An enabled **screen loop** can rotate active screens on a timer.
+A screen picks a template. Blocks sit in template slots. One Save writes every module. Background is a screen setting (Admin → Layout → Screen settings → Background). Templates live in `data/templates/`. The live layout file `data/layouts/active.json` is gitignored.
 
-Templates live in `data/templates/`. The live layout file is `data/layouts/active.json` (gitignored); `active.json.sample` is the starter.
+Set `language` in `config/config.js`. Some modules also ship their own translations.
 
-## Plugins
+## Modules
 
-All plugins live under `modules/<Name>/` and are listed in `modules/plugin-catalog.json` (admin also discovers any other loadable folder under `modules/`). See `modules/README.md`.
+Modules live under `modules/<Name>/` and are listed in `modules/plugin-catalog.json`. See [`modules/README.md`](modules/README.md).
 
-Background pictures are a **screen setting** (Admin → Layout → Screen settings → Background), not a placeable module. Pick or drop a picture and set opacity there; runtime uses `modules/Wallpaper/` with `source: "local:Wallpapers"` by default.
-
-Categories include tools, calendars (ICS and calendar views), weather, photos, finance, charts/data, smart home, todo, transport/maps, and audio/video.
-
-Many integrations use API tokens or public endpoints configured per block in admin. OAuth-heavy cloud services are typically connected via ICS feeds, shared image URLs, or the generic JSON plugin with a bearer token.
+Clock, weather, calendars, news, compliments, rain map, QR, and internet monitor are useful in most places. `hsl-stops` and `hsl-timetable` are first-party modules for HSL / Digitransit. Add them when that network is yours, with your own Digitransit key.
 
 ## Project layout
 
 ```text
-admin/                 Admin UI (static)
+admin/                 Admin UI
 config/                Local config (config.js is gitignored)
-data/layouts/          Active layout + sample
+data/layouts/          Active layout (gitignored) + sample
 data/templates/        Layout templates
 data/media/            Uploaded media (gitignored)
 js/layout/             Layout store, compiler, schedules
-js/admin_api.js        Admin + layout REST API
-modules/               All modules (built-in + custom)
-modules/Wallpaper/     Background pictures module
-modules/plugin-catalog.json
-modules/README.md      Module layout rules
-scripts/release-to-master.sh
+kiosk/                 Ubuntu Wayland viewer and systemd user unit
+modules/               Modules and plugin catalog
+serveronly/            Node server entry
 ```
 
-## Git workflow
+## Contributing
 
-| Branch    | Role                              |
-| --------- | --------------------------------- |
-| `develop` | Default branch — all ongoing work |
-| `master`  | Not used for product releases yet |
+Branch from `develop` and open pull requests against `develop`. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
-Live releases are annotated tags on `develop` (for example `v0.2.6`). `scripts/release-to-master.sh` refuses to run until `master` is this product.
+## Support
 
-## Configuration notes
+Issues and pull requests on this repository are welcome.
 
-- Prefer the **layout manager** + admin for module placement.
-- Keep secrets (API keys, tokens) in block config / `config.js` locally — do not commit `config/config.js` or `data/layouts/active.json`.
-- Restrict access with `ipWhitelist` (and reverse-proxy auth if exposed beyond LAN).
+This is community open source. There is no remote access to home machines, no hosted account, and no shared API keys. Regional APIs need keys you create and keep on your own install.
+
+Touch is not implemented.
 
 ## Heritage
 
-MyMagicMirror includes code originally from MagicMirror² (MIT). See [LICENSE.md](LICENSE.md). Upstream MagicMirror docs and community remain useful background reading, but this repository is not a drop-in MagicMirror fork and does not track upstream MagicMirror releases.
+MyMagicMirror includes code originally from MagicMirror² (MIT). See [LICENSE.md](LICENSE.md). Upstream MagicMirror docs can still help with module-shaped config. This repository does not track upstream MagicMirror releases.
 
 ## License
 
