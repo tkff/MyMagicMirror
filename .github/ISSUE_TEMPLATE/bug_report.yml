@@ -22,7 +22,7 @@ body:
         ### SYSTEM:    manufacturer: Raspberry Pi Foundation; model: Raspberry Pi 4 Model B Rev 1.5; virtual: false
         ### OS:        platform: linux; distro: Ubuntu; release: 24.04; arch: arm64; kernel: 6.8.0
         ### VERSIONS:  used node: 22.18.0; installed node: 22.18.0; npm: 10.9.0; pm2:
-        ### OTHER:     timeZone: Europe/Helsinki
+        ### OTHER:     timeZone: UTC
         ```
 
         If you can't provide this information, please provide the following:

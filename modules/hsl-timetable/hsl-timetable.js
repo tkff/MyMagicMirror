@@ -7,7 +7,7 @@ Module.register("hsl-timetable", {
 		retryDelay: 2500,
 		animationSpeed: 1000,
 		apiKey: "",
-		locale: "fi",
+		locale: "",
 		timetableClass: "timetable"
 	},
 
@@ -46,7 +46,8 @@ Module.register("hsl-timetable", {
 			apiKey: this.config.apiKey,
 			stops: this.config.stops,
 			busCount: this.config.busCount,
-			locale: this.config.locale
+			locale: this.config.locale,
+			language: config.language
 		});
 	},
 

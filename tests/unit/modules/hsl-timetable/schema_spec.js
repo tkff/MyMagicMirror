@@ -21,4 +21,11 @@ describe("hsl-timetable admin schema", () => {
 		expect(stopId?.label).toBeUndefined();
 		expect(JSON.stringify(schema)).not.toContain("Stop GTFS ID");
 	});
+
+	it("lets relative time language follow the wall by default", () => {
+		const locale = schema.fields.find((f) => f.key === "locale");
+		expect(locale?.default).toBe("");
+		expect(locale?.options?.[0]).toEqual({ value: "", label: "Follow wall language" });
+	});
 });
+

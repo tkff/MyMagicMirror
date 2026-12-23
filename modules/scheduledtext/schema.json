@@ -19,7 +19,7 @@
 					},
 					{ "key": "start", "label": "Start", "type": "string", "default": "08:00", "placeholder": "HH:MM" },
 					{ "key": "end", "label": "End", "type": "string", "default": "18:00", "placeholder": "HH:MM" },
-					{ "key": "timezone", "label": "Timezone", "type": "string", "default": "", "placeholder": "Europe/Helsinki" }
+					{ "key": "timezone", "label": "Timezone", "type": "string", "default": "", "placeholder": "UTC" }
 				]
 			}
 		},

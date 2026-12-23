@@ -30,6 +30,8 @@ Admin: `http://localhost:8080/admin/`
 
 Node.js ≥ 22.18. Runtime is `npm run server` (`serveronly`). Operators who only want to run a wall should pin an annotated tag; see [README.md](README.md).
 
+Set `language` and `locale` in `config/config.js`. Leave timezone fields empty to use the machine timezone.
+
 ## Tests before a pull request
 
 ```bash

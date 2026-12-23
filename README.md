@@ -42,7 +42,7 @@ Install dependencies, copy the sample config, and start the server:
 ```bash
 npm ci
 cp config/config.js.sample config/config.js
-# edit config.js if needed: language, port, ipWhitelist
+# edit config.js if needed: language, locale, port, ipWhitelist
 npm run server
 ```
 
@@ -105,7 +105,7 @@ Any always-on computer that can run Node ≥ 22.18 and show a browser fullscreen
 
 A screen picks a template. Blocks sit in template slots. One Save writes every module. Background is a screen setting (Admin → Layout → Screen settings → Background). Templates live in `data/templates/`. The live layout file `data/layouts/active.json` is gitignored.
 
-Set `language` in `config/config.js`. Some modules also ship their own translations.
+Set `language` and `locale` in `config/config.js`. Sample defaults are English (`en` / `en-US`); any supported language is choosable. Core wall strings load from `translations/`. Modules that ship their own files (including HSL in English, Finnish, and Swedish) follow `language` unless a module option overrides them. Admin is English. Leave a timezone field empty to use this machine's timezone; enter any IANA name such as `UTC` or `America/Chicago` when a schedule or clock should use another zone.
 
 ## Modules
 
