@@ -1,0 +1,133 @@
+{
+	"slotMapping": {
+		"version": 1,
+		"activeScreenId": "home",
+		"loops": [],
+		"screens": [
+			{
+				"id": "home",
+				"templateId": "unit-fixture",
+				"orientation": "portrait",
+				"background": { "enabled": false },
+				"blocks": [
+					{ "id": "clock", "plugin": "clock", "slot": "left_rail", "config": {} },
+					{ "id": "calendar", "plugin": "calendar-agenda", "slot": "right_rail", "header": "Calendar", "config": {} },
+					{ "id": "compliments", "plugin": "compliments", "slot": "center_band", "config": {} },
+					{ "id": "alert", "plugin": "alert", "slot": null, "config": {} }
+				]
+			}
+		]
+	},
+	"slotOrder": {
+		"version": 1,
+		"activeScreenId": "home",
+		"loops": [],
+		"screens": [
+			{
+				"id": "home",
+				"templateId": "unit-fixture",
+				"orientation": "portrait",
+				"background": { "enabled": false },
+				"blocks": [
+					{ "id": "later", "plugin": "compliments", "slot": "left_rail", "order": 2, "config": {} },
+					{ "id": "first", "plugin": "clock", "slot": "left_rail", "order": 0, "config": {} },
+					{ "id": "middle", "plugin": "calendar-agenda", "slot": "left_rail", "order": 1, "config": {} },
+					{ "id": "right", "plugin": "alert", "slot": "right_rail", "order": 0, "config": {} }
+				]
+			}
+		]
+	},
+	"disabledAndSchedule": {
+		"version": 1,
+		"activeScreenId": "home",
+		"loops": [],
+		"screens": [
+			{
+				"id": "home",
+				"templateId": "unit-fixture",
+				"orientation": "portrait",
+				"background": { "enabled": false },
+				"blocks": [
+					{ "id": "clock", "plugin": "clock", "slot": "left_rail", "config": {} },
+					{ "id": "disabled-calendar", "plugin": "calendar-agenda", "slot": "right_rail", "disabled": true, "config": {} },
+					{
+						"id": "day-compliments",
+						"plugin": "compliments",
+						"slot": "center_band",
+						"config": {},
+						"schedule": {
+							"enabled": true,
+							"timezone": "UTC",
+							"rules": [{ "days": [0, 1, 2, 3, 4, 5, 6], "start": "06:00", "end": "23:00" }]
+						}
+					}
+				]
+			}
+		]
+	},
+	"enabledBackground": {
+		"version": 1,
+		"activeScreenId": "home",
+		"loops": [],
+		"screens": [
+			{
+				"id": "home",
+				"templateId": "unit-fixture",
+				"orientation": "landscape",
+				"background": {
+					"enabled": true,
+					"source": "local:Wallpapers/unit-test.jpg",
+					"opacity": 0.7,
+					"size": "cover",
+					"filter": "none",
+					"slideInterval": 300000
+				},
+				"blocks": [{ "id": "clock", "plugin": "clock", "slot": "left_rail", "config": {} }]
+			}
+		]
+	},
+	"leftoverWallpaper": {
+		"version": 1,
+		"activeScreenId": "home",
+		"loops": [],
+		"screens": [
+			{
+				"id": "home",
+				"templateId": "unit-fixture",
+				"orientation": "portrait",
+				"background": {
+					"enabled": true,
+					"source": "local:Wallpapers/unit-test.jpg",
+					"opacity": 1,
+					"size": "cover"
+				},
+				"blocks": [
+					{
+						"id": "leftover-wallpaper",
+						"plugin": "wallpaper",
+						"slot": "fullscreen_below",
+						"config": { "source": "local:Wallpapers/leftover.jpg" }
+					},
+					{ "id": "clock", "plugin": "clock", "slot": "left_rail", "config": {} }
+				]
+			}
+		]
+	},
+	"plannedPlugin": {
+		"version": 1,
+		"activeScreenId": "home",
+		"loops": [],
+		"screens": [
+			{
+				"id": "home",
+				"templateId": "unit-fixture",
+				"orientation": "portrait",
+				"background": { "enabled": false },
+				"blocks": [
+					{ "id": "clock", "plugin": "clock", "slot": "left_rail", "config": {} },
+					{ "id": "future", "plugin": "future-widget", "slot": "right_rail", "config": {} }
+				]
+			}
+		]
+	}
+}
