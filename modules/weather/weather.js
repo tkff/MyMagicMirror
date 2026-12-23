@@ -95,8 +95,22 @@ Module.register("weather", {
 		// Add custom filters
 		this.addFilters();
 
+		if (!this.hasConfiguredCoordinates()) {
+			this.updateDom(0);
+			return;
+		}
+
 		// Schedule the first update.
 		this.scheduleUpdate(this.config.initialLoadDelay);
+	},
+
+	/**
+	 * True when lat/lon are present so a provider can fetch.
+	 * Null sample placeholders mean the operator still needs to set a location.
+	 * @returns {boolean} Whether coordinates are configured.
+	 */
+	hasConfiguredCoordinates () {
+		return Number.isFinite(this.config.lat) && Number.isFinite(this.config.lon);
 	},
 
 	// Override notification handler.
@@ -150,6 +164,7 @@ Module.register("weather", {
 
 		return {
 			config: this.config,
+			needsLocation: !this.hasConfiguredCoordinates(),
 			current: currentData,
 			forecast: forecastData,
 			hourly: hourlyData,
@@ -181,7 +196,8 @@ Module.register("weather", {
 				? this.weatherProvider?.weatherHourlyArray?.map((ar) => WeatherUtils.convertWeatherObjectToImperial(ar.simpleClone())) ?? []
 				: this.weatherProvider?.weatherHourlyArray?.map((ar) => ar.simpleClone()) ?? [],
 			locationName: this.weatherProvider?.fetchedLocationName,
-			providerName: this.weatherProvider.providerName
+			providerName: this.weatherProvider.providerName,
+			needsLocation: !this.hasConfiguredCoordinates()
 		};
 
 		this.sendNotification("WEATHER_UPDATED", notificationPayload);

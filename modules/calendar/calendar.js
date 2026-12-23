@@ -116,6 +116,11 @@ Module.register("calendar", {
 		// indicate no data available yet
 		this.loaded = false;
 
+		// An empty calendar list is a valid starter placeholder; do not sit on Loading.
+		if (!Array.isArray(this.config.calendars) || this.config.calendars.length === 0) {
+			this.loaded = true;
+		}
+
 		// data holder of calendar url. Avoid fade out/in on updateDom (one for each calendar update)
 		this.calendarDisplayer = {};
 

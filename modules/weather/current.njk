@@ -5,7 +5,9 @@
     ></span>
   {% endif %}
 {% endmacro %}
-{% if current %}
+{% if needsLocation %}
+  <div class="dimmed light small">Set latitude and longitude in admin</div>
+{% elif current %}
   {% if not config.onlyTemp %}
     <div class="normal medium">
       <span class="wi wi-strong-wind dimmed"></span>

@@ -46,13 +46,7 @@
 					"slot": "top_left",
 					"header": "Calendar",
 					"config": {
-						"calendars": [
-							{
-								"fetchInterval": 604800000,
-								"symbol": "calendar-check",
-								"url": "https://ics.calendarlabs.com/76/mm3137/US_Holidays.ics"
-							}
-						]
+						"calendars": []
 					},
 					"schedule": null
 				},
@@ -63,7 +57,6 @@
 					"config": {},
 					"schedule": {
 						"enabled": true,
-						"timezone": "America/New_York",
 						"rules": [
 							{
 								"days": [
@@ -88,8 +81,8 @@
 					"config": {
 						"weatherProvider": "openmeteo",
 						"type": "current",
-						"lat": 40.776676,
-						"lon": -73.971321
+						"lat": null,
+						"lon": null
 					},
 					"schedule": null
 				},
@@ -98,12 +91,7 @@
 					"plugin": "news-rss",
 					"slot": "bottom_bar",
 					"config": {
-						"feeds": [
-							{
-								"title": "New York Times",
-								"url": "https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml"
-							}
-						],
+						"feeds": [],
 						"showSourceTitle": true,
 						"showPublishDate": true
 					},
@@ -130,7 +118,6 @@
 			"orientation": "portrait",
 			"schedule": {
 				"enabled": true,
-				"timezone": "America/New_York",
 				"rules": [
 					{
 						"days": [
@@ -176,13 +163,7 @@
 					"slot": "top_left",
 					"header": "Meetings",
 					"config": {
-						"calendars": [
-							{
-								"fetchInterval": 604800000,
-								"symbol": "calendar-check",
-								"url": "https://ics.calendarlabs.com/76/mm3137/US_Holidays.ics"
-							}
-						]
+						"calendars": []
 					},
 					"schedule": null
 				},
@@ -193,8 +174,8 @@
 					"config": {
 						"weatherProvider": "openmeteo",
 						"type": "current",
-						"lat": 40.776676,
-						"lon": -73.971321
+						"lat": null,
+						"lon": null
 					},
 					"schedule": null
 				},
