@@ -39,7 +39,7 @@ On the Ubuntu machine, as the user who will own the display:
 ```bash
 cd ~/MyMagicMirror
 git fetch --tags origin
-git checkout v0.2.6          # or the newest annotated v0.2.x tag
+git checkout v0.2.7          # or the newest annotated v0.2.x tag
 npm ci
 cp -n config/config.js.sample config/config.js
 

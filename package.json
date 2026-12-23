@@ -1,6 +1,6 @@
 {
 	"name": "mymagicmirror",
-	"version": "0.2.6",
+	"version": "0.2.7",
 	"description": "Self-hosted smart display platform with admin layouts and built-in plugins.",
 	"keywords": [
 		"smart display",

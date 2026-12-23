@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.7] - 2026-12-23
+
 ### Added
 
 - [tests] Layout compiler unit tests cover template slot positions, slot order, skipped disabled/scheduled/planned/wallpaper blocks, and screen-background Wallpaper injection
@@ -40,7 +42,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- [core] Set `package.json` and `package-lock.json` version to `0.2.7` so the package version matches annotated tag `v0.2.7`
 - [docs] README, kiosk install, and contributor guides describe this repository: pin annotated tags, work on `develop`, `master` is old MagicMirror 2.32, `serveronly` with no Electron, secrets stay in gitignored layout/config, support is issues/PRs without remote access to home machines, and contributors run `test:unit`, `test:layout`, and the kiosk Python tests before a PR
+- [docs] Install examples pin annotated tag `v0.2.7`
 - [admin] Catalog honesty: recipe rows (shared `calendar` / `jsondata` / `photourl` / other reused modules) are labeled as recipes; first-party modules stay distinct; HSL is marked regional transit; missing module folders show as unavailable
 - [layout] Starter `active.json.sample` home wall uses global modules with empty calendar, weather, and news placeholders so any household can fill in location and feeds in admin, without HSL, a Digitransit key, or the missing Monthly Calendar module
 - [calendar] An empty `calendars` list shows the empty-state message instead of staying on Loading
