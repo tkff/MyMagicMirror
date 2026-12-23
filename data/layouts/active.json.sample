@@ -34,13 +34,6 @@
 					"schedule": null
 				},
 				{
-					"id": "home-calendar-month",
-					"plugin": "calendar-monthly",
-					"slot": "top_left",
-					"config": {},
-					"schedule": null
-				},
-				{
 					"id": "home-calendar",
 					"plugin": "calendar-agenda",
 					"slot": "top_left",
