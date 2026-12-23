@@ -9,12 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.8] - 2026-12-23
+
 ### Added
 
 - [tests] Hermetic Digitransit fixtures cover stop search, stop resolve, recorded departures, and HTTP/missing-stop errors without live keys or the Digitransit network.
 
 ### Changed
 
+- [core] Set `package.json` and `package-lock.json` version to `0.2.8` so the package version matches annotated tag `v0.2.8`
+- [docs] Install examples pin annotated tag `v0.2.8`
 - [i18n] Timezone placeholders and hints use `UTC` and this machine's local time instead of `Europe/Helsinki`. HSL timetable relative times follow the wall language unless a locale is chosen. README explains how to set `language`, `locale`, and timezone.
 
 ## [0.2.7] - 2026-12-23
