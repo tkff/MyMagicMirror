@@ -1,0 +1,16 @@
+{
+	"data": {
+		"stops": [
+			{
+				"gtfsId": "HSL:1001",
+				"name": "Central Station",
+				"code": "1001"
+			},
+			{
+				"gtfsId": "HSL:1002",
+				"name": "Central Station East",
+				"code": "1002"
+			}
+		]
+	}
+}

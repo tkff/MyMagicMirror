@@ -1,0 +1,10 @@
+{
+	"data": {
+		"stop": null
+	},
+	"errors": [
+		{
+			"message": "Stop not found"
+		}
+	]
+}
