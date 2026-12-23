@@ -1,38 +1,20 @@
-# Contribution Policy for MagicMirror²
+# Contributing to MyMagicMirror
 
-Thanks for contributing to MagicMirror²!
+Thanks for contributing to MyMagicMirror.
 
-We hold our code to standard, and these standards are documented below.
+The full guide is [CONTRIBUTING.md](../CONTRIBUTING.md) at the repository root.
 
-## Linters
+## Short path
 
-We use [prettier](https://prettier.io/) for automatic formatting a lot all our files. The configuration is in our `prettier.config.mjs` file.
+1. Check out `develop` (operators pin an annotated `v0.2.x` tag).
+2. Node.js ≥ 22.18, then `npm ci`.
+3. Copy `config/config.js.sample` to `config/config.js`.
+4. `npm run server` — wall at `http://localhost:8080/`, admin at `/admin/`.
+5. Before a pull request: `npm run test:unit`, `npm run test:layout`, and `python3 kiosk/test_mm_viewer.py -v`.
+6. Open the pull request against `develop`.
 
-To run prettier, use `node --run lint:prettier`.
+`master` is old MagicMirror 2.32 and is not the live product. Do not target `master` for product work.
 
-### JavaScript: Run ESLint
+Runtime is Node `serveronly`. There is no Electron app wrapper.
 
-We use [ESLint](https://eslint.org) to lint our JavaScript files. The configuration is in our `eslint.config.mjs` file.
-
-To run ESLint, use `node --run lint:js`.
-
-### CSS: Run StyleLint
-
-We use [StyleLint](https://stylelint.io) to lint our CSS. The configuration is in our `stylelint.config.mjs` file.
-
-To run StyleLint, use `node --run lint:css`.
-
-### Markdown: Run markdownlint
-
-We use [markdownlint-cli2](https://github.com/DavidAnson/markdownlint-cli2) to lint our markdown files. The configuration is in our `.markdownlint.json` file.
-
-To run markdownlint, use `node --run lint:markdown`.
-
-## Testing
-
-We use [Jest](https://jestjs.io) for JavaScript testing.
-
-To run all tests, use `node --run test`.
-
-The specific test commands are defined in `package.json`.
-So you can also run the specific tests with other commands, e.g. `node --run test:unit` or `npx jest tests/e2e/env_spec.js`.
+Do not commit API keys or `data/layouts/active.json`.

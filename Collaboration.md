@@ -1,67 +1,28 @@
 # Collaboration
 
-This document describes how collaborators of this repository should work together.
+How people work together on **this** repository (MyMagicMirror). The longer contributor guide is [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Pull Requests
+## Pull requests
 
-- never merge your own PR's
-- never merge without someone having approved (approving and merging from same person is allowed)
-- wait for all approvals requested (or the author decides something different in the comments)
-- merge to `master` only for releases or other urgent issues (update notification is only triggered by tags)
-- merges to master should be tagged with the "mastermerge" label so that the test runs through
+- Branch from `develop`.
+- Open the pull request against `develop`.
+- Run `npm run test:unit`, `npm run test:layout`, and `python3 kiosk/test_mm_viewer.py -v` before asking for review.
+- Keep CI green (lint, unit tests, layout manager checks, kiosk viewer tests).
+- Do not commit `config/config.js`, `data/layouts/active.json`, or API keys.
+- Do not open product pull requests against `master`.
 
 ## Issues
 
-- "real" Issues are closed if the problem is solved and the fix is released
-- unrelated Issues (e.g. related to a foreign module) are closed immediately with a comment to open an issue in the module repository or to discuss this further in the forum or discord
+Issues and pull requests are welcome.
+
+This is a self-hosted display. Maintainers do not take remote access to home machines. Regional transit and other third-party APIs need the operator’s own keys.
+
+Touch is not implemented.
 
 ## Releases
 
-Are done by
+Releases are annotated tags on `develop` (`v0.2.x`). `package.json` `version` should match the tag.
 
-- [ ] @rejas
-- [ ] @sdetweil
-- [ ] @khassel
+`master` is still old MagicMirror 2.32. It is not the live product. Do not merge `develop` onto `master`. `scripts/release-to-master.sh` is disabled until `master` is this product.
 
-### Pre-Deployment steps
-
-- [ ] update dependencies (a few days before)
-
-### Deployment steps
-
-- [ ] pull latest `develop` branch
-- [ ] create `prep-release` branch from `develop`
-  - [ ] update `package.json` and `package-lock.json` to reflect correct version number `2.xx.0`
-  - [ ] test `prep-release` branch
-  - [ ] update `CHANGELOG.md`
-    - [ ] add all contributor names: `...`
-    - [ ] add min. node version: > ⚠️ This release needs nodejs version `v22.18.0` or higher
-    - [ ] check release link at the bottom of the file
-  - [ ] commit and push all changes
-  - [ ] create pull request from `prep-release` to `develop` branch with title `Prepare Release 2.xx.0`
-  - [ ] after successful test run via github actions: merge pull request to `develop`
-- [ ] after successful test run via github actions: create pull request from `develop` to `master` branch
-  - [ ] add label `mastermerge`
-  - [ ] title of the PR is `Release 2.xx.0`
-  - [ ] description of the PR is the section of the `CHANGELOG.md`
-- [ ] after PR tests run without issues, merge PR
-- [ ] create new release with
-  - [ ] corresponding version tag `v2.xx.0`
-  - [ ] a release name: `...`
-  - [ ] description of the release is the section of the `CHANGELOG.md`
-
-### Draft new development release
-
-- [ ] checkout `develop` branch
-- [ ] update `package.json` and `package-lock.json` to reflect correct version number `2.xx.0-develop`
-- [ ] draft new section in `CHANGELOG.md`
-  - [ ] create new release link at the bottom of the file
-- [ ] commit and push `develop` branch
-- [ ] if new release will be in January, update the year in LICENSE.md
-
-### After release
-
-- [ ] publish release notes with link to github release on forum in new locked topic
-- [ ] close all issues with label `ready (coming with next release)`
-- [ ] release new documentation by merging `develop` on `master` in documentation repository
-- [ ] publish new version on [npm](https://www.npmjs.com/package/magicmirror)
+How to cut a tag: [CONTRIBUTING.md](CONTRIBUTING.md#how-tags-are-cut).
