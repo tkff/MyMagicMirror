@@ -32,10 +32,10 @@ git clone https://github.com/tkff/MyMagicMirror.git
 cd MyMagicMirror
 git fetch --tags origin
 git tag -l 'v0.2.*'
-git checkout v0.2.6
+git checkout v0.2.7
 ```
 
-Replace `v0.2.6` with the newest annotated `v0.2.x` tag you want to run. Contributors who will change code check out `develop` instead of a tag.
+Replace `v0.2.7` with the newest annotated `v0.2.x` tag you want to run. Contributors who will change code check out `develop` instead of a tag.
 
 Install dependencies, copy the sample config, and start the server:
 
@@ -79,7 +79,7 @@ Clone or check out the release into `~/MyMagicMirror`. The user unit and the kio
 ```bash
 cd ~/MyMagicMirror
 git fetch --tags origin
-git checkout v0.2.6
+git checkout v0.2.7
 npm ci
 cp -n config/config.js.sample config/config.js
 
