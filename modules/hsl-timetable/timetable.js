@@ -11,7 +11,7 @@ function arrivalEpochSeconds (row) {
 	return row.serviceDay + arrival;
 }
 
-const TIMETABLE_LOCALES = ["en", "fi", "sv"];
+const TIMETABLE_LOCALES = new Set(["en", "fi", "sv"]);
 
 /**
  * Pick a timetable locale from an explicit module setting, then the wall language.
@@ -22,9 +22,9 @@ const TIMETABLE_LOCALES = ["en", "fi", "sv"];
  */
 function resolveTimetableLocale (moduleLocale, wallLanguage) {
 	const explicit = String(moduleLocale || "").trim().toLowerCase();
-	if (TIMETABLE_LOCALES.includes(explicit)) return explicit;
+	if (TIMETABLE_LOCALES.has(explicit)) return explicit;
 	const wall = String(wallLanguage || "").trim().toLowerCase();
-	if (TIMETABLE_LOCALES.includes(wall)) return wall;
+	if (TIMETABLE_LOCALES.has(wall)) return wall;
 	return "en";
 }
 
