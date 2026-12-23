@@ -13,6 +13,19 @@ All modules live under `modules/<ModuleName>/`. There is no `modules/default/` t
 
 Third-party clones (`internet-monitor`, `calendar_monthly`, …) stay gitignored unless allowlisted. Built-in `hsl-stops` and `hsl-timetable` use Digitransit Routing API v2 for HSL departures.
 
+## Catalog honesty
+
+`modules/plugin-catalog.json` rows have `kind`:
+
+| `kind`   | Meaning                                                                                         |
+| -------- | ----------------------------------------------------------------------------------------------- |
+| `module` | A real module folder (or a first-class view of one, such as weather current vs forecast)        |
+| `recipe` | A named configuration of a shared module. `recipeOf` is that module (`calendar`, `jsondata`, …) |
+
+Recipe rows stay in the catalog so useful shortcuts (Google Calendar ICS, Dropbox image URL, Fitbit JSON) remain placeable. Admin labels them as recipes so they do not look like separate products.
+
+HSL rows use `scope: "regional"` and category **Regional transit**. They stay first-class; they are not the default identity of the catalog. Background / Wallpaper is a screen setting (`placeable: false`). If a catalog `module` folder is missing on disk, the loaded catalog marks that row `unavailable`.
+
 ## Background pictures (layout / screen setting)
 
 Background is a **screen setting**, not a placeable catalog module. Configure it in Admin → **Layout** → **Screen settings** → **Background** (picture picker with drag-and-drop upload/download + opacity slider).
