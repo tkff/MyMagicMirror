@@ -34,25 +34,12 @@
 					"schedule": null
 				},
 				{
-					"id": "home-calendar-month",
-					"plugin": "calendar-monthly",
-					"slot": "top_left",
-					"config": {},
-					"schedule": null
-				},
-				{
 					"id": "home-calendar",
 					"plugin": "calendar-agenda",
 					"slot": "top_left",
 					"header": "Calendar",
 					"config": {
-						"calendars": [
-							{
-								"fetchInterval": 604800000,
-								"symbol": "calendar-check",
-								"url": "https://ics.calendarlabs.com/76/mm3137/US_Holidays.ics"
-							}
-						]
+						"calendars": []
 					},
 					"schedule": null
 				},
@@ -63,7 +50,6 @@
 					"config": {},
 					"schedule": {
 						"enabled": true,
-						"timezone": "Europe/Helsinki",
 						"rules": [
 							{
 								"days": [
@@ -88,8 +74,8 @@
 					"config": {
 						"weatherProvider": "openmeteo",
 						"type": "current",
-						"lat": 60.17,
-						"lon": 24.94
+						"lat": null,
+						"lon": null
 					},
 					"schedule": null
 				},
@@ -98,12 +84,7 @@
 					"plugin": "news-rss",
 					"slot": "bottom_bar",
 					"config": {
-						"feeds": [
-							{
-								"title": "YLE",
-								"url": "https://feeds.yle.fi/uutiset/v1/majorHeadlines/YLE_UUTISET.rss"
-							}
-						],
+						"feeds": [],
 						"showSourceTitle": true,
 						"showPublishDate": true
 					},
@@ -130,7 +111,6 @@
 			"orientation": "portrait",
 			"schedule": {
 				"enabled": true,
-				"timezone": "Europe/Helsinki",
 				"rules": [
 					{
 						"days": [
@@ -176,13 +156,7 @@
 					"slot": "top_left",
 					"header": "Meetings",
 					"config": {
-						"calendars": [
-							{
-								"fetchInterval": 604800000,
-								"symbol": "calendar-check",
-								"url": "https://ics.calendarlabs.com/76/mm3137/US_Holidays.ics"
-							}
-						]
+						"calendars": []
 					},
 					"schedule": null
 				},
@@ -193,8 +167,8 @@
 					"config": {
 						"weatherProvider": "openmeteo",
 						"type": "current",
-						"lat": 60.17,
-						"lon": 24.94
+						"lat": null,
+						"lon": null
 					},
 					"schedule": null
 				},

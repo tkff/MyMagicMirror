@@ -42,6 +42,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - [docs] README, kiosk install, and contributor guides describe this repository: pin annotated tags, work on `develop`, `master` is old MagicMirror 2.32, `serveronly` with no Electron, secrets stay in gitignored layout/config, support is issues/PRs without remote access to home machines, and contributors run `test:unit`, `test:layout`, and the kiosk Python tests before a PR
 - [admin] Catalog honesty: recipe rows (shared `calendar` / `jsondata` / `photourl` / other reused modules) are labeled as recipes; first-party modules stay distinct; HSL is marked regional transit; missing module folders show as unavailable
+- [layout] Starter `active.json.sample` home wall uses global modules with empty calendar, weather, and news placeholders so any household can fill in location and feeds in admin, without HSL, a Digitransit key, or the missing Monthly Calendar module
+- [calendar] An empty `calendars` list shows the empty-state message instead of staying on Loading
+- [weather] Missing lat/lon shows a set-location placeholder and does not fetch a default coordinate
 - [core] Remove Electron entirely: delete `js/electron.js`, `clientonly/`, and `tests/electron/`; drop `electronOptions` defaults; display path is Node `serveronly` + WebKit/GNOME kiosk only
 - [ci] Align GitHub Actions with the Node `serveronly` + WebKit kiosk runtime: use `npm ci --ignore-scripts`, drop Electron install / `electron-rebuild`, stop Jest from running `tests/electron/`, run `test:unit`, and run `kiosk/test_mm_viewer.py`
 - [tests] Pin `jsdom` to `27.0.0` so Jest can load it (newer jsdom pulls ESM-only `parse5`); update weather utils expectations for the current helpers
