@@ -53,6 +53,8 @@ jobs:
         run: touch css/custom.css
       - name: "Run unit tests"
         run: node --run test:unit
+      - name: "Run layout manager checks"
+        run: node --run test:layout
       - name: "Set up Python"
         uses: actions/setup-python@v5
         with:

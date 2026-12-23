@@ -1,0 +1,33 @@
+{
+	"version": 1,
+	"activeScreenId": "home",
+	"screens": [
+		{
+			"id": "home",
+			"name": "Home",
+			"templateId": "classic-mirror",
+			"orientation": "portrait",
+			"schedule": null,
+			"background": {
+				"enabled": false,
+				"source": "local:Wallpapers",
+				"opacity": 1,
+				"size": "cover",
+				"filter": "",
+				"slideInterval": 300000,
+				"crossfade": false,
+				"shuffle": false
+			},
+			"blocks": [
+				{
+					"id": "test-clock",
+					"plugin": "clock",
+					"slot": "top_left",
+					"config": {},
+					"schedule": null
+				}
+			]
+		}
+	],
+	"loops": []
+}

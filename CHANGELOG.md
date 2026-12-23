@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [Wallpaper] `opacity` config (0–1) for overall wallpaper layer alpha
 - [qrcode] Add `backgroundOpacity` (0–1, default `1`) admin control for the QR light/background color alpha
 - [qrcode] Add `type` option (`text`, `url`, `wifi`, `contact`, `email`, `sms`, `phone`) with per-type fields, plus an admin `schema.json` that shows fields per type via `showIf`
+- [tests] Hermetic `serveronly` layout-manager boot check plus API smoke for save → store → compile; CI runs them without Electron or Wayland
 
 ### Fixed
 
