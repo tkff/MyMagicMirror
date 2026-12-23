@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- [tests] Hermetic Digitransit fixtures cover stop search, stop resolve, recorded departures, and HTTP/missing-stop errors without live keys or the Digitransit network.
+
 ### Changed
 
 - [i18n] Timezone placeholders and hints use `UTC` and this machine's local time instead of `Europe/Helsinki`. HSL timetable relative times follow the wall language unless a locale is chosen. README explains how to set `language`, `locale`, and timezone.
