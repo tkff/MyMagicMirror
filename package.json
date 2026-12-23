@@ -50,6 +50,7 @@
 		"test:coverage": "NODE_ENV=test jest --coverage -i --verbose false --forceExit",
 		"test:css": "stylelint 'css/main.css' 'css/roboto.css' 'css/font-awesome.css' 'modules/**/*.css'",
 		"test:e2e": "NODE_ENV=test jest --selectProjects e2e -i --forceExit",
+		"test:layout": "NODE_ENV=test jest tests/e2e/layout_manager_spec.js -i --forceExit",
 		"test:js": "eslint",
 		"test:markdown": "markdownlint-cli2 .",
 		"test:prettier": "prettier . --check",
