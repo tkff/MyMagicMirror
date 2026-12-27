@@ -15,7 +15,7 @@ systemd --user (linger)
   └─ magicmirror-server.service  →  /usr/bin/node ./serveronly
 ```
 
-Pin an annotated `v0.2.x` tag on a live wall. Do not track floating `develop` on the glass. See the repository [README](../README.md).
+Pin an annotated `v0.2.x` tag on a live wall. Do not track floating `develop` on the glass. Keep `~/MyMagicMirror` on a clean tag. Prove a candidate in a git worktree on a spare port, then move the live checkout. See the repository [README](../README.md) and **Prove a new tag, then pin it** below.
 
 ## Layout
 
@@ -80,7 +80,77 @@ WAYLAND_DISPLAY=wayland-0 GDK_BACKEND=wayland python3 kiosk/mm-viewer.py
 
 ## Secrets
 
-Keep API keys in `config/config.js` and `data/layouts/active.json` on this machine. Those files are gitignored. Do not copy keys into this README or into git.
+Keep API keys in `config/config.js` and `data/layouts/active.json` on this machine. Those files are gitignored. Do not copy keys into this README or into git. Never quote `data/layouts/active.json`. Never commit it.
+
+Never run `npm run test:layout` inside the live `~/MyMagicMirror` checkout. That test writes `data/layouts/active.json` and is only safe in a throwaway checkout on a laptop or in a spare worktree.
+
+## Prove a new tag, then pin it
+
+Keep the glass on the current clean tag until a candidate has passed. Candidate code lives in a git worktree, for example `~/mm-release-wt`. The live server keeps port 8080. The candidate server uses another loopback port, for example 8081, and a throwaway config. Do not point `magicmirror-server` at the worktree for the first look.
+
+Today the live pin pattern is annotated tag `v0.2.8`. The next tag is cut the same way. In the commands below, `v0.2.9` stands for that next tag once it exists. Record the live tag before you move.
+
+On the Pi, after the annotated tag is on GitHub:
+
+```bash
+cd ~/MyMagicMirror
+git fetch --tags origin
+git describe --tags --exact-match   # record the live tag for rollback
+
+git worktree add ~/mm-release-wt v0.2.9   # next tag after today's v0.2.8
+cd ~/mm-release-wt
+npm ci
+```
+
+Give the worktree its own `config/config.js` that listens on loopback, uses the spare port, and keeps the sample whitelist. Start `serveronly` in that worktree only:
+
+```bash
+# in the worktree, with a local config that sets port 8081
+node ./serveronly
+```
+
+Check `http://127.0.0.1:8081/` and `/admin/` from the Pi itself. Confirm the process is the tagged tree (`git describe --tags --exact-match`). Stop that process when the check is done.
+
+`data/layouts/active.json` stays in the live checkout. Copy it only as a private file into the worktree if the candidate must compile the real household layout. Never `git add` it. Never quote it. Never copy it into a pull request, a log paste, or a doc. Prefer a spare-port look at the sample layout first. The live file in `~/MyMagicMirror` stays the one the glass uses.
+
+### Move the live wall
+
+Only after the worktree check, and only onto an annotated tag:
+
+```bash
+cd ~/MyMagicMirror
+git fetch --tags origin
+git checkout v0.2.9
+npm ci
+systemctl --user restart magicmirror-server.service
+./kiosk/status.sh
+curl -fsS -o /dev/null http://127.0.0.1:8080/ && echo server-ok
+git describe --tags --exact-match
+```
+
+`git checkout` of another tag leaves gitignored `data/layouts/active.json` and `config/config.js` in place. Confirm they are still present and still ignored (`git status` should not show them as files to commit). Do not run `git clean` on the live checkout.
+
+If the kiosk viewer does not reload by itself, the viewer’s runtime poll or a session restart is the recovery. A full reboot is a planned kiosk or cold-boot check, not the normal tag-move step.
+
+Remove the worktree when finished:
+
+```bash
+git -C ~/MyMagicMirror worktree remove ~/mm-release-wt
+```
+
+### Roll back the code to the previous tag
+
+If the live wall is wrong after the move, check out the tag you recorded before the move, reinstall, and restart. Example after a move off `v0.2.8`:
+
+```bash
+cd ~/MyMagicMirror
+git checkout v0.2.8          # the tag recorded before the move
+npm ci
+systemctl --user restart magicmirror-server.service
+./kiosk/status.sh
+```
+
+Rollback is check out the previous annotated tag and restart `magicmirror-server`. It is not a merge, not a reset of `develop`, and not a restore of `active.json` from git. Git never had that file. If a candidate run damaged the live layout file, restore it from a private backup taken before the experiment, still without quoting it or committing it.
 
 ## Logs
 
