@@ -57,7 +57,7 @@ http://localhost:8080/admin/
 
 On first run the layout manager seeds `data/layouts/active.json` from `data/layouts/active.json.sample`. Edit screens in admin and use Save or Save & Apply. Set `useLayoutManager: false` in `config.js` only if you want the classic `modules[]` list.
 
-To update a wall later, fetch tags again, check out the newer tag, run `npm ci`, and restart the server. Keep a live wall on a pinned tag.
+To update a live wall later, keep the checkout on the current clean tag until a candidate has passed. Prove the new tag in a git worktree on a spare port, then check out that tag, run `npm ci`, and restart the server. Keep a live wall on a pinned tag. Full kiosk steps, including worktree staging and rollback, are in [`kiosk/README.md`](kiosk/README.md).
 
 ### Secrets
 
@@ -66,7 +66,7 @@ API keys and tokens stay on the machine in gitignored files:
 - `config/config.js`
 - `data/layouts/active.json`
 
-Do not commit those files. Do not put keys in issues, screenshots, or this repository. Regional services such as Digitransit/HSL need **your own** keys, entered in admin or local config.
+Do not commit those files. Do not put keys in pull requests, screenshots, or this repository. Regional services such as Digitransit/HSL need **your own** keys, entered in admin or local config.
 
 A blank password field on save restores the value already stored in the layout. Layout and compiled-layout APIs redact secrets for clients that are not loopback.
 
@@ -129,11 +129,13 @@ serveronly/            Node server entry
 
 ## Contributing
 
-Branch from `develop` and open pull requests against `develop`. Before a pull request, run `npm run test:unit`, `npm run test:layout`, and `python3 kiosk/test_mm_viewer.py -v`. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
+Branch from `develop` and open pull requests against `develop`. Before a pull request, run `npm run test:unit`, `npm run test:layout`, and `python3 kiosk/test_mm_viewer.py -v`. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the merge bar while GitHub Actions still produces no repository workflow runs, and after those jobs run.
 
 ## Support
 
-Issues and pull requests on this repository are welcome.
+Pull requests on this repository are welcome.
+
+GitHub Issues are disabled on this repository. Do not file GitHub issues here.
 
 This is community open source. There is no remote access to home machines, no hosted account, and no shared API keys. Regional APIs need keys you create and keep on your own install.
 

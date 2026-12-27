@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- [docs] CONTRIBUTING says the current tag pattern is `v0.2.8` and the next tag is cut the same way. It also says what green means while GitHub Actions still produces no repository workflow runs, and after those jobs run. `kiosk/README.md` documents spare-port worktree staging, keeping the live checkout on the current tag until the candidate passes, preserving gitignored `data/layouts/active.json` without quoting or committing it, restarting `magicmirror-server`, and rolling back to the previous annotated tag. README and Collaboration no longer invite GitHub issues while Issues are disabled.
+
 ## [0.2.8] - 2026-12-23
 
 ### Added
