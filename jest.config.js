@@ -6,6 +6,8 @@ const config = {
 		{
 			displayName: "unit",
 			globalSetup: "<rootDir>/tests/unit/helpers/global-setup.js",
+			globalTeardown: "<rootDir>/tests/unit/helpers/global-teardown.js",
+			setupFiles: ["<rootDir>/tests/unit/helpers/layout_file_setup.js"],
 			moduleNameMapper: {
 				logger: "<rootDir>/js/logger.js"
 			},

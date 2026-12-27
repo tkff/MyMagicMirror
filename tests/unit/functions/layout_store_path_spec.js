@@ -85,4 +85,20 @@ describe("layout store path", () => {
 		expect(liveLayoutAfter.exists).toBe(liveLayoutBefore.exists);
 		expect(liveLayoutAfter.contents).toEqual(liveLayoutBefore.contents);
 	});
+
+	it("reads templates from a temporary layout path without writing the live checkout file", () => {
+		tempLayoutDir = fs.mkdtempSync(path.join(os.tmpdir(), "mm-layout-unit-"));
+		const tempLayoutPath = path.join(tempLayoutDir, "active.json");
+		process.env.MM_LAYOUT_FILE = tempLayoutPath;
+
+		expect(store.getTemplate("classic-mirror")).toEqual(expect.objectContaining({
+			id: "classic-mirror"
+		}));
+		expect(fs.existsSync(tempLayoutPath)).toBe(true);
+		expect(path.resolve(tempLayoutPath)).not.toBe(LIVE_LAYOUT_PATH);
+
+		const liveLayoutAfter = snapshotLiveLayout();
+		expect(liveLayoutAfter.exists).toBe(liveLayoutBefore.exists);
+		expect(liveLayoutAfter.contents).toEqual(liveLayoutBefore.contents);
+	});
 });

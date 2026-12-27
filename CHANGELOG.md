@@ -13,7 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - [docs] CONTRIBUTING says the current tag pattern is `v0.2.8` and the next tag is cut the same way. It also says what green means while GitHub Actions still produces no repository workflow runs, and after those jobs run. `kiosk/README.md` documents spare-port worktree staging, keeping the live checkout on the current tag until the candidate passes, preserving gitignored `data/layouts/active.json` without quoting or committing it, restarting `magicmirror-server`, and rolling back to the previous annotated tag. README and Collaboration no longer invite GitHub issues while Issues are disabled.
 - [tests] `npm run test:layout` uses a temporary layout file so a run cannot rewrite the checkout's gitignored `data/layouts/active.json`. The live server still reads and writes that operator path.
-- [docs] Contributor and kiosk notes say `npm run test:layout` leaves `data/layouts/active.json` alone.
+- [tests] `npm run test:unit` uses a temporary layout file so a run cannot create or rewrite the checkout's gitignored `data/layouts/active.json`. The live server still reads and writes that operator path.
+- [docs] Contributor and kiosk notes say `npm run test:unit` and `npm run test:layout` leave `data/layouts/active.json` alone.
 
 ## [0.2.8] - 2026-12-23
 
