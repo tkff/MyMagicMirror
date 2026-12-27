@@ -40,7 +40,7 @@ npm run test:layout
 python3 kiosk/test_mm_viewer.py -v
 ```
 
-`npm run test:layout` writes `data/layouts/active.json`. Run it only in a throwaway checkout. Never run it inside a live wall checkout such as `~/MyMagicMirror`.
+`npm run test:layout` uses a temporary layout file and leaves the checkout's gitignored `data/layouts/active.json` unchanged. The live server still uses that operator path.
 
 Run lint when the change needs it, and especially when the pull request should be ready to merge:
 
