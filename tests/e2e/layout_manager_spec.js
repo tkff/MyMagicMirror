@@ -1,10 +1,11 @@
 const fs = require("node:fs");
 const net = require("node:net");
+const os = require("node:os");
 const path = require("node:path");
 const { spawn } = require("node:child_process");
 
 const ROOT = path.resolve(__dirname, "../..");
-const LAYOUT_PATH = path.join(ROOT, "data", "layouts", "active.json");
+const LIVE_LAYOUT_PATH = path.join(ROOT, "data", "layouts", "active.json");
 const FIXTURE_PATH = path.join(__dirname, "mocks", "layout_manager_clock.json");
 const CONFIG_PATH = "tests/configs/layout_manager.js";
 const SMOKE_HEADER = "LayoutSmoke";
@@ -75,21 +76,36 @@ async function fetchJson (url, options) {
 	return JSON.parse(text);
 }
 
+/**
+ * Assert the checkout live layout file was not created or rewritten.
+ * @param {boolean} existedBefore Whether the live file existed before the test.
+ * @param {Buffer|null} contentsBefore Bytes of the live file before the test.
+ */
+function expectLiveLayoutUntouched (existedBefore, contentsBefore) {
+	const existsAfter = fs.existsSync(LIVE_LAYOUT_PATH);
+	expect(existsAfter).toBe(existedBefore);
+	const contentsAfter = existsAfter ? fs.readFileSync(LIVE_LAYOUT_PATH) : null;
+	expect(contentsAfter).toEqual(contentsBefore);
+}
+
 describe("Layout manager serveronly checks", () => {
 	let serverProcess = null;
 	let serverOutput = "";
-	let previousLayout = null;
-	let hadPreviousLayout = false;
+	let liveLayoutExisted = false;
+	let liveLayoutBefore = null;
+	let tempLayoutDir = "";
+	let testLayoutPath = "";
 	let baseUrl = "";
 
 	beforeAll(async () => {
-		hadPreviousLayout = fs.existsSync(LAYOUT_PATH);
-		if (hadPreviousLayout) {
-			previousLayout = fs.readFileSync(LAYOUT_PATH);
+		liveLayoutExisted = fs.existsSync(LIVE_LAYOUT_PATH);
+		if (liveLayoutExisted) {
+			liveLayoutBefore = fs.readFileSync(LIVE_LAYOUT_PATH);
 		}
 
-		fs.mkdirSync(path.dirname(LAYOUT_PATH), { recursive: true });
-		fs.writeFileSync(LAYOUT_PATH, `${JSON.stringify(readFixtureLayout(), null, "\t")}\n`, "utf8");
+		tempLayoutDir = fs.mkdtempSync(path.join(os.tmpdir(), "mm-layout-test-"));
+		testLayoutPath = path.join(tempLayoutDir, "active.json");
+		fs.writeFileSync(testLayoutPath, `${JSON.stringify(readFixtureLayout(), null, "\t")}\n`, "utf8");
 
 		const port = await getFreePort();
 		baseUrl = `http://127.0.0.1:${port}`;
@@ -100,6 +116,7 @@ describe("Layout manager serveronly checks", () => {
 				...process.env,
 				MM_CONFIG_FILE: CONFIG_PATH,
 				MM_PORT: String(port),
+				MM_LAYOUT_FILE: testLayoutPath,
 				mmTestMode: "true"
 			},
 			stdio: ["ignore", "pipe", "pipe"]
@@ -134,11 +151,11 @@ describe("Layout manager serveronly checks", () => {
 			});
 		}
 
-		if (hadPreviousLayout && previousLayout) {
-			fs.writeFileSync(LAYOUT_PATH, previousLayout);
-		} else if (fs.existsSync(LAYOUT_PATH)) {
-			fs.unlinkSync(LAYOUT_PATH);
+		if (tempLayoutDir && fs.existsSync(tempLayoutDir)) {
+			fs.rmSync(tempLayoutDir, { recursive: true, force: true });
 		}
+
+		expectLiveLayoutUntouched(liveLayoutExisted, liveLayoutBefore);
 	});
 
 	it("boots serveronly with the layout manager and serves a compiled clock module", async () => {
@@ -155,6 +172,8 @@ describe("Layout manager serveronly checks", () => {
 		const liveJs = await liveRes.text();
 		expect(liveJs).toContain("\"module\":\"clock\"");
 		expect(liveJs).not.toContain("classic-config-decoy");
+
+		expectLiveLayoutUntouched(liveLayoutExisted, liveLayoutBefore);
 	});
 
 	it("saves a layout, stores it, and compiles the saved module", async () => {
@@ -187,6 +206,13 @@ describe("Layout manager serveronly checks", () => {
 			.find((block) => block.id === "test-compliments");
 		expect(storedBlock?.plugin).toBe("compliments");
 
+		const storedOnDisk = JSON.parse(fs.readFileSync(testLayoutPath, "utf8"));
+		const diskBlock = (storedOnDisk.screens || [])
+			.flatMap((entry) => entry.blocks || [])
+			.find((block) => block.id === "test-compliments");
+		expect(diskBlock?.plugin).toBe("compliments");
+		expect(path.resolve(testLayoutPath)).not.toBe(LIVE_LAYOUT_PATH);
+
 		const compiled = await fetchJson(`${baseUrl}/api/layout/compiled`);
 		const compiledCompliments = (compiled.modules || []).find((entry) => entry.module === "compliments");
 		expect(compiledCompliments?.header).toBe(SMOKE_HEADER);
@@ -205,5 +231,14 @@ describe("Layout manager serveronly checks", () => {
 		const liveJs = await liveRes.text();
 		expect(liveJs).toContain("\"module\":\"compliments\"");
 		expect(liveJs).toContain(SMOKE_HEADER);
+
+		expectLiveLayoutUntouched(liveLayoutExisted, liveLayoutBefore);
+	});
+
+	it("leaves the checkout live layout path alone", () => {
+		const existsAfter = fs.existsSync(LIVE_LAYOUT_PATH);
+		expect(existsAfter).toBe(liveLayoutExisted);
+		const contentsAfter = existsAfter ? fs.readFileSync(LIVE_LAYOUT_PATH) : null;
+		expect(contentsAfter).toEqual(liveLayoutBefore);
 	});
 });
