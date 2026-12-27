@@ -5,9 +5,23 @@ const { migrateLayoutBackgrounds, defaultBackground } = require("./background");
 const { annotateCatalogPlugins } = require("./catalog-honesty");
 
 const DATA_ROOT = () => path.join(global.root_path, "data");
-const LAYOUT_PATH = () => path.join(DATA_ROOT(), "layouts", "active.json");
+const LIVE_LAYOUT_PATH = () => path.join(DATA_ROOT(), "layouts", "active.json");
 const LAYOUT_SAMPLE_PATH = () => path.join(DATA_ROOT(), "layouts", "active.json.sample");
 const TEMPLATES_DIR = () => path.join(DATA_ROOT(), "templates");
+
+/**
+ * Absolute path of the layout document the layout manager reads and writes.
+ * Operators use `data/layouts/active.json`. Tests may set `MM_LAYOUT_FILE`.
+ * @returns {string} Layout file path.
+ */
+function LAYOUT_PATH () {
+	const override = process.env.MM_LAYOUT_FILE;
+	if (typeof override === "string" && override.trim() !== "") {
+		return path.resolve(override);
+	}
+	return LIVE_LAYOUT_PATH();
+}
+
 const CATALOG_PATH = () => path.join(global.root_path, "modules", "plugin-catalog.json");
 const WALLPAPER_MODULE_NAMES = new Set(["Wallpaper", "wallpaper"]);
 
@@ -15,7 +29,7 @@ const WALLPAPER_MODULE_NAMES = new Set(["Wallpaper", "wallpaper"]);
  * Ensure layout data dirs exist and seed active.json from sample if missing.
  */
 function ensureLayoutFiles () {
-	const layoutsDir = path.join(DATA_ROOT(), "layouts");
+	const layoutsDir = path.dirname(LAYOUT_PATH());
 	const templatesDir = TEMPLATES_DIR();
 	fs.mkdirSync(layoutsDir, { recursive: true });
 	fs.mkdirSync(templatesDir, { recursive: true });
