@@ -82,7 +82,7 @@ WAYLAND_DISPLAY=wayland-0 GDK_BACKEND=wayland python3 kiosk/mm-viewer.py
 
 Keep API keys in `config/config.js` and `data/layouts/active.json` on this machine. Those files are gitignored. Do not copy keys into this README or into git. Never quote `data/layouts/active.json`. Never commit it.
 
-`npm run test:layout` uses a temporary layout file and leaves gitignored `data/layouts/active.json` unchanged. Keep the live checkout on a clean tag and do other development in a worktree.
+`npm run test:unit` and `npm run test:layout` use a temporary layout file and leave gitignored `data/layouts/active.json` unchanged. Keep the live checkout on a clean tag and do other development in a worktree.
 
 ## Prove a new tag, then pin it
 
